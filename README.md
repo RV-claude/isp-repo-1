@@ -18,18 +18,14 @@ and a person makes the final decision.
 - (Name 2): (role, for example research and idea cards)
 - (Name 3): (role)
 
-## Our ideas so far
+## Our idea: TradeGuard
 
-We are considering three finance agents (details in [ideas.md](ideas.md)):
+**TradeGuard** is a team of AI agents that checks a retail trader's F&O (futures and options) order on NSE/BSE
+*before* it is placed. Agents check the exchange rules, work out the full cost, size the risk and flag risky
+behaviour; code enforces the rules and the trader makes the final decision.
 
-- **Complaint triage and reply assistant:** helps a bank's grievance officer sort complaints, draft cited replies and
-  meet the 30-day deadline.
-- **Failed-payment reversal checker:** helps a payments-ops analyst work out the reversal and RBI compensation owed
-  on failed UPI and IMPS payments.
-- **Health-claim deduction checker:** helps a claims assessor check hospital bills against the policy and explain
-  every deduction.
-
-Final choice: locked at the end of Session 2.
+We chose it over the three Session 1 ideas (complaint triage, failed-payment reversal, health-claim deductions);
+the reasons are in [ideas.md](ideas.md).
 
 ## Rules for this repository
 

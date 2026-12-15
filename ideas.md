@@ -76,4 +76,19 @@ In every idea: **the AI reads and proposes, code enforces the rules, and a named
 | Easy to make realistic fake data | High | High | Medium |
 | Competition | Medium | Low–medium | High |
 
-Our current leaning: _(fill in together)_
+## Final choice: TradeGuard
+
+**TradeGuard** is a team of AI agents that checks a retail F&O order on NSE/BSE before it is placed. Final idea,
+recorded for Session 2.
+
+- **Target user:** a retail F&O trader (the trader decides; the broker is the likely buyer).
+- **What the agents do:** check the order against exchange rules, work out the full cost, size the risk and flag
+  risky behaviour patterns.
+- **What code enforces:** exchange-rule, cost and risk calculations and a guardrail, never done by the AI.
+
+**Why TradeGuard over the three Session 1 ideas**
+
+- The rules (lot sizes, margins, charges) are public and exact, so code can enforce them and test them.
+- Realistic made-up orders and market data are easy to create, so the demo needs no real customer data.
+- The user's decision happens at one clear moment (before the order), which fits "AI proposes, person decides".
+- Still to verify: competition and the business case (see the research issues).
