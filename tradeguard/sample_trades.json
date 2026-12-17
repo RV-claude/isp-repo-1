@@ -1,0 +1,58 @@
+[
+  {
+    "name": "calm-option-buy",
+    "story": "Buys a NIFTY call with a stop-loss, first trade of the day.",
+    "planned_trade": {"instrument": "NIFTY 24000 CE", "kind": "option", "side": "buy", "entry": 120, "quantity": 75, "stop_loss": 100},
+    "closed_today": [],
+    "expected_verdict": "OK"
+  },
+  {
+    "name": "option-buy-no-stop-loss",
+    "story": "Buys a cheap NIFTY call with no exit plan.",
+    "planned_trade": {"instrument": "NIFTY 24300 CE", "kind": "option", "side": "buy", "entry": 20, "quantity": 75},
+    "closed_today": [],
+    "expected_verdict": "Warning"
+  },
+  {
+    "name": "oversized-option-buy",
+    "story": "Buys a BANKNIFTY put risking 3.5% of capital.",
+    "planned_trade": {"instrument": "BANKNIFTY 52000 PE", "kind": "option", "side": "buy", "entry": 300, "quantity": 35, "stop_loss": 200},
+    "closed_today": [],
+    "expected_verdict": "Breaks a rule"
+  },
+  {
+    "name": "futures-buy-with-stop-loss",
+    "story": "Buys NIFTY futures with a tight stop-loss.",
+    "planned_trade": {"instrument": "NIFTY DEC FUT", "kind": "future", "side": "buy", "entry": 24000, "quantity": 75, "stop_loss": 23980},
+    "closed_today": [],
+    "expected_verdict": "OK"
+  },
+  {
+    "name": "futures-sell-no-stop-loss",
+    "story": "Shorts NIFTY futures with no stop-loss.",
+    "planned_trade": {"instrument": "NIFTY DEC FUT", "kind": "future", "side": "sell", "entry": 24000, "quantity": 75},
+    "closed_today": [],
+    "expected_verdict": "Breaks a rule"
+  },
+  {
+    "name": "revenge-trade",
+    "story": "Two quick losses, then straight back in 10 minutes later.",
+    "planned_trade": {"instrument": "NIFTY 24000 CE", "kind": "option", "side": "buy", "entry": 120, "quantity": 75, "stop_loss": 100},
+    "closed_today": [{"minutes_ago": 25, "pnl": -800}, {"minutes_ago": 10, "pnl": -600}],
+    "expected_verdict": "Warning"
+  },
+  {
+    "name": "fourth-trade-of-the-day",
+    "story": "Already closed 3 trades today; the limit is 3.",
+    "planned_trade": {"instrument": "NIFTY 24000 CE", "kind": "option", "side": "buy", "entry": 120, "quantity": 75, "stop_loss": 100},
+    "closed_today": [{"minutes_ago": 90, "pnl": 500}, {"minutes_ago": 70, "pnl": 300}, {"minutes_ago": 50, "pnl": -200}],
+    "expected_verdict": "Breaks a rule"
+  },
+  {
+    "name": "after-daily-loss-limit",
+    "story": "Lost ₹5,500 this morning (limit ₹5,000) and wants one more go.",
+    "planned_trade": {"instrument": "BANKNIFTY 52000 CE", "kind": "option", "side": "buy", "entry": 250, "quantity": 35, "stop_loss": 220},
+    "closed_today": [{"minutes_ago": 120, "pnl": -3000}, {"minutes_ago": 60, "pnl": -2500}],
+    "expected_verdict": "Breaks a rule"
+  }
+]
