@@ -54,6 +54,39 @@ section.page[hidden]{display:none}
 .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 .stage{position:relative;height:500px;border-radius:24px}
+/* home: Zapline-style centred hero + dashboard panel */
+.chero{text-align:center;display:flex;flex-direction:column;align-items:center}
+.chero .stage{width:100%;max-width:560px;height:250px}
+.chero h1 em{font-style:normal;color:var(--bad)}.chero .eyebrow{margin-top:18px}.chero h1{font-size:clamp(40px,6.4vw,84px);letter-spacing:-.025em}
+.chero .pitch{max-width:62ch;color:var(--mute);font-size:19px}
+.chero .cta-row,.chero .meta{justify-content:center}
+.chero>*{animation:cr .8s cubic-bezier(.2,.7,.2,1) both}.chero>:nth-child(3){animation-delay:.1s}.chero>:nth-child(4){animation-delay:.25s}.chero>:nth-child(5){animation-delay:.35s}.chero>:nth-child(6){animation-delay:.45s}
+@keyframes cr{from{opacity:0;transform:translateY(22px)}}
+.d2{position:relative;margin:64px auto 0;max-width:1100px;display:flex;border-radius:14px;background:linear-gradient(180deg,#0e0c13,#08070b);border:1px solid #1f5a2a;overflow:hidden;animation:cr .9s .6s cubic-bezier(.2,.7,.2,1) both;box-shadow:0 -30px 90px -40px rgba(89,205,95,.55)}
+.d2::before{content:"";position:absolute;left:8%;right:8%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,#7fdc86,#59cd5f,#7fdc86,transparent);box-shadow:0 0 22px 3px #59cd5f}
+.d2s{width:220px;padding:22px 16px;border-right:1px solid #1d1824;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#a9a6ae;flex:none;text-align:left}
+.d2s b{color:#fff;font-size:16px;display:flex;justify-content:space-between;margin-bottom:12px;padding:0 8px}
+.d2s>a{padding:9px 12px;border-radius:9px;text-decoration:none}.d2s>a.act{background:#12261a;color:#fff;box-shadow:0 0 0 1px #2c8a3a inset}
+.d2s hr{border:0;border-top:1px solid #1d1824;margin:8px 0;width:100%}
+.d2p{margin-top:24px;padding:14px;border-radius:12px;background:linear-gradient(160deg,#123a1c,#0a1a0f);border:1px solid #1f5a2a;font-size:13px}
+.d2p p{margin:4px 0 10px;color:#a8d6b1;font-size:13px}.d2p .btn{min-height:34px;padding:4px 18px;font-size:13px}
+.d2m{flex:1;padding:18px 24px;min-width:0;text-align:left}
+.d2t{display:flex;justify-content:flex-end;align-items:center;gap:14px;font-size:13px;color:var(--mute);margin-bottom:14px}
+.d2t i{width:26px;height:26px;border-radius:8px;background:#17141c;border:1px solid #2a2433}
+.d2t .u{color:#fff;display:flex;align-items:center;gap:8px}.d2t .u span{color:var(--mute)}.d2t .u s{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#8fe39a,#2c8a3a)}
+.d2c{display:grid;grid-template-columns:1fr 290px;gap:16px}
+.d2g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.d2k{background:#100e15;border:1px solid #221c2c;border-radius:12px;padding:14px 16px}
+.d2k small{color:var(--mute);font-size:12px;display:block}
+.d2k .n{font-size:30px;font-weight:600;margin-top:6px}
+.d2 .up{color:var(--ok);font-size:13px;font-weight:500;margin-left:6px}.d2 .dn{color:var(--bad);font-size:13px;font-weight:500;margin-left:6px}
+.d2k small .dn{margin-left:0}
+.d2ch{grid-column:1/-1;height:230px}.d2ch svg{width:100%;height:170px;margin-top:8px}
+.d2r h4{font-size:15px;font-weight:600;font-family:var(--body)}.d2r small{margin:2px 0 10px}
+.d2 .row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #1d1824;font-size:13px;color:#b4b1b8}.d2 .row b{color:#fff;font-weight:500;text-align:right}.d2 .row b.up{color:var(--ok);margin:0;font-size:13px}.d2 .row b.dn{color:var(--bad);margin:0;font-size:13px}
+@media(max-width:900px){.d2k .n{font-size:24px}.d2{flex-direction:column}.d2s{width:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid #1d1824;padding:14px}.d2s b,.d2s hr,.d2p{display:none}.d2s>a{white-space:nowrap;background:#17141c}.d2c{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.chero>*,.d2{animation:none}}
+
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;transition:opacity .6s}
 main,footer{position:relative;z-index:1}
 .stage{cursor:grab;touch-action:pan-y;user-select:none}.stage:active{cursor:grabbing}
@@ -130,14 +163,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
 <main>
 <!-- 1. HOME: advertise -->
 <section class="page" id="p-home"><div class="wrap">
-  <div class="hero">
-    <div>
-      <p class="eyebrow">Team BigBulls · <span id="booth"></span></p>
-      <h1>Stops the <em>bad trade</em> before you place it.</h1>
-      <p class="pitch">TradeGuard is a team of AI agents that checks an Indian retail trader's planned share or F&amp;O order against the exchange rules and the trader's own risk limits, and explains the risk in rupees before the order is placed.</p>
-      <div class="cta-row"><a class="btn pri" href="#try">Try it</a><a class="btn" href="#how">How it works</a></div>
-      <div class="meta"><span class="chip ok">No stock tips</span><span class="chip ok">No auto-trading</span><span class="chip ok">You make the final call</span></div>
-    </div>
+  <div class="chero">
     <div class="stage" id="stage" aria-label="Rotating 3D shield with a check mark and floating candles">
       <div class="hint">Drag to rotate</div>
       <div class="fallback" id="fb" aria-hidden="true"><div class="sh">
@@ -146,9 +172,41 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
         <svg viewBox="0 0 40 40"><path d="m12 22 6 5 10-12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div></div>
     </div>
+    <p class="eyebrow">Team BigBulls · <span id="booth"></span></p>
+    <h1>Stops the <em>bad trade</em><br>before you place it.</h1>
+    <p class="pitch">TradeGuard is a team of AI agents that checks an Indian retail trader's planned share or F&amp;O order against the exchange rules and the trader's own risk limits, and explains the risk in rupees before the order is placed. It only warns. You make the final call.</p>
+    <div class="cta-row"><a class="btn pri" href="#try">Try it</a><a class="btn" href="#how">How it works</a></div>
+    <div class="meta"><span class="chip ok">No stock tips</span><span class="chip ok">No auto-trading</span><span class="chip ok">You make the final call</span></div>
   </div>
-  <div class="shotwrap"><img class="shot" src="shot.png" alt="Screenshot of the TradeGuard prototype: a new order on the left and the agent check with a Blocked verdict and its reasons on the right" width="2560" height="1800"><p class="cap">The prototype checking a sample order. Sample data, not a live account.</p></div>
-
+  <div class="d2">
+    <aside class="d2s">
+      <b>TradeGuard <span>⚙</span></b>
+      <a href="#try">Search shares</a><a class="act" href="#try">Agent check</a><a href="#try">Journal</a><a href="#try">Today's trades</a>
+      <hr><a href="#how">My rules</a><a href="#how">Weekly review</a><a href="#about">Settings</a>
+      <div class="d2p"><b>Review Agent</b><p>A weekly look at your last five sessions.</p><a class="btn pri" href="#how">Open</a></div>
+    </aside>
+    <div class="d2m">
+      <div class="d2t"><i></i><i></i><i></i><span class="u"><s></s>Sample trader <span>synthetic data</span></span></div>
+      <div class="d2c">
+        <div class="d2g">
+          <div class="d2k"><small>Today's net P&amp;L (after charges)</small><div class="n">−₹7,623<span class="dn">76% of limit</span></div></div>
+          <div class="d2k"><small>Trades today</small><div class="n">4 / 6<span class="up">2 left</span></div></div>
+          <div class="d2k d2ch"><small>Loss today against your ₹10,000 daily limit</small>
+            <svg viewBox="0 0 600 170" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f24949" stop-opacity=".45"/><stop offset="1" stop-color="#f24949" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0 150 C80 148 120 130 180 118 S300 100 360 80 S500 52 600 44 V170 H0Z" fill="url(#ar)"/>
+            <path d="M0 150 C80 148 120 130 180 118 S300 100 360 80 S500 52 600 44" fill="none" stroke="#f24949" stroke-width="2.5"/>
+            <line x1="0" y1="22" x2="600" y2="22" stroke="#59cd5f" stroke-width="1.5" stroke-dasharray="6 6"/></svg></div>
+        </div>
+        <div class="d2k d2r"><h4>BUY 50 RELIANCE @ ₹1,240</h4><small>Agent check · <span class="dn">Blocked</span></small>
+          <div class="row">Market hours<b class="up">Open</b></div>
+          <div class="row">Round-trip charges<b>≈ ₹65.89</b></div>
+          <div class="row">Daily loss if stopped<b class="dn">₹10,789 &gt; ₹10,000</b></div>
+          <div class="row">Cool-down<b class="dn">22 of 30 min</b></div>
+          <div class="row">Largest size in your limits<b>37 shares</b></div></div>
+      </div>
+    </div>
+  </div>
+  <p class="cap">Sample account and made-up trade from the prototype. Synthetic data, not financial advice.</p>
   <div class="home-more">
   <h2 style="margin-top:72px">Why it matters</h2>
   <div class="grid g3" style="margin-top:18px">
