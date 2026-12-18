@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeGuard expo site</title>
+<meta name="claude:search" content="Expo website for TradeGuard, a team of AI agents that checks an Indian retail trader's planned order against exchange rules and the trader's own risk limits before it is placed. Tabs for the pitch, how it works, a sample-data sandbox with a worked example, evidence and limits, and the team with a QR code, plus a login page. Dark premium look with a rotating 3D shield; also known as a pre-trade risk checker landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: dark glass panels over a 3D shield hero, one tab per job (pitch, explain, try, trust, team, login). */
+:root{--bg:#070b0a;--panel:#0f1816;--panel2:#142320;--line:#223530;--ink:#f2f5ef;--mute:#9aaea4;--ok:#59cd5f;--gold:#d9b36c;--bad:#f24949;--warn:#f2c14e;--disp:'Fraunces',Georgia,serif;--body:'IBM Plex Sans',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+body{background:radial-gradient(1000px 520px at 78% -8%,rgba(89,205,95,.16),transparent 60%),radial-gradient(800px 500px at 0% 30%,rgba(217,179,108,.08),transparent 60%),var(--bg);overflow-x:clip}
+h1,h2,h3{margin:0;font-family:var(--disp);font-weight:700;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(40px,6vw,76px)}h2{font-size:clamp(30px,4vw,48px)}h3{font-size:22px;font-family:var(--body);font-weight:600;line-height:1.25}
+p{margin:0}a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.mute{color:var(--mute)}.gold{color:var(--gold)}.ok{color:var(--ok)}
+button,.btn{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(7,11,10,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;min-height:68px;flex-wrap:wrap;padding:6px 0}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-size:24px;font-weight:700;color:var(--ink);text-decoration:none}
+.brand svg{color:var(--ok)}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav a{padding:9px 14px;border-radius:10px;text-decoration:none;color:var(--mute);font-weight:500;border:1px solid transparent}
+nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{color:var(--ink);background:var(--panel2);border-color:var(--line)}
+nav a.cta{background:var(--ok);color:#06120a;font-weight:600}
+nav a.cta[aria-current=page]{background:var(--ok);border-color:var(--ok)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn.pri{background:linear-gradient(180deg,#6fe076,#4fbf55);color:#06120a;border-color:transparent;box-shadow:0 10px 30px -10px rgba(89,205,95,.6)}
+.btn.gold{border-color:var(--gold);color:var(--gold)}
+section.page{padding:56px 0 88px}
+section.page[hidden]{display:none}
+.eyebrow{font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.lead{font-size:19px;color:var(--mute);max-width:64ch;margin-top:16px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 24px 60px -34px #000}
+.card p{color:var(--mute);margin-top:8px;font-size:16px}
+.tilt{transform-style:preserve-3d;transition:transform .15s ease-out;will-change:transform}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:3px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.chip.ok{color:var(--ok);border-color:rgba(89,205,95,.5)}.chip.warn{color:var(--warn);border-color:rgba(242,193,78,.5)}.chip.bad{color:var(--bad);border-color:rgba(242,73,73,.5)}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1 em{font-style:normal;color:var(--bad)}
+.pitch{font-size:20px;margin-top:20px;max-width:56ch}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.stage{position:relative;height:460px;border-radius:24px;background:radial-gradient(circle at 50% 45%,rgba(89,205,95,.18),transparent 62%);}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.fallback{position:absolute;inset:0;display:none;place-items:center;perspective:900px}
+.fallback.on{display:grid}
+.fallback .sh{position:relative;width:220px;height:260px;transform-style:preserve-3d;animation:spin 12s linear infinite}
+.fallback .sh svg{position:absolute;inset:0;width:100%;height:100%}
+.fallback .sh svg:nth-child(1){transform:translateZ(-30px);color:#2c8a3a}.fallback .sh svg:nth-child(2){transform:translateZ(0);color:var(--ok)}.fallback .sh svg:nth-child(3){transform:translateZ(30px);color:var(--gold)}
+@keyframes spin{from{transform:rotateY(-35deg)}50%{transform:rotateY(35deg)}to{transform:rotateY(-35deg)}}
+@media(prefers-reduced-motion:reduce){.fallback .sh{animation:none;transform:rotateY(-20deg)}.tilt{transition:none}}
+.shotwrap{perspective:1400px;margin-top:56px}
+.shot{display:block;width:100%;height:520px;object-fit:cover;object-position:top;border-radius:16px;border:1px solid var(--line);box-shadow:0 50px 90px -40px #000,0 0 0 1px rgba(255,255,255,.04),0 0 80px -30px rgba(89,205,95,.5);transform:rotateX(6deg) rotateY(-6deg);transition:transform .4s}
+.shot:hover{transform:rotateX(0) rotateY(0)}
+.cap{font-size:14px;color:var(--mute);margin-top:14px;text-align:center}
+/* flow */
+.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;perspective:1000px;margin-top:32px}
+.node{flex:1 1 150px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:18px;transform:rotateX(8deg);box-shadow:0 20px 40px -24px #000}
+.node b{display:block;font-size:13px;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.node.human{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 20px 50px -20px rgba(217,179,108,.5)}
+.arrow{align-self:center;color:var(--mute);font-size:22px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.tw{overflow-x:auto}
+.notice{border:1px solid var(--warn);background:rgba(242,193,78,.08);border-radius:14px;padding:14px 18px;color:var(--ink);margin-top:22px}
+/* sandbox */
+.form{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.form label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.form input,.form select,.field{font:inherit;background:#0a1210;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px;width:100%}
+.seg{display:flex;gap:8px}.seg button{flex:1;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#0a1210;color:var(--mute);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--panel2);color:var(--ink);border-color:var(--ok)}
+.verdict{border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--panel)}
+.verdict .vh{display:flex;gap:12px;align-items:center;padding:16px 20px;font-family:var(--disp);font-size:26px;font-weight:700}
+.verdict .vh.ok{background:rgba(89,205,95,.14);color:var(--ok)}.verdict .vh.warn{background:rgba(242,193,78,.14);color:var(--warn)}.verdict .vh.bad{background:rgba(242,73,73,.14);color:var(--bad)}
+.verdict ul{list-style:none;margin:0;padding:8px 20px 18px}
+.verdict li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:8px;background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.run{display:grid;gap:0;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.run>div{padding:20px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.run>div:last-child{border-bottom:0}
+.run .lab{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:6px}
+.run pre{margin:0;white-space:pre-wrap;font:15px/1.6 var(--body);color:var(--mute)}
+/* trust */
+.bars{display:grid;gap:8px;margin-top:20px}
+.brow{display:grid;grid-template-columns:150px minmax(0,1fr) 36px;gap:12px;align-items:center;font-size:15px}
+.brow .t{height:14px;background:#0a1210;border-radius:7px;overflow:hidden}.brow .t i{display:block;height:100%;background:linear-gradient(90deg,#2c8a3a,var(--ok));border-radius:7px}
+.brow b{text-align:right;font-variant-numeric:tabular-nums}
+.kpi{font-family:var(--disp);font-size:44px;font-weight:700;line-height:1;color:var(--ok)}
+ul.clean{margin:10px 0 0;padding-left:20px;color:var(--mute)}ul.clean li{margin:6px 0}
+/* about */
+.av{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-weight:700;font-size:24px;background:radial-gradient(circle at 30% 25%,#2c8a3a,#0f1816);border:1px solid var(--ok);margin-bottom:12px}
+#qr{background:#fff;padding:12px;border-radius:14px;display:inline-block;line-height:0}
+#qr img,#qr canvas{display:block}
+.links a{color:var(--ok)}
+/* login */
+.login{max-width:460px;margin:0 auto}
+.login form{display:grid;gap:14px;margin-top:22px}
+.login label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.msg{min-height:24px;font-size:15px;margin-top:6px}.msg.err{color:var(--bad)}.msg.good{color:var(--ok)}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#home" aria-label="TradeGuard home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 9v10c0 9-6.5 15.5-15 18C11.5 34.5 5 28 5 19V9z" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="m12 22 6 5 10-12" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>TradeGuard</a>
+  <nav id="nav" aria-label="Main">
+    <a href="#home" data-p="home">Home</a><a href="#how" data-p="how">How it works</a><a href="#try" data-p="try" class="cta">Try it</a><a href="#trust" data-p="trust">Trust</a><a href="#about" data-p="about">About</a><a href="#login" data-p="login" id="loginLink">Log in</a>
+  </nav>
+</div></header>
+
+<main>
+<!-- 1. HOME: advertise -->
+<section class="page" id="p-home"><div class="wrap">
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Team BigBulls · <span id="booth"></span></p>
+      <h1>Stops the <em>bad trade</em> before you place it.</h1>
+      <p class="pitch">TradeGuard is a team of AI agents that checks an Indian retail trader's planned share or F&amp;O order against the exchange rules and the trader's own risk limits, and explains the risk in rupees before the order is placed.</p>
+      <div class="cta-row"><a class="btn pri" href="#try">Try it</a><a class="btn" href="#how">How it works</a></div>
+      <div class="meta"><span class="chip ok">No stock tips</span><span class="chip ok">No auto-trading</span><span class="chip ok">You make the final call</span></div>
+    </div>
+    <div class="stage" id="stage" aria-label="Rotating 3D shield with a check mark and floating candles">
+      <canvas id="gl"></canvas>
+      <div class="fallback" id="fb" aria-hidden="true"><div class="sh">
+        <svg viewBox="0 0 40 40"><path d="M20 3 35 9v10c0 9-6.5 15.5-15 18C11.5 34.5 5 28 5 19V9z" fill="currentColor" opacity=".35"/></svg>
+        <svg viewBox="0 0 40 40"><path d="M20 3 35 9v10c0 9-6.5 15.5-15 18C11.5 34.5 5 28 5 19V9z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <svg viewBox="0 0 40 40"><path d="m12 22 6 5 10-12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div></div>
+    </div>
+  </div>
+  <div class="shotwrap"><img class="shot" src="shot.png" alt="Screenshot of the TradeGuard prototype: a new order on the left and the agent check with a Blocked verdict and its reasons on the right" width="2560" height="1800"><p class="cap">The prototype checking a sample order. Sample data, not a live account.</p></div>
+</div></section>
+
+<!-- 2. HOW IT WORKS: educate -->
+<section class="page" id="p-how" hidden><div class="wrap">
+  <p class="eyebrow">How it works</p>
+  <h2>A second pair of eyes before you click buy.</h2>
+  <p class="lead">The finance task: before a trader places a share, futures or options order, check it against two things, the exchange's rules and the trader's own limits (for example "never lose more than ₹10,000 in a day"), and say in plain rupees what could go wrong.</p>
+  <div class="flow" aria-label="The steps of one check">
+    <div class="node"><b>1 Trader</b>Plans a trade: stock, buy or sell, quantity, price, stop-loss.</div><div class="arrow" aria-hidden="true">→</div>
+    <div class="node"><b>2 Rules engine</b>Plain code, not AI, works out every number and rule check.</div><div class="arrow" aria-hidden="true">→</div>
+    <div class="node"><b>3 Agents</b>Cost, Risk and Behaviour agents explain their part in words.</div><div class="arrow" aria-hidden="true">→</div>
+    <div class="node"><b>4 Supervisor</b>Combines the reports. It can only make a verdict stricter.</div><div class="arrow" aria-hidden="true">→</div>
+    <div class="node human"><b>5 Trader decides</b>Cancel, resize or place anyway. The trader places the order in their own broker app.</div>
+  </div>
+  <div class="grid g2" style="margin-top:36px">
+    <div class="card"><h3>Where a human has to approve</h3><ul class="clean"><li>The trader writes their own risk rules. TradeGuard enforces none that they did not set.</li><li>A verdict only warns. Nothing is blocked.</li><li>The trader chooses cancel, resize or place anyway.</li><li>TradeGuard cannot place, change or cancel an order. Account access is read-only.</li></ul></div>
+    <div class="card"><h3>In plain words</h3><ul class="clean"><li><b>F&amp;O:</b> futures and options, the riskiest products retail traders use.</li><li><b>Stop-loss:</b> a price at which you exit to cap the loss.</li><li><b>Margin:</b> the money the broker holds to allow the trade.</li><li><b>Revenge trade:</b> a bigger bet made soon after a loss.</li></ul></div>
+  </div>
+  <h3 style="margin-top:40px">Tools and data it uses</h3>
+  <div class="tw card" style="margin-top:14px;padding:8px 12px"><table>
+    <tr><th>Part</th><th>What it does</th><th>Tools and data</th></tr>
+    <tr><td>Rules engine</td><td>Market hours, product type, price band, margin, expiry, F&amp;O ban, lot size</td><td>NSE official lists of listed shares and F&amp;O lot sizes; closing prices for 16 Dec 2026; the trader's own rules</td></tr>
+    <tr><td>Cost Analyst</td><td>Brokerage, STT, exchange fees, stamp duty, GST, break-even move</td><td>Charge calculator at 2026 rates</td></tr>
+    <tr><td>Risk Manager</td><td>Stop-loss, risk per trade, daily loss, position size, largest safe size</td><td>The trader's rules and today's account state</td></tr>
+    <tr><td>Behaviour Coach</td><td>Revenge trading, trading inside the cool-down, overtrading</td><td>Today's trades and their timing</td></tr>
+    <tr><td>Supervisor and Review Agent</td><td>Final verdict and a weekly review</td><td>The reports above; the last five sessions</td></tr>
+  </table></div>
+  <p class="cap" style="text-align:left">Option chains in the demo are simulated, and prices are end-of-day closes, not live.</p>
+</div></section>
+
+<!-- 3. TRY IT: sandbox + example run -->
+<section class="page" id="p-try" hidden><div class="wrap">
+  <p class="eyebrow">Try it</p>
+  <h2>Check a trade on sample data.</h2>
+  <div class="notice"><b>Synthetic data only.</b> Every price, balance and past trade here is made up for the demo. Do not enter real account details, passwords or personal information anywhere on this page.</div>
+  <div class="grid g2" style="margin-top:28px;align-items:start">
+    <div class="card">
+      <h3>Sandbox</h3><p>A simplified checker on a sample account: capital ₹5,00,000, you have already lost ₹7,623 today, and your limits are ₹5,000 risk per trade, ₹10,000 loss a day and 20% of capital per position.</p>
+      <div class="form" style="margin-top:16px">
+        <label>Share<select id="sb-inst"><option value="1240">RELIANCE · sample ₹1,240</option><option value="2562">TCS · sample ₹2,562</option><option value="500">SAMPLE CO · sample ₹500</option></select></label>
+        <label>Side<div class="seg" id="sb-side"><button type="button" aria-pressed="true" data-v="buy">Buy</button><button type="button" aria-pressed="false" data-v="sell">Sell</button></div></label>
+        <label>Quantity<input id="sb-qty" type="number" min="1" step="1" value="50"></label>
+        <label>Price (₹)<input id="sb-price" type="number" min="1" step="0.05" value="1240"></label>
+        <label style="grid-column:1/-1">Stop-loss (₹), leave blank for none<input id="sb-sl" type="number" min="0" step="0.05" placeholder="e.g. 1215"></label>
+      </div>
+    </div>
+    <div><div class="verdict" id="sb-out" aria-live="polite"></div>
+      <p class="cap" style="text-align:left">Simplified: no charges and no agent wording. The full demo adds both.</p>
+      <div class="cta-row"><a class="btn pri" id="demoBtn" href="#">Open the full demo</a></div></div>
+  </div>
+
+  <h2 style="margin-top:72px;font-size:clamp(26px,3.4vw,38px)">A real run, step by step</h2>
+  <p class="lead">Recorded from the full demo on synthetic data. Tuesday 15 December, 11:05 IST, NIFTY expiry day, rules offline mode.</p>
+  <div class="run" style="margin-top:22px">
+    <div><div class="lab">Input</div><pre>BUY 50 RELIANCE @ ₹1,240 · MIS (intraday) · NSE · no stop-loss
+Sample trader: capital ₹5,00,000 · max risk ₹5,000 · max loss ₹10,000 a day · cool-down 30 minutes · already down ₹7,623 today</pre></div>
+    <div><div class="lab">Step 1 · Rules engine (code)</div><pre>Market hours: open, normal market 09:15 to 15:30.
+Product type: intraday, squared off around 15:20 if not closed.
+Price band: within the 10% band. Margin: needs about ₹12,400 of ₹5,00,000 free.</pre></div>
+    <div><div class="lab">Step 2 · Cost Analyst</div><pre>Round trip about ₹65.89 (STT ₹15.50, exchange ₹3.81, stamp ₹1.86, GST ₹7.40, brokerage ₹37.20). The price must move ₹1.32 just to break even.</pre></div>
+    <div><div class="lab">Step 3 · Risk Manager</div><pre>No stop-loss set, so a 5% move against you is assumed.
+Daily loss limit: you are down ₹7,623. If this stop is hit, the day's loss becomes ₹10,789, past your ₹10,000 limit.</pre></div>
+    <div><div class="lab">Step 4 · Behaviour Coach</div><pre>Cool-down: your last trade lost ₹6,150 only 22 minutes ago. Your cool-down is 30 minutes.</pre></div>
+    <div><div class="lab">Step 5 · Supervisor</div><pre>Action: resize to 37 shares. 3 checks flag this order. Within your own limits and free margin, the most you could trade is 37 shares, with a stop-loss.</pre></div>
+    <div><div class="lab">Output</div><pre><b style="color:var(--bad)">Blocked: breaks one of your own limits.</b> Buttons shown: Cancel order · Resize to 37 · Place anyway. The decision is yours.</pre></div>
+  </div>
+</div></section>
+
+<!-- 4. TRUST -->
+<section class="page" id="p-trust" hidden><div class="wrap">
+  <p class="eyebrow">Trust</p>
+  <h2>What we tested, and what it still gets wrong.</h2>
+  <p class="lead">Not financial advice. TradeGuard never recommends what to buy or sell, never predicts prices and never places orders.</p>
+  <div class="grid g3" style="margin-top:28px">
+    <div class="card"><div class="kpi">158 / 158</div><h3 style="margin-top:10px">test scenarios pass</h3><p>Driven through a real browser: market timings, every rule, options and futures, search, prices, option chain, journal and agent team.</p></div>
+    <div class="card"><div class="kpi">3</div><h3 style="margin-top:10px">bugs found and fixed</h3><p>A stale verdict on empty inputs, a wrong-side stop-loss that was accepted, and a reset that missed some controls.</p></div>
+    <div class="card"><div class="kpi">Instant</div><h3 style="margin-top:10px">checks as you type</h3><p>The rules run in your browser and update while you type. Cost: ₹0 for the rules engine. The cost of the AI-written explanations is not measured yet.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>How we tested</h3><p>158 scripted cases in a headless browser. The expected answers come from the demo's own written rules, so this proves the code does what we specified. It does not prove the rules match every broker or exchange detail.</p>
+      <div class="bars" id="bars" aria-label="Test cases by area"></div></div>
+    <div class="card"><h3>What it gets wrong</h3><ul class="clean"><li>Prices are NSE closing prices for 16 Dec 2026, not live.</li><li>Option prices and chains are simulated.</li><li>SENSEX levels are samples, and BSE-only companies are not included.</li><li>Charges use typical discount-broker rates, so your broker's may differ.</li><li>The AI agents were tested only in rule mode, so the AI-written wording was not tested.</li><li>Accuracy against real broker output has not been measured.</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3>Controls and limits</h3>
+    <ul class="clean"><li>Read-only account access. It cannot place, change or cancel an order.</li><li>All numbers come from code, never from the AI.</li><li>The Supervisor can make a verdict stricter, never looser. A coded guardrail enforces it.</li><li>A verdict warns. The trader always decides.</li><li>No stock tips, no price predictions, no buy or sell recommendations.</li><li>Sample data only in this demo. Do not enter real account details.</li></ul></div>
+  <div class="notice"><b>Not financial advice.</b> TradeGuard is a student project. It does not give investment advice, recommend securities or place trades.</div>
+</div></section>
+
+<!-- 5. ABOUT -->
+<section class="page" id="p-about" hidden><div class="wrap">
+  <p class="eyebrow">About</p>
+  <h2>Team BigBulls</h2>
+  <p class="lead">Built for the Reimagining Finance with Agentic AI course, Ahmedabad University, December 2026.</p>
+  <div class="grid g4" style="margin-top:28px" id="team"></div>
+  <div class="grid g2" style="margin-top:24px;align-items:start">
+    <div class="card links"><h3>Find us</h3>
+      <ul class="clean" style="list-style:none;padding:0">
+        <li>Booth: <span id="booth2"></span></li>
+        <li>Repo: <a id="repoL" href="#" rel="noopener"></a></li>
+        <li>Slides: <a id="slidesL" href="#" rel="noopener">Wireframe presentation</a></li>
+        <li>Contact: <span id="mail"></span></li>
+      </ul></div>
+    <div class="card"><h3>Scan for this site</h3><p>Point a phone camera at the code.</p><div id="qr" style="margin-top:14px" aria-label="QR code for this website"></div><p class="cap" style="text-align:left" id="qrNote"></p></div>
+  </div>
+</div></section>
+
+<!-- 6. LOGIN -->
+<section class="page" id="p-login" hidden><div class="wrap"><div class="login card">
+  <p class="eyebrow">Log in</p>
+  <h2 style="font-size:34px">Welcome to TradeGuard</h2>
+  <p class="mute" id="authState" style="margin-top:10px"></p>
+  <form id="authForm" novalidate>
+    <label>Email<input class="field" id="au-email" type="email" autocomplete="email" required></label>
+    <label>Password<input class="field" id="au-pass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <div class="cta-row" style="margin:0"><button class="btn pri" type="submit" id="signIn">Log in</button><button class="btn" type="button" id="signUp">Create account</button></div>
+    <p class="msg" id="authMsg" role="status"></p>
+  </form>
+  <div id="signedIn" hidden><p>Signed in as <b id="who"></b>.</p><div class="cta-row"><a class="btn pri" href="#home">Go to the site</a><button class="btn" type="button" id="signOut">Log out</button></div></div>
+  <p class="cap" style="text-align:left;margin-top:18px">Sign-in uses Supabase Auth. Use a throwaway email and password for the expo. Never reuse a real bank or broker password.</p>
+</div></div></section>
+</main>
+
+<footer><div class="wrap">TradeGuard is a student project by team BigBulls. Not financial advice. It does not recommend securities or place trades. All figures in the demo are sample data or NSE end-of-day files.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ===== CONFIG: fill these in before the expo. The Supabase anon key is a public client key; never put a service_role key here. ===== */
+const CONFIG={
+  SUPABASE_URL:'',        // e.g. https://xxxx.supabase.co
+  SUPABASE_ANON_KEY:'',   // Project settings > API > anon public key
+  BOOTH:'',               // e.g. 'B12'
+  TEAM_EMAIL:'',          // team contact email
+  SITE_URL:'',            // the public address of this site, used for the QR code
+  REPO:'https://github.com/ispclaude25-ux/repo-3',
+  DEMO:'https://claude.ai/artifact/3LNe8V2TWNMrpj4sboSSnm',
+  SLIDES:'https://claude.ai/artifact/EgTFXfRYTRyHkGprJTwjER'
+};
+const $=id=>document.getElementById(id);
+const CONFIGURED=!!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY);
+const PAGES=['home','how','try','trust','about','login'];
+let sb=null,session=null;
+
+/* ---------- text from config ---------- */
+const boothTxt=CONFIG.BOOTH?'Booth '+CONFIG.BOOTH:'Booth number to be added';
+$('booth').textContent=boothTxt;$('booth2').textContent=boothTxt;
+$('mail').textContent=CONFIG.TEAM_EMAIL||'team email to be added';
+$('repoL').href=CONFIG.REPO;$('repoL').textContent=CONFIG.REPO.replace('https://','');
+$('slidesL').href=CONFIG.SLIDES;$('demoBtn').href=CONFIG.DEMO;
+$('team').innerHTML=['Rahul Sadrani','Vivek Ramchandani','Ved Patel','Shaurya Vasani'].map(n=>`<div class="card tilt"><div class="av">${n.split(' ').map(w=>w[0]).join('')}</div><h3>${n}</h3></div>`).join('');
+(function(){const url=CONFIG.SITE_URL||location.href;$('qrNote').textContent=CONFIG.SITE_URL?url:'Set SITE_URL in the config so the code points to the public address.';
+ try{new QRCode($('qr'),{text:url,width:176,height:176,colorDark:'#070b0a',colorLight:'#ffffff'})}catch(e){$('qr').textContent='QR code library did not load.'}})();
+
+/* ---------- trust chart ---------- */
+const AREAS=[['Market sessions',22],['Suggestions',19],['Edge cases',18],['Chain',12],['Risk and margin',10],['Price fill',10],['Cool-down',8],['Options',8],['Price band',7],['Search orders',7],['Scenarios',7],['Journal',6],['Daily loss',5],['Futures',5],['Position size',4],['Chain to order',4],['Charges',3],['Agent team',3]];
+$('bars').innerHTML=AREAS.map(([n,v])=>`<div class="brow"><span>${n}</span><span class="t"><i style="width:${v/22*100}%"></i></span><b>${v}</b></div>`).join('');
+
+/* ---------- sandbox (simplified sample-data checker) ---------- */
+const RULES={capital:500000,maxRisk:5000,maxDay:10000,lostToday:7623,maxPosPct:20};
+let side='buy';
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+function sandbox(){
+  const qty=+$('sb-qty').value,px=+$('sb-price').value,slv=$('sb-sl').value,sl=slv===''?null:+slv,out=$('sb-out');
+  if(!(qty>0&&px>0)){out.innerHTML='<div class="vh warn">Enter a quantity and a price</div><ul><li><span class="dot warn"></span><span>The check runs as soon as both are filled in.</span></li></ul>';return}
+  const C=[];const add=(lv,t,d)=>C.push({lv,t,d});
+  let unit,wrong=false;
+  if(sl===null||sl<=0){unit=px*0.05;add('warn','Stop-loss','No stop-loss set, so a 5% move against you is assumed.')}
+  else{unit=side==='buy'?px-sl:sl-px;if(unit<=0){wrong=true;unit=px*0.05;add('warn','Stop-loss on wrong side','For a '+side+' the stop-loss must be '+(side==='buy'?'below':'above')+' the price. A 5% move is assumed instead.')}else add('ok','Stop-loss','Set at '+inr(sl)+'.')}
+  const risk=unit*qty,val=px*qty,pos=val/RULES.capital*100,room=RULES.maxDay-RULES.lostToday;
+  add(risk>RULES.maxRisk?'bad':'ok','Risk per trade',inr(risk)+' at risk against your '+inr(RULES.maxRisk)+' limit.');
+  add(RULES.lostToday+risk>RULES.maxDay?'bad':'ok','Daily loss limit','You are down '+inr(RULES.lostToday)+' today. If this stop is hit, the day\'s loss becomes '+inr(RULES.lostToday+risk)+' against your '+inr(RULES.maxDay)+' limit.');
+  add(pos>RULES.maxPosPct?'warn':'ok','Position size',pos.toFixed(1)+'% of capital against your '+RULES.maxPosPct+'% limit.');
+  const lv=C.some(c=>c.lv==='bad')?'bad':C.some(c=>c.lv==='warn')?'warn':'ok';
+  const safe=Math.max(0,Math.floor(Math.min(RULES.maxRisk,room)/unit));
+  const head={ok:'Clear',warn:'Warning',bad:'Blocked'}[lv];
+  const sub=lv==='ok'?'Fits your own rules.':'Largest size within your rules: '+safe+' shares'+(sl===null||wrong?', with a stop-loss':'')+'. The decision is yours.';
+  out.innerHTML=`<div class="vh ${lv}">${head}<span class="chip ${lv}" style="margin-left:auto;font-family:var(--body)">${side.toUpperCase()} ${qty} @ ${inr(px)}</span></div><ul>${C.map(c=>`<li><span class="dot ${c.lv}"></span><span><b>${c.t}.</b> ${c.d}</span></li>`).join('')}<li style="border:0"><span></span><span class="mute">${sub}</span></li></ul>`;
+}
+$('sb-inst').onchange=e=>{$('sb-price').value=e.target.value;sandbox()};
+document.querySelectorAll('#sb-side button').forEach(b=>b.onclick=()=>{side=b.dataset.v;document.querySelectorAll('#sb-side button').forEach(x=>x.setAttribute('aria-pressed',x===b));sandbox()});
+['sb-qty','sb-price','sb-sl'].forEach(i=>$(i).addEventListener('input',sandbox));
+sandbox();
+
+/* ---------- router and auth gate ---------- */
+function gated(){return CONFIGURED&&!session}
+function route(){
+  let h=location.hash.slice(1);if(!PAGES.includes(h))h='home';if(gated()&&h!=='login')h='login';
+  PAGES.forEach(p=>{$('p-'+p).hidden=p!==h});
+  document.querySelectorAll('#nav a').forEach(a=>{const on=a.dataset.p===h;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.hidden=gated()&&a.dataset.p!=='login'});
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+function authUI(){
+  const f=$('authForm'),s=$('signedIn');
+  if(session){f.hidden=true;s.hidden=false;$('who').textContent=session.user.email;$('loginLink').textContent='Log out';$('authState').textContent='';}
+  else{f.hidden=false;s.hidden=true;$('loginLink').textContent='Log in';
+    $('authState').textContent=CONFIGURED?'Log in to open the site.':'Login is not connected yet. Add the Supabase project URL and anon key in the CONFIG block of this page, then reload. Until then the site is open to browse.'}
+}
+function say(t,kind){const m=$('authMsg');m.textContent=t;m.className='msg '+(kind||'')}
+function netMsg(e){return /fetch|network|load/i.test(e.message||'')?'Could not reach Supabase. Viewers that block outside requests, such as the Claude preview, cannot log in. Open the site from your own host.':(e.message||'Something went wrong.')}
+async function initAuth(){
+  authUI();
+  if(!CONFIGURED){route();return}
+  if(!window.supabase){say('The Supabase library did not load.','err');route();return}
+  sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
+  try{const {data}=await sb.auth.getSession();session=data.session}catch(e){say(netMsg(e),'err')}
+  sb.auth.onAuthStateChange((_e,s)=>{session=s;authUI();route()});
+  authUI();route();
+}
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();
+  if(!sb){say('Login is not connected yet. See the setup note above.','err');return}
+  const email=$('au-email').value.trim(),password=$('au-pass').value;
+  if(!email||password.length<6){say('Enter your email and a password of at least 6 characters.','err');return}
+  say('Signing in…');try{const {error}=await sb.auth.signInWithPassword({email,password});if(error)say(error.message,'err');else{say('');location.hash='#home'}}catch(x){say(netMsg(x),'err')}});
+$('signUp').addEventListener('click',async()=>{
+  if(!sb){say('Login is not connected yet. See the setup note above.','err');return}
+  const email=$('au-email').value.trim(),password=$('au-pass').value;
+  if(!email||password.length<6){say('Enter your email and a password of at least 6 characters.','err');return}
+  say('Creating account…');try{const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:CONFIG.SITE_URL||undefined}});if(error)say(error.message,'err');else say(data.session?'Account created. You are signed in.':'Account created. Check your email to confirm, then log in.','good')}catch(x){say(netMsg(x),'err')}});
+$('signOut').addEventListener('click',async()=>{if(sb){try{await sb.auth.signOut()}catch(e){}}});
+$('loginLink').addEventListener('click',e=>{if(session){e.preventDefault();$('signOut').click()}});
+initAuth();
+
+/* ---------- card tilt ---------- */
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.tilt');document.querySelectorAll('.tilt').forEach(t=>{if(t!==c)t.style.transform=''});if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(700px) rotateY(${x*14}deg) rotateX(${-y*14}deg) translateZ(8px)`});
+}
+
+/* ---------- 3D hero: shield, check mark, candles, particles (falls back to a CSS 3D shield) ---------- */
+(function(){
+  const stage=$('stage'),cv=$('gl'),fb=$('fb');
+  const fallback=()=>{cv.style.display='none';fb.classList.add('on')};
+  try{
+    if(!window.THREE)throw 0;
+    const T=THREE,r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+    r.setPixelRatio(Math.min(devicePixelRatio||1,2));
+    const sc=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.1,100);cam.position.set(0,0,9);
+    sc.add(new T.AmbientLight(0xffffff,.55));
+    const k=new T.DirectionalLight(0xffffff,1.1);k.position.set(3,4,6);sc.add(k);
+    const p1=new T.PointLight(0x59cd5f,2.2,30);p1.position.set(-5,2,4);sc.add(p1);
+    const p2=new T.PointLight(0xd9b36c,1.8,30);p2.position.set(5,-3,3);sc.add(p2);
+    const g=new T.Group();sc.add(g);
+    const sh=new T.Shape();sh.moveTo(0,2.1);sh.lineTo(1.6,1.5);sh.lineTo(1.6,.2);sh.bezierCurveTo(1.6,-1.1,.9,-1.8,0,-2.2);sh.bezierCurveTo(-.9,-1.8,-1.6,-1.1,-1.6,.2);sh.lineTo(-1.6,1.5);sh.lineTo(0,2.1);
+    const body=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.5,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:6,curveSegments:24}),new T.MeshStandardMaterial({color:0x1f7a3a,metalness:.85,roughness:.28}));
+    body.position.z=-.25;g.add(body);
+    const chk=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(-.75,0,.62),new T.Vector3(-.2,-.6,.62),new T.Vector3(.85,.7,.62)]),40,.14,16,false),new T.MeshStandardMaterial({color:0xd9b36c,metalness:.9,roughness:.2,emissive:0x3a2a08}));
+    g.add(chk);
+    const ring=new T.Mesh(new T.TorusGeometry(2.7,.03,12,120),new T.MeshStandardMaterial({color:0xd9b36c,metalness:.9,roughness:.25}));ring.rotation.x=1.2;sc.add(ring);
+    const ring2=ring.clone();ring2.scale.setScalar(1.25);ring2.rotation.set(.4,.8,0);ring2.material=new T.MeshStandardMaterial({color:0x59cd5f,metalness:.7,roughness:.3});sc.add(ring2);
+    const candles=[];const cg=new T.Group();sc.add(cg);
+    for(let i=0;i<14;i++){const up=Math.random()>.42,h=.5+Math.random()*1.4,m=new T.Mesh(new T.BoxGeometry(.2,h,.2),new T.MeshStandardMaterial({color:up?0x59cd5f:0xf24949,metalness:.4,roughness:.35,emissive:up?0x0b2a0d:0x2a0b0b}));
+      const a=i/14*Math.PI*2,rad=3.4+Math.random()*.7;m.position.set(Math.cos(a)*rad,(Math.random()-.5)*3.2,Math.sin(a)*rad*.5);m.userData={a,rad,y:m.position.y,s:.3+Math.random()*.5};cg.add(m);candles.push(m)}
+    const pg=new T.BufferGeometry(),n=240,pos=new Float32Array(n*3);for(let i=0;i<n*3;i++)pos[i]=(Math.random()-.5)*14;pg.setAttribute('position',new T.BufferAttribute(pos,3));
+    const pts=new T.Points(pg,new T.PointsMaterial({color:0xd9b36c,size:.035,transparent:true,opacity:.7}));sc.add(pts);
+    let mx=0,my=0;stage.addEventListener('pointermove',e=>{const b=stage.getBoundingClientRect();mx=(e.clientX-b.left)/b.width-.5;my=(e.clientY-b.top)/b.height-.5});
+    const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
+    const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let t=0,vis=true;
+    new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(stage);
+    const frame=()=>{if(vis){t+=.012;g.rotation.y=Math.sin(t*.8)*.7+mx*.6;g.rotation.x=my*.35;g.position.y=Math.sin(t*1.2)*.12;ring.rotation.z=t*.6;ring2.rotation.z=-t*.4;pts.rotation.y=t*.05;
+      candles.forEach(c=>{const u=c.userData;u.a+=.004*u.s;c.position.x=Math.cos(u.a)*u.rad;c.position.z=Math.sin(u.a)*u.rad*.5;c.position.y=u.y+Math.sin(t*u.s*3)*.15});r.render(sc,cam)}
+      if(!still)requestAnimationFrame(frame)};
+    frame();if(still)r.render(sc,cam);
+    cv.addEventListener('webglcontextlost',fallback);
+  }catch(e){fallback()}
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
