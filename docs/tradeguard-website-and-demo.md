@@ -38,11 +38,10 @@ The website and demo links are private to the account owner and named people, so
 
 **What you see:** a verdict (Clear, Warning or Blocked) with a reason for each check, then an explanation in rupees and the actions: cancel, resize or place anyway.
 
-**The AI agent team** (each does a job a person does today)
+**The AI agent team** (each does a job a person does today). Exchange and market rules (hours, product type, price band, margin, expiry) are checked by the rules engine, not by an agent. The Supervisor reads those results too.
 
 | Agent | Job a person does today |
 |---|---|
-| Market Rules | Broker dealing-desk staff |
 | Cost Analyst | Accountant |
 | Risk Manager | Personal risk manager |
 | Behaviour Coach | Trading coach |
