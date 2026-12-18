@@ -91,7 +91,24 @@ section.page[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.lc .pulse{animation:none;opacity:0}}
 
 .chero{text-align:center;display:flex;flex-direction:column;align-items:center}
-.chero .stage{width:100%;max-width:560px;height:250px}
+
+.orbit{position:relative;width:720px;max-width:100%;height:250px;margin:6px 0 4px;perspective:1100px;transform-style:preserve-3d;--rx:0deg;--ry:0deg}
+.oc{position:absolute;border-radius:18px;padding:18px 20px;text-align:left;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(12,14,13,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);box-shadow:0 30px 60px -28px #000,0 0 0 1px rgba(255,255,255,.02) inset;transition:transform .25s ease-out;animation:fl 7s ease-in-out infinite}
+.oc small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.oc b{display:block;white-space:nowrap;font-size:19px;font-weight:600;letter-spacing:-.01em;margin-top:8px}
+.oc span{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:6px}
+.o1{left:0;top:56px;width:230px;transform:translateZ(-50px) rotateY(calc(18deg + var(--ry))) rotateX(var(--rx));animation-delay:-2s}
+.o3{right:0;top:56px;width:230px;transform:translateZ(-50px) rotateY(calc(-18deg + var(--ry))) rotateX(var(--rx));animation-delay:-4s}
+.o2{left:50%;top:10px;width:250px;margin-left:-125px;padding:22px 24px;transform:translateZ(40px) rotateY(var(--ry)) rotateX(var(--rx));border-color:rgba(242,73,73,.35);box-shadow:0 40px 80px -30px rgba(242,73,73,.35),0 30px 60px -28px #000}
+.o2 .bl{display:flex;align-items:center;gap:10px;font-size:34px;font-weight:700;color:#ff6b62;margin-top:10px}
+.o2 .bl i{width:10px;height:10px;border-radius:50%;background:#f24949;box-shadow:0 0 18px 3px rgba(242,73,73,.6)}
+.o2 em{position:absolute;left:24px;right:24px;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#f24949,transparent);opacity:.7}
+.gd{width:7px;height:7px;border-radius:50%;background:#59cd5f;box-shadow:0 0 12px 2px rgba(89,205,95,.6)}
+.o3 b{color:#7fdc86}
+@keyframes fl{50%{translate:0 -8px}}
+@media(max-width:620px){.orbit{height:200px;zoom:.47}}
+@media(prefers-reduced-motion:reduce){.oc{animation:none;transition:none}}
+
 .chero h1 em{font-style:normal;color:var(--bad)}.chero .eyebrow{margin-top:18px}.chero h1{font-size:clamp(40px,6.4vw,84px);letter-spacing:-.025em}
 .chero .pitch{max-width:62ch;color:var(--mute);font-size:19px}
 .chero .cta-row,.chero .meta{justify-content:center}
@@ -100,7 +117,6 @@ section.page[hidden]{display:none}
 @media(max-width:900px){.d2k .n{font-size:24px}.d2{flex-direction:column}.d2s{width:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid #1d1824;padding:14px}.d2s b,.d2s hr,.d2p{display:none}.d2s>a{white-space:nowrap;background:#17141c}.d2c{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.chero>*,.d2{animation:none}}
 
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;transition:opacity .6s}
 main,footer{position:relative;z-index:1}
 .stage{cursor:grab;touch-action:pan-y;user-select:none}.stage:active{cursor:grabbing}
 .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 14px;background:rgba(0,0,0,.6)}
@@ -165,7 +181,6 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
-<canvas id="gl" aria-hidden="true"></canvas>
 <header class="top"><div class="wrap bar">
   <a class="brand" href="#home" aria-label="TradeGuard home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 9v10c0 9-6.5 15.5-15 18C11.5 34.5 5 28 5 19V9z" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="m12 22 6 5 10-12" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>TradeGuard</a>
   <nav id="nav" aria-label="Main">
@@ -177,13 +192,10 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
 <!-- 1. HOME: advertise -->
 <section class="page" id="p-home"><div class="wrap">
   <div class="chero">
-    <div class="stage" id="stage" aria-label="Rotating 3D shield with a check mark and floating candles">
-      <div class="hint">Drag to rotate</div>
-      <div class="fallback" id="fb" aria-hidden="true"><div class="sh">
-        <svg viewBox="0 0 40 40"><path d="M20 3 35 9v10c0 9-6.5 15.5-15 18C11.5 34.5 5 28 5 19V9z" fill="currentColor" opacity=".35"/></svg>
-        <svg viewBox="0 0 40 40"><path d="M20 3 35 9v10c0 9-6.5 15.5-15 18C11.5 34.5 5 28 5 19V9z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-        <svg viewBox="0 0 40 40"><path d="m12 22 6 5 10-12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </div></div>
+    <div class="orbit" id="stage" aria-label="An order, its Blocked verdict and the suggested smaller size, shown as three glass cards">
+      <div class="oc o1"><small>Your order</small><b>BUY 50 RELIANCE</b><span>₹1,240 · MIS · NSE</span></div>
+      <div class="oc o3"><small>Largest size in your limits</small><b>37 shares</b><span><i class="gd"></i>Within your limits</span></div>
+      <div class="oc o2"><small>Agent check</small><b class="bl"><i></i>Blocked</b><span>3 of 5 checks flag this order</span><em></em></div>
     </div>
     <p class="eyebrow">Team BigBulls · <span id="booth"></span></p>
     <h1>Stops the <em>bad trade</em><br>before you place it.</h1>
@@ -434,7 +446,6 @@ Daily loss limit: you are down ₹7,623. If this stop is hit, the day's loss bec
 
 <footer><div class="wrap">TradeGuard is a student project by team BigBulls. Not financial advice. It does not recommend securities or place trades. All figures in the demo are sample data or NSE end-of-day files.</div></footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -591,83 +602,11 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
   document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.tilt');document.querySelectorAll('.tilt').forEach(t=>{if(t!==c)t.style.transform=''});if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(700px) rotateY(${x*14}deg) rotateX(${-y*14}deg) translateZ(8px)`});
 }
 
-/* ---------- 3D model: one WebGL layer behind the whole site (falls back to a CSS 3D shield) ---------- */
-(function(){
-  const stage=$('stage'),cv=$('gl'),fb=$('fb');
-  const fallback=()=>{cv.style.display='none';fb.classList.add('on')};
-  try{
-    if(!window.THREE)throw 0;
-    const T=THREE,r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-    r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.15;
-    const sc=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,100);cam.position.set(0,0,10);
-    /* studio reflections: a painted sky with soft boxes, so the metal has something to mirror */
-    const ec=document.createElement('canvas');ec.width=1024;ec.height=512;const x=ec.getContext('2d');
-    const gr=x.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#1c3a2a');gr.addColorStop(.5,'#0a1512');gr.addColorStop(1,'#020104');x.fillStyle=gr;x.fillRect(0,0,1024,512);
-    [['#ffffff',120,80,200,70],['#ffffff',620,60,260,60],['#f24949',380,150,150,90],['#59cd5f',840,170,120,100],['#ffffff',20,200,90,150]].forEach(([c,px,py,w,h])=>{x.fillStyle=c;x.globalAlpha=.9;x.fillRect(px,py,w,h)});
-    const et=new T.CanvasTexture(ec);et.mapping=T.EquirectangularReflectionMapping;const pm=new T.PMREMGenerator(r);sc.environment=pm.fromEquirectangular(et).texture;et.dispose();pm.dispose();
-    sc.add(new T.AmbientLight(0xffffff,.25));
-    const k=new T.DirectionalLight(0xffffff,1.2);k.position.set(3,5,7);sc.add(k);
-    const p1=new T.PointLight(0x59cd5f,2.4,30);p1.position.set(-5,2,4);sc.add(p1);
-    const p2=new T.PointLight(0xf24949,2,30);p2.position.set(5,-3,3);sc.add(p2);
-    const rig=new T.Group();sc.add(rig);                 /* moves and scales with the page */
-    const model=new T.Group();rig.add(model);            /* the shield, rotated by drag */
-    const body=new T.MeshPhysicalMaterial({color:0x04301a,metalness:.7,roughness:.28,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.9});
-    const rimM=new T.MeshStandardMaterial({color:0xcfeed6,metalness:1,roughness:.16,envMapIntensity:1.5});
-    const mint=new T.MeshStandardMaterial({color:0xeafff0,emissive:0x7fdc86,emissiveIntensity:.55,metalness:.2,roughness:.25});
-    /* heater shield outline; used for the frame, its hole and the face */
-    const outline=(o,s)=>{o.moveTo(0,2.2*s);o.bezierCurveTo(.5*s,1.85*s,1.1*s,1.7*s,1.6*s,1.7*s);o.lineTo(1.6*s,.25*s);o.bezierCurveTo(1.6*s,-1*s,.85*s,-1.75*s,0,-2.25*s);
-      o.bezierCurveTo(-.85*s,-1.75*s,-1.6*s,-1*s,-1.6*s,.25*s);o.lineTo(-1.6*s,1.7*s);o.bezierCurveTo(-1.1*s,1.7*s,-.5*s,1.85*s,0,2.2*s);return o};
-    const fr=outline(new T.Shape(),1);fr.holes.push(outline(new T.Path(),.9));
-    const mk=(g,m,z)=>{const o=new T.Mesh(g,m);o.position.z=z;model.add(o);return o};
-    mk(new T.ExtrudeGeometry(fr,{depth:.22,bevelEnabled:true,bevelThickness:.04,bevelSize:.03,bevelSegments:6,curveSegments:48}),rimM,-.1);   /* thin polished rim */
-    mk(new T.ExtrudeGeometry(outline(new T.Shape(),.9),{depth:.3,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelSegments:8,curveSegments:48}),body,-.16); /* glossy face */
-    const chk=mk(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(-.62,-.02,0),new T.Vector3(-.18,-.5,0),new T.Vector3(.7,.58,0)],false,'catmullrom',.1),48,.1,16,false),mint,.5);
-    const cap=(p)=>{const s=new T.Mesh(new T.SphereGeometry(.1,16,16),mint);s.position.set(p.x,p.y,.5);model.add(s)};cap(new T.Vector3(-.62,-.02,0));cap(new T.Vector3(.7,.58,0));
-    /* soft aura behind the shield */
-    const ac=document.createElement('canvas');ac.width=ac.height=256;const ax=ac.getContext('2d'),ag=ax.createRadialGradient(128,128,0,128,128,128);ag.addColorStop(0,'rgba(89,205,95,.55)');ag.addColorStop(.45,'rgba(89,205,95,.14)');ag.addColorStop(1,'rgba(89,205,95,0)');ax.fillStyle=ag;ax.fillRect(0,0,256,256);
-    const aura=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(ac),transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.9}));aura.scale.set(9,9,1);aura.position.z=-1.2;rig.add(aura);
-    const ring=new T.Mesh(new T.TorusGeometry(3.05,.012,12,200),new T.MeshBasicMaterial({color:0x8fe39a,transparent:true,opacity:.55}));ring.rotation.x=1.2;rig.add(ring);
-    const ring2=new T.Object3D();
-    /* a thin orbiting band of slim candlesticks, like a price chart wrapped around the shield */
-    const candles=[],cg=new T.Group();cg.rotation.x=1.2;rig.add(cg);
-    const CN=44,wickG=new T.CylinderGeometry(.008,.008,1,6),bodyG=new T.BoxGeometry(.05,1,.05);
-    let lv=0;for(let i=0;i<CN;i++){const a=i/CN*Math.PI*2,v=.5+.5*Math.sin(i*.55)+.25*Math.sin(i*1.7+1),up=v>=lv;lv=v;const hgt=.12+v*.3,col=up?0x3fbf55:0xd24848;
-      const g=new T.Group();const w=new T.Mesh(wickG,new T.MeshBasicMaterial({color:col,transparent:true,opacity:.6}));w.scale.y=hgt*1.7;const bd=new T.Mesh(bodyG,new T.MeshBasicMaterial({color:col,transparent:true,opacity:.9,toneMapped:false}));bd.scale.y=hgt;g.add(w,bd);
-      g.position.set(Math.cos(a)*3.05,Math.sin(a)*3.05,0);g.rotation.z=a-Math.PI/2;g.rotation.x=0;
-      /* stand each bar up out of the band's plane */
-      const holder=new T.Group();holder.position.copy(g.position);g.position.set(0,0,0);g.rotation.set(Math.PI/2,0,0);holder.add(g);holder.rotation.z=a-Math.PI/2;cg.add(holder);candles.push(holder)}
-    const pg=new T.BufferGeometry(),n=260,pos=new Float32Array(n*3);for(let i=0;i<n*3;i++)pos[i]=(Math.random()-.5)*16;pg.setAttribute('position',new T.BufferAttribute(pos,3));
-    const pts=new T.Points(pg,new T.PointsMaterial({color:0x8fe39a,size:.04,transparent:true,opacity:.7}));sc.add(pts);
-    /* pointer: parallax everywhere, drag-to-rotate on the stage */
-    let mx=0,my=0,drag=0,dragging=false,lx=0;
-    addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(dragging){drag+=(e.clientX-lx)*.012;lx=e.clientX}});
-    stage.addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX});addEventListener('pointerup',()=>dragging=false);addEventListener('pointercancel',()=>dragging=false);
-    const size=()=>{r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
-    const world=(px,py)=>{const v=new T.Vector3(px/innerWidth*2-1,-py/innerHeight*2+1,.5).unproject(cam).sub(cam.position).normalize();return cam.position.clone().add(v.multiplyScalar(-cam.position.z/v.z))};
-    const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-    const pxw=()=>2*Math.tan(cam.fov*Math.PI/360)*cam.position.z/innerHeight;
-    let t=0,sPos=new T.Vector3(),sScale=1,sOp=1,first=true;
-    const frame=()=>{
-      if(!document.hidden){
-        if(!still)t+=.012;
-        const home=(location.hash.slice(1)||'home')==='home'||!PAGES.includes(location.hash.slice(1));
-        let c,h,op;
-        if(home){const b=stage.getBoundingClientRect();c=world(b.left+b.width/2,b.top+b.height/2);h=b.height*.82;op=(b.bottom<0||b.top>innerHeight)?.18:1}
-        else{c=world(innerWidth*.9,innerHeight*.55);h=Math.min(innerHeight*.5,340);op=.3}
-        const s=h*pxw()/4.6;
-        if(first){sPos.copy(c);sScale=s;sOp=op;first=false}
-        sPos.lerp(c,.12);sScale+=(s-sScale)*.12;sOp+=(op-sOp)*.08;
-        rig.position.copy(sPos);rig.scale.setScalar(sScale);cv.style.opacity=sOp.toFixed(3);
-        drag*=dragging?1:.985;
-        model.rotation.y=drag+(still?-.25:Math.sin(t*.7)*.5)+mx*.5;model.rotation.x=my*.3;model.position.y=still?0:Math.sin(t*1.3)*.08;
-        ring.rotation.z=t*.3;cg.rotation.z=t*.18;pts.rotation.y=t*.05;
-        r.render(sc,cam);
-      }
-      requestAnimationFrame(frame)};
-    frame();
-    cv.addEventListener('webglcontextlost',fallback);
-  }catch(e){fallback()}
-})();
+</script>
+<script>
+/* gentle parallax on the three cards */
+(function(){const o=document.getElementById('stage');if(!o||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+addEventListener('pointermove',e=>{o.style.setProperty('--ry',((e.clientX/innerWidth-.5)*10).toFixed(2)+'deg');o.style.setProperty('--rx',(-(e.clientY/innerHeight-.5)*6).toFixed(2)+'deg')})})();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
