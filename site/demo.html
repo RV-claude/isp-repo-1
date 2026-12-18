@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeGuard demo</title>
+<meta name="claude:search" content="A working demo of TradeGuard, a team of AI agents (cost analyst, risk manager, behaviour coach, supervisor, review) acting as a risk copilot for Indian retail traders on NSE and BSE. You enter an order for shares, futures or options; the agent checks market hours, expiry days, lot sizes, product type, margin, price bands, the F&O ban list, full charges including STT and stamp duty, and the trader's own risk rules and recent behaviour, then explains the risk in plain rupees. Includes a trade journal and weekly behaviour report. Dark trading-terminal look; also known as a pre-trade risk checker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f4,#0b1015);--panel:light-dark(#fff,#121a21);--line:light-dark(#d9e1dc,#22303a);--ink:light-dark(#0f1a14,#eef3f0);--mute:light-dark(#566b5f,#8fa39a);--ok:light-dark(#1f8a3a,#59cd5f);--warn:light-dark(#a86a00,#f2c14e);--bad:light-dark(#c62828,#f24949);--info:light-dark(#2563a8,#7fb2f0);--acc:light-dark(#1f8a3a,#59cd5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;line-height:1.1}h2{font-size:20px}h3{font-size:16px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.mute{color:var(--mute)}.small{font-size:13px}.neg{color:var(--bad)}.pos{color:var(--ok)}
+button,select,input{font:inherit;color:inherit}
+input,select{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 14px;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);color:#06120a;border-color:transparent}button.bad{background:var(--bad);color:#fff;border-color:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+.scroll{overflow-x:auto}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-width:0;padding:8px 6px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#06120a;border-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);padding:16px 0 14px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px}.logo h1{font-size:32px;color:var(--acc)}
+.tag{font-size:15px;color:var(--mute)}
+.sess{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sess select,.sess input{width:auto;min-height:40px;padding:6px 8px}
+.ticker{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px;font-size:14px;align-items:center}
+.ticker b{font-size:16px}
+.mkt{padding:3px 10px;border-radius:20px;font-weight:600;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.stat{padding:12px 14px}.stat b{display:block;font-size:22px;line-height:1.25}
+.meter{height:7px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;width:0}
+</style>
+<header>
+<div class="wrap">
+ <div class="top">
+  <div>
+   <div class="logo"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true" style="color:var(--acc)"><path d="M20 3 35 9v10c0 9-6.5 15.5-15 18C11.5 34.5 5 28 5 19V9z" fill="none" stroke="currentColor" stroke-width="3"/><path d="m12 22 6 5 10-12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>TradeGuard</h1></div>
+   <div class="tag">A team of AI agents that checks every NSE and BSE order before you place it. You always make the final call.</div>
+  </div>
+  <div class="sess">
+   <label class="small mute" for="day">Session</label><select id="day" aria-label="Trading day"></select>
+   <input id="time" type="time" step="60" aria-label="Session time">
+   <button id="reset">Reset demo</button>
+  </div>
+ </div>
+ <div class="ticker" id="ticker"></div>
+ <div class="stats">
+  <div class="card stat"><span class="mute small">Capital</span><b id="sCap"></b></div>
+  <div class="card stat"><span class="mute small">Margin available</span><b id="sMar"></b></div>
+  <div class="card stat"><span class="mute small">Today's net P&amp;L (after charges)</span><b id="sPnl"></b></div>
+  <div class="card stat"><span class="mute small">Daily loss limit used</span><b id="sLim"></b><div class="meter"><i id="sBar"></i></div></div>
+  <div class="card stat"><span class="mute small">Trades today</span><b id="sTr"></b></div>
+ </div>
+ <div class="small mute" style="margin-top:8px">Demo account. Trades and the ban list are sample data. Share and index prices are NSE's official closing prices for 16 Dec 2026 (the last session), not live. Option prices are simulated. Share list (2,656 NSE-listed companies) and F&O lot sizes (224 underlyings) are NSE's official files as of 17 Dec 2026; BSE-only companies are not included. Option chains are simulated, not live. Charges use 2026 rates for a typical discount broker. Not investment advice.</div>
+</div>
+</header>
+
+<style>
+main{padding:18px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.form label,.form .f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.full{grid-column:1/-1}
+.seg.side button[data-v=SELL][aria-pressed=true]{background:var(--bad);color:#fff}
+.calc{margin-top:12px;font-size:14px;color:var(--mute);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.calc b{color:var(--ink);display:block;font-size:15px}
+.scen{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.scen button{font-size:14px;font-weight:500}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+</style>
+<main class="wrap">
+<div class="grid">
+ <section class="card" aria-labelledby="tkH">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h2 id="tkH">New order</h2><span class="small mute">Checks update as you type</span></div>
+  <div class="form">
+   <style>#sugg{position:absolute;z-index:20;left:0;right:0;top:100%;margin:2px 0 0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;max-height:340px;overflow:auto;box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}#sugg li{display:flex;gap:8px;align-items:baseline;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--ink)}#sugg .nm{color:var(--mute);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sugg li[aria-selected=true],#sugg li:hover{background:color-mix(in srgb,var(--acc) 16%,transparent)}#sugg em{font-style:normal;font-size:11px;border:1px solid var(--line);border-radius:10px;padding:0 6px;color:var(--mute);white-space:nowrap}#sugg .px{font-style:normal;white-space:nowrap}#sugg .none{color:var(--mute);cursor:default}</style>
+   <div class="full" style="position:relative"><label class="f" style="display:grid;gap:4px;font-size:13px;color:var(--mute)">Search all NSE-listed shares and F&amp;O underlyings<input id="srch" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" autocomplete="off" placeholder="Start typing a symbol or company, e.g. REL or tata mo"></label><ul id="sugg" role="listbox" hidden></ul></div>
+   <label class="full">Instrument<select id="inst"></select></label>
+   <div class="f">Exchange<div class="seg" id="exSeg" role="group" aria-label="Exchange"><button data-v="NSE">NSE</button><button data-v="BSE">BSE</button></div></div>
+   <div class="f">Side<div class="seg side" id="sideSeg" role="group" aria-label="Side"><button data-v="BUY">Buy</button><button data-v="SELL">Sell</button></div></div>
+   <div class="f full">Product<div class="seg" id="prodSeg" role="group" aria-label="Product"><button data-v="CNC">CNC · delivery</button><button data-v="MIS">MIS · intraday</button><button data-v="NRML">NRML · F&amp;O carry</button></div></div>
+   <label><span id="qtyL">Quantity</span><input id="qty" type="number" min="1" step="1" inputmode="numeric"></label>
+   <label>Price (₹)<input id="price" type="number" min="0" step="0.05" inputmode="decimal"></label>
+   <label class="full">Stop-loss (₹), blank for none<input id="sl" type="number" min="0" step="0.05" inputmode="decimal"></label>
+  </div>
+  <div class="hint" id="instInfo"></div>
+  <div class="calc" id="calc"></div>
+  <h3 style="margin-top:18px">Demo scenarios</h3>
+  <div class="scen" id="scen"></div>
+ </section>
+
+<style>
+.verdict{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.badge{font-weight:700;font-size:22px;padding:6px 14px;border-radius:10px;flex:none}
+.v-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.v-warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.v-bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.grp{margin:14px 0 6px;font-size:13px;color:var(--mute);font-weight:600}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.checks li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:9px 12px;border:1px solid var(--line);border-radius:10px}
+.dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#06120a}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad);color:#fff}.dot.info{background:var(--info)}
+.checks b{display:block;font-size:15px}.checks span{font-size:14px;color:var(--mute)}
+.explain{margin-top:14px;padding:14px;border-radius:12px;border:1px dashed var(--line);white-space:pre-wrap}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.empty{padding:40px 10px;text-align:center;color:var(--mute)}
+</style>
+ <section class="card" aria-labelledby="vH" aria-live="polite">
+  <h2 id="vH">Agent check</h2>
+  <div id="vBody"><div class="empty">Fill in an order or pick a demo scenario.</div></div>
+ </section>
+</div>
+
+<style>
+.team{margin-top:16px}
+.thead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:880px){.agrid{grid-template-columns:minmax(0,1fr)}}
+.ag{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;align-content:start}
+.ag.sup{grid-column:1/-1;border-color:var(--acc)}
+.ag header{display:flex;gap:10px;align-items:center;justify-content:space-between;border:0;padding:0}
+.ag h3{font-size:16px}
+.job{font-size:13px;color:var(--mute)}
+.st{font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px;border:1px solid var(--line);white-space:nowrap}
+.st.run{border-color:var(--info);color:var(--info)}.st.ok{border-color:var(--ok);color:var(--ok)}.st.warn{border-color:var(--warn);color:var(--warn)}.st.bad{border-color:var(--bad);color:var(--bad)}
+.out{font-size:14px;white-space:pre-wrap;margin-top:4px}
+.log{margin-top:14px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mute);max-height:220px;overflow:auto}
+.log div{padding:2px 0}.log b{color:var(--ink);font-weight:600}
+.mode{font-size:13px;color:var(--mute);margin-top:6px}
+</style>
+<section class="card" id="chainCard" style="margin-top:16px" aria-labelledby="chH">
+ <h2 id="chH">Option chain (simulated)</h2>
+ <p class="small mute" style="margin:6px 0 0">Every F&amp;O underlying in NSE's lot-size file, with its real expiry dates and lot size. Premiums are worked out from the spot price you enter, so they are for practice only.</p>
+ <div class="form">
+  <label>Underlying<input id="chU" list="foL" autocomplete="off" placeholder="e.g. NIFTY, RELIANCE"></label><datalist id="foL"></datalist>
+  <label>Expiry<select id="chE"></select></label>
+  <label>Spot price (₹)<input id="chS" type="number" min="0" step="0.05" inputmode="decimal"></label>
+  <label>Assumed volatility (%)<input id="chV" type="number" min="1" step="1" inputmode="numeric"></label>
+ </div>
+ <div class="hint" id="chInfo">Pick an underlying to see its simulated chain.</div>
+ <div class="actions"><button id="chF">Trade futures on this underlying</button></div>
+ <div class="scroll" style="margin-top:10px"><table><thead><tr><th class="num">Call (CE) premium ₹</th><th class="num">Strike</th><th class="num">Put (PE) premium ₹</th></tr></thead><tbody id="chB"></tbody></table></div>
+</section>
+
+<section class="card team" aria-labelledby="tH" aria-live="polite">
+ <div class="thead">
+  <div><h2 id="tH">AI agent team</h2><p class="small mute" style="margin:4px 0 0">Four agents, each doing a job a person does today. They work on the order shown in Agent check. Exchange and market rules are checked by the rules engine, not by an agent. The trader still makes the final call.</p></div>
+  <button class="pri" id="runTeam">Run agent team on this order</button>
+ </div>
+ <div class="mode" id="mode"></div>
+ <div class="agrid" id="agrid"></div>
+ <h3 style="margin-top:16px">Agent activity log</h3>
+ <div class="log" id="log"><div>No agents have run yet.</div></div>
+</section>
+
+<style>
+.row3{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:16px;margin-top:16px}
+@media(max-width:880px){.row3{grid-template-columns:minmax(0,1fr)}}
+.rules{display:grid;gap:10px;margin-top:12px}
+.rules label{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:14px}
+.rules label.tg{grid-template-columns:minmax(0,1fr) 24px}
+.rules input[type=checkbox]{width:22px;min-height:22px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:500}.num{text-align:right}
+.pill{font-size:12px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);margin-right:4px;display:inline-block}
+.pill.bad{border-color:var(--bad);color:var(--bad)}.pill.warn{border-color:var(--warn);color:var(--warn)}
+td button{min-height:34px;padding:4px 10px;font-size:13px}
+.mkinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px;font-size:14px}
+.mkinfo div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.mkinfo b{display:block;margin-bottom:2px}
+</style>
+<div class="row3">
+ <section class="card" aria-labelledby="rH">
+  <h2 id="rH">My risk rules</h2>
+  <p class="small mute" style="margin:6px 0 0">Set by the trader, not by TradeGuard. Saved in this browser.</p>
+  <div class="rules" id="rules"></div>
+ </section>
+ <div style="display:grid;gap:16px">
+  <section class="card" aria-labelledby="jH">
+   <h2 id="jH">Trade journal: today</h2>
+   <p class="small mute" style="margin:6px 0 10px">Every order is logged with its charges, the rules it broke and whether a warning was overridden. Close open trades to see how the next check reacts.</p>
+   <div class="scroll"><table><thead><tr><th>Time</th><th>Instrument</th><th>Prod</th><th>Side</th><th class="num">Qty</th><th class="num">Risk ₹</th><th class="num">Charges ₹</th><th class="num">Net P&amp;L ₹</th><th>Flags</th><th></th></tr></thead><tbody id="jBody"></tbody></table></div>
+  </section>
+  <section class="card" aria-labelledby="mH">
+   <h2 id="mH">Market rules TradeGuard knows</h2>
+   <div class="mkinfo" id="mkinfo"></div>
+  </section>
+ </div>
+</div>
+
+<style>
+.week{margin-top:16px}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:14px}
+@media(max-width:880px){.wgrid{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:70px minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:22px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}.bar .t i{position:absolute;top:0;bottom:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.kpi b{display:block;font-size:26px}.kpi.hot b{color:var(--bad)}
+</style>
+<section class="card week" aria-labelledby="wH">
+ <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+  <h2 id="wH">Weekly behaviour report</h2>
+  <button id="aiWeek">Run Review Agent</button>
+ </div>
+ <p class="small mute" style="margin:6px 0 0">Review Agent: does the job of a trading mentor who reads your week and writes your review. Last 5 sessions including today; earlier sessions are sample data.</p>
+ <div class="wgrid">
+  <div><h3>Net P&amp;L by session</h3><div class="bars" id="wBars" style="margin-top:10px"></div></div>
+  <div><h3>Patterns spotted</h3><div class="kpis" id="wKpi" style="margin-top:10px"></div></div>
+ </div>
+ <div class="explain" id="wText"></div>
+</section>
+</main>
+
+<script src="nse-data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const inr=n=>(n<0?'−':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
+const inr2=n=>'₹'+(Math.round(n*100)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tstr=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+
+// ---- Market model (sample prices; real 2026 rules) ----
+const IDX=[{n:'NIFTY 50 (close 16 Dec)',v:25666.7,c:-0.9},{n:'SENSEX (sample)',v:85640,c:-0.38},{n:'NIFTY BANK (close 16 Dec)',v:63250.95,c:-1.3}];
+const DAYS=[{d:'Mon 14 Dec',dow:1,dt:14},{d:'Tue 15 Dec',dow:2,dt:15},{d:'Wed 16 Dec',dow:3,dt:16},{d:'Thu 17 Dec',dow:4,dt:17},{d:'Fri 18 Dec',dow:5,dt:18},{d:'Sat 19 Dec',dow:6,dt:19},{d:'Fri 25 Dec',dow:5,dt:25,hol:'Christmas'}];
+// seg: EQ | FUT | OPT. band: price band % for cash stocks. exp: weekly dow (2 = Tue NSE, 4 = Thu BSE) or 'M' monthly (last Tue, 29 Dec)
+const INST=[
+ {id:'RELIANCE',name:'RELIANCE',seg:'EQ',lot:1,px:1548,band:10,both:true},
+ {id:'HDFCBANK',name:'HDFCBANK',seg:'EQ',lot:1,px:1982,band:10,both:true},
+ {id:'TCS',name:'TCS',seg:'EQ',lot:1,px:3410,band:10,both:true},
+ {id:'SBIN',name:'SBIN',seg:'EQ',lot:1,px:868,band:10,both:true},
+ {id:'SMALLCO',name:'Sample small-cap (5% band)',seg:'EQ',lot:1,px:212,band:5,both:true},
+ {id:'NIFTYFUT',name:'NIFTY Dec futures',seg:'FUT',lot:65,px:25770,ex:'NSE',exp:'M',under:'NIFTY'},
+ {id:'BNFUT',name:'BANKNIFTY Dec futures',seg:'FUT',lot:30,px:63500,ex:'NSE',exp:'M',under:'BANKNIFTY'},
+ {id:'NIFTYCE',name:'NIFTY 25700 CE weekly (15 Dec)',seg:'OPT',lot:65,px:45,ex:'NSE',exp:2,under:'NIFTY'},
+ {id:'NIFTYPE',name:'NIFTY 25600 PE weekly (15 Dec)',seg:'OPT',lot:65,px:40,ex:'NSE',exp:2,under:'NIFTY'},
+ {id:'SENSEXCE',name:'SENSEX 85700 CE weekly (17 Dec)',seg:'OPT',lot:20,px:240,ex:'BSE',exp:4,under:'SENSEX'},
+ {id:'BNPE',name:'BANKNIFTY 63000 PE monthly (29 Dec)',seg:'OPT',lot:30,px:650,ex:'NSE',exp:'M',under:'BANKNIFTY'},
+ {id:'BANNEDFUT',name:'Sample stock futures (in F&O ban)',seg:'FUT',lot:1000,px:148,ex:'NSE',exp:'M',ban:true}];
+const MARGIN={EQ:{CNC:1,MIS:0.2},FUT:{NRML:0.12,MIS:0.12},OPT:{NRML:1,MIS:1}}; // fraction of value; option buy = full premium
+const RATES={ // per side unless noted; 2026 rates
+ EQ:{CNC:{stt:[0.001,0.001],stamp:0.00015,brk:0},MIS:{stt:[0,0.00025],stamp:0.00003,brk:'min'}},
+ FUT:{stt:[0,0.0005],stamp:0.00002,brk:'min',tx:{NSE:0.0000183,BSE:0}},
+ OPT:{stt:[0,0.0015],stamp:0.00003,brk:20,tx:{NSE:0.0003553,BSE:0.000325}}};
+const EQTX={NSE:0.0000307,BSE:0.0000375};
+
+const ICON={ok:'<svg width="14" height="14" viewBox="0 0 14 14"><path d="m3 7.5 2.6 2.5L11 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',warn:'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 3v5M7 11v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',bad:'<svg width="14" height="14" viewBox="0 0 14 14"><path d="m4 4 6 6M10 4l-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',info:'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 6v5M7 3v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'};
+const DEF_RULES={capital:500000,maxDailyLoss:10000,maxRisk:5000,maxPos:20,maxTrades:6,cooldown:30,maxCostPct:15,noExpiryOpt:true,needSL:true,noMISlate:true};
+const RULE_UI=[['capital','Trading capital (₹)'],['maxDailyLoss','Max loss per day (₹)'],['maxRisk','Max risk per trade (₹)'],['maxPos','Max position size (% of capital)'],['maxTrades','Max trades per day'],['cooldown','Cool-down after a loss (min)'],['maxCostPct','Warn if charges exceed (% of risk)'],['noExpiryOpt','No buying options on their expiry day','tg'],['needSL','Every trade needs a stop-loss','tg'],['noMISlate','No new intraday trades after 15:00','tg']];
+const seedToday=()=>[
+ {t:560,id:'INFYX',nm:'INFY',seg:'EQ',ex:'NSE',prod:'MIS',side:'BUY',qty:100,risk:1800,chg:42,pnl:900,flags:[],open:false,mar:0},
+ {t:592,id:'NIFTYCE',nm:'NIFTY 25700 CE',seg:'OPT',ex:'NSE',prod:'NRML',side:'BUY',qty:2,risk:17940,chg:68,pnl:-4100,flags:['No stop-loss'],open:false,ovr:true,mar:0},
+ {t:614,id:'HDFCBANK',nm:'HDFCBANK',seg:'EQ',ex:'NSE',prod:'MIS',side:'BUY',qty:60,risk:1200,chg:47,pnl:1950,flags:[],open:false,mar:0},
+ {t:643,id:'BNPE',nm:'BANKNIFTY 63000 PE',seg:'OPT',ex:'NSE',prod:'NRML',side:'BUY',qty:2,risk:6300,chg:66,pnl:-6150,flags:['Risk above limit'],open:false,ovr:true,mar:0}];
+const PAST=[{d:'Wed 9',pnl:-3200,rev:1,over:0,exp:0,nosl:1,ovr:1,brk:2,chg:310},{d:'Thu 10',pnl:4100,rev:0,over:0,exp:0,nosl:0,ovr:0,brk:0,chg:180},{d:'Fri 11',pnl:-8900,rev:2,over:1,exp:2,nosl:2,ovr:2,brk:5,chg:520}];
+let rules,trades,clock,dayI,st={side:'BUY',ex:'NSE',prod:'MIS'},last=null,sample=null,weekAI=false;
+
+const load=()=>{try{rules=Object.assign({},DEF_RULES,JSON.parse(localStorage.getItem('tg_rules')||'null')||{})}catch(e){rules={...DEF_RULES}};trades=seedToday();clock=665;dayI=1};
+const saveRules=()=>{try{localStorage.setItem('tg_rules',JSON.stringify(rules))}catch(e){}};
+const inst=id=>INST.find(i=>i.id===id);
+const dow=()=>DAYS[dayI].dow;
+const netToday=()=>trades.filter(t=>!t.open).reduce((a,t)=>a+t.pnl-t.chg,0);
+const lossToday=()=>Math.max(0,-netToday());
+const marginUsed=()=>trades.filter(t=>t.open).reduce((a,t)=>a+t.mar,0);
+const marginFree=()=>rules.capital-marginUsed();
+const isExpiry=I=>I.seg!=='EQ'&&(I.edt?I.edt===todayISO():typeof I.exp==='number'&&I.exp===dow());
+const expiringToday=()=>{const d=dow();return d===2?'NIFTY weekly options expire today (NSE)':d===4?'SENSEX weekly options expire today (BSE)':'No index expiry today. Next: NIFTY weekly on Tue, SENSEX weekly on Thu, all NSE monthly contracts on Tue 29 Dec'};
+function session(m){const D=DAYS[dayI];if(D.hol)return['Closed','bad',`Exchange holiday (${D.hol}). NSE and BSE are shut all day`];if(D.dow>5)return['Closed','bad','Weekend: NSE and BSE are closed'];if(m<540)return['Closed','bad','Pre-open starts 09:00'];if(m<555)return['Pre-open','warn','Pre-open session 09:00–09:15: only limit orders, matched at 09:08'];if(m<930)return['Open','ok','Normal market 09:15–15:30'];if(m<960)return['Post-close','warn','Normal market closed at 15:30. Cash market only: orders at the closing price until 16:00. Futures and options are closed'];return['Closed','bad','Market closed for the day (cash market closed at 16:00)']}
+
+// ---- Charges (round trip estimate at entry price) ----
+function charges(o){
+ const v=o.px*o.qty*o.I.lot, both=v*2, s=o.I.seg;
+ let R,tx,brk;
+ if(s==='EQ'){R=RATES.EQ[o.prod==='CNC'?'CNC':'MIS'];tx=EQTX[o.ex]}else{R=RATES[s];tx=R.tx[o.I.ex]}
+ brk=R.brk==='min'?2*Math.min(20,v*0.0003):R.brk===20?40:0;
+ const stt=v*(R.stt[0]+R.stt[1]), exch=both*tx, sebi=both*1e-6, stamp=v*R.stamp, gst=0.18*(brk+exch+sebi), dp=(s==='EQ'&&o.prod==='CNC')?15.34:0;
+ const total=brk+stt+exch+sebi+stamp+gst+dp;
+ return {brk,stt,exch,sebi,stamp,gst,dp,total,be:total/(o.qty*o.I.lot)};
+}
+function riskOf(o){
+ const u=o.qty*o.I.lot;
+ if(o.sl!=null&&o.sl>0){const d=o.side==='BUY'?o.px-o.sl:o.sl-o.px;if(d>0)return{risk:d*u,per:d*o.I.lot,assumed:false}}
+ if(o.I.seg==='OPT'&&o.side==='BUY')return{risk:o.px*u,per:o.px*o.I.lot,assumed:'the full premium is at risk'};
+ return{risk:o.px*u*0.05,per:o.px*o.I.lot*0.05,assumed:'we assume a 5% move against you'};
+}
+const value=o=>o.px*o.qty*o.I.lot;
+const marginReq=o=>{const m=MARGIN[o.I.seg][o.prod];return m==null?value(o):value(o)*m};
+
+// ---- Rule engine ----
+function check(o){
+ const C=[],add=(g,lv,name,txt,flag)=>C.push({g,lv,name,txt,flag});
+ const I=o.I,r=riskOf(o),v=value(o),ch=charges(o),mr=marginReq(o),[ss,sl,sd]=session(clock);
+ const optSell=I.seg==='OPT'&&o.side==='SELL';
+ // Exchange & market rules
+ ss==='Open'?add('m','ok','Market hours',`${tstr(clock)} IST: ${sd}.`):ss==='Pre-open'?add('m','warn','Pre-open',sd+'.'):(ss==='Post-close'&&I.seg==='EQ')?add('m','warn','Post-close session',`${tstr(clock)} IST. ${sd}.`):add('m','bad','Market closed',`${tstr(clock)} IST. ${sd}. The exchange will not accept this order now.`,'Market closed');
+ if(I.seg==='EQ'&&o.prod==='NRML')add('m','bad','Product type','NRML is only for F&O. Use CNC to hold shares or MIS for intraday.','Wrong product');
+ else if(I.seg!=='EQ'&&o.prod==='CNC')add('m','bad','Product type','CNC is only for shares. Use NRML to carry F&O or MIS for intraday.','Wrong product');
+ else add('m','ok','Product type',{CNC:'Delivery: shares settle to your demat on T+1.',MIS:'Intraday: the broker squares it off automatically around 15:20 if you have not.',NRML:'Carry forward until expiry or until you exit.'}[o.prod]);
+ if(I.series&&T2T.includes(I.series))o.prod==='MIS'?add('m','bad','Trade-to-trade series',`Series ${I.series} is in NSE's trade-to-trade segment. Intraday is not allowed: every trade must be taken as delivery (CNC).`,'Trade-to-trade'):add('m','info','Trade-to-trade series',`Series ${I.series}: every trade settles as delivery, with no intraday square-off.`);
+ if(I.seg==='OPT'||I.seg==='FUT')add('m','ok','Lot size',`${o.qty} lot${o.qty>1?'s':''} × ${I.lot} = ${o.qty*I.lot} units (current ${I.under||'contract'} lot size).`);
+ if(I.band){const lo=I.px*(1-I.band/100),hi=I.px*(1+I.band/100);(o.px<lo||o.px>hi)?add('m','bad','Price band',`₹${o.px} is outside today's ${I.band}% band (₹${lo.toFixed(2)}–₹${hi.toFixed(2)}). The exchange will reject it.`,'Outside price band'):add('m','ok','Price band',`Within the ${I.band}% band around ₹${I.px}.`)}
+ if(I.dyn&&I.seg==='EQ')add('m','info','Price band','No live reference price here, so the price band is not checked. Enter the price you see on your broker app.');
+ if(I.ban)add('m',o.side==='BUY'||o.side==='SELL'?'bad':'ok','F&O ban','This stock is in the F&O ban period (open interest above 95% of the market-wide limit). New positions are not allowed; you can only reduce existing ones.','F&O ban');
+ if(optSell)add('m','bad','Option selling','Selling options needs ₹1 lakh+ margin per lot and has unlimited risk. This demo account is set up for option buying only.','Option selling');
+ mr>marginFree()?add('m','bad','Margin',`Needs about ${inr(mr)} margin; you have ${inr(marginFree())} free. The broker will reject it.`,'Insufficient margin'):add('m','ok','Margin',`Needs about ${inr(mr)} of your ${inr(marginFree())} free margin.`);
+ if(o.prod==='MIS'&&clock>=900&&clock<930&&rules.noMISlate)add('m','warn','Late intraday',`It's ${tstr(clock)}. Auto square-off is around 15:20, leaving little time for this trade to work.`,'Late intraday');
+ if(isExpiry(I)&&I.seg==='OPT'){rules.noExpiryOpt&&o.side==='BUY'?add('m','bad','Expiry day',`${I.under} weekly options expire today. Your rule says no buying options on expiry day: time value falls fastest in the last hours.`,'Options on expiry day'):add('m','warn','Expiry day',`${I.under} weekly options expire today.`)}
+ // Costs
+ const cp=r.risk?ch.total/r.risk*100:0;
+ add('c',cp>rules.maxCostPct?'warn':'info','Charges',`Round trip about ${inr2(ch.total)} (STT ${inr2(ch.stt)}, exchange ${inr2(ch.exch)}, stamp ${inr2(ch.stamp)}, GST ${inr2(ch.gst)}, brokerage ${inr2(ch.brk)}${ch.dp?', DP '+inr2(ch.dp):''}). Price must move ₹${ch.be.toFixed(2)} just to break even.${cp>rules.maxCostPct?` That is ${cp.toFixed(0)}% of your money at risk.`:''}`,cp>rules.maxCostPct?'High charges':null);
+ // Personal rules
+ if(o.sl>0&&(o.side==='BUY'?o.sl>=o.px:o.sl<=o.px))add('p','warn','Stop-loss',`A ${o.side} stop-loss belongs ${o.side==='BUY'?'below':'above'} the entry price (₹${o.px}). ₹${o.sl} is on the wrong side, so ${r.assumed}.`,'Stop-loss on wrong side');else if(rules.needSL)(o.sl==null||o.sl<=0)?add('p','warn','Stop-loss','No stop-loss set, so '+r.assumed+'.','No stop-loss'):add('p','ok','Stop-loss',`Set at ₹${o.sl}.`);
+ if(r.risk>rules.maxRisk*2)add('p','bad','Risk per trade',`${inr(r.risk)} at risk, more than double your ${inr(rules.maxRisk)} limit.`,'Risk above limit');
+ else if(r.risk>rules.maxRisk)add('p','warn','Risk per trade',`${inr(r.risk)} at risk, above your ${inr(rules.maxRisk)} limit.`,'Risk above limit');
+ else add('p','ok','Risk per trade',`${inr(r.risk)} at risk, within your ${inr(rules.maxRisk)} limit.`);
+ const room=rules.maxDailyLoss-lossToday();
+ r.risk+ch.total>room?add('p','bad','Daily loss limit',`You are down ${inr(lossToday())} today after charges. If this stop is hit, the day's loss becomes ${inr(lossToday()+r.risk+ch.total)}, past your ${inr(rules.maxDailyLoss)} limit.`,'Breaks daily loss limit'):add('p','ok','Daily loss limit',`Worst case today: ${inr(lossToday()+r.risk+ch.total)} of ${inr(rules.maxDailyLoss)}.`);
+ const pct=v/rules.capital*100;
+ pct>rules.maxPos?add('p','warn','Position size',`${inr(v)} exposure is ${pct.toFixed(0)}% of capital; your limit is ${rules.maxPos}%.`,'Oversized position'):add('p','ok','Position size',`${pct.toFixed(1)}% of capital.`);
+ trades.length>=rules.maxTrades?add('p','warn','Overtrading',`This would be trade ${trades.length+1} today; your limit is ${rules.maxTrades}.`,'Overtrading'):add('p','ok','Trades today',`Trade ${trades.length+1} of ${rules.maxTrades}.`);
+ const closed=trades.filter(t=>!t.open),lt=closed[closed.length-1];
+ if(lt&&lt.pnl<0&&clock-lt.t<rules.cooldown&&clock>=lt.t){
+  const avg=closed.reduce((a,t)=>a+t.risk,0)/closed.length,mins=clock-lt.t;
+  r.risk>=avg*1.3?add('p','bad','Revenge-trade pattern',`Your last trade lost ${inr(-lt.pnl)} ${mins} min ago, and this one risks ${inr(r.risk)}, ${(r.risk/avg).toFixed(1)}× your usual size. Bigger bets right after a loss are how a bad day becomes a very bad one.`,'Revenge trade'):add('p','warn','Cool-down',`Your last trade lost ${inr(-lt.pnl)} ${mins} min ago. Your cool-down is ${rules.cooldown} minutes.`,'Inside cool-down');
+ }
+ const lv=C.some(c=>c.lv==='bad')?'bad':C.some(c=>c.lv==='warn')?'warn':'ok';
+ const cap=Math.min(rules.maxRisk,Math.max(0,room-ch.total)),safe=r.per>0?Math.max(0,Math.min(Math.floor(cap/r.per),Math.floor(marginFree()/(marginReq({...o,qty:1})||1)))):0;
+ return {o,r,v,ch,mr,C,lv,safe};
+}
+
+// ---- Rendering ----
+function renderTicker(){
+ const [s,l,d]=session(clock);
+ $('ticker').innerHTML=`<span class="mkt v-${l}">NSE/BSE ${s}</span>`+IDX.map(x=>`<span>${x.n} <b>${x.v.toLocaleString('en-IN')}</b> <span class="${x.c<0?'neg':'pos'}">${x.c>0?'+':''}${x.c}%</span></span>`).join('')+`<span class="mute">${expiringToday()}</span>`;
+}
+function renderStats(){
+ $('sCap').textContent=inr(rules.capital);$('sMar').textContent=inr(marginFree());
+ const p=netToday();$('sPnl').textContent=inr(p);$('sPnl').className=p<0?'neg':'pos';
+ const u=rules.maxDailyLoss?Math.min(100,lossToday()/rules.maxDailyLoss*100):0;
+ $('sLim').textContent=Math.round(u)+'%';$('sBar').style.width=u+'%';$('sBar').style.background=u>=80?'var(--bad)':'var(--warn)';
+ $('sTr').textContent=trades.length+' / '+rules.maxTrades;
+}
+function renderRules(){
+ $('rules').innerHTML=RULE_UI.map(([k,l,tg])=>tg?`<label class="tg">${l}<input type="checkbox" id="r_${k}" ${rules[k]?'checked':''}></label>`:`<label>${l}<input type="number" id="r_${k}" value="${rules[k]}" min="0"></label>`).join('');
+ RULE_UI.forEach(([k,,tg])=>$('r_'+k).addEventListener('change',e=>{rules[k]=tg?e.target.checked:Math.max(0,+e.target.value||0);saveRules();renderStats();live()}));
+}
+function renderJournal(){
+ $('jBody').innerHTML=trades.map((t,i)=>[t,i]).reverse().map(([t,i])=>{
+  const fl=t.flags.map(f=>`<span class="pill ${t.ovr?'bad':'warn'}">${esc(f)}</span>`).join('')+(t.ovr?'<span class="pill bad">Overridden</span>':'');
+  const net=t.pnl-t.chg;
+  return `<tr><td>${tstr(t.t)}</td><td>${esc(t.nm)} <span class="mute small">${t.ex}</span></td><td>${t.prod}</td><td>${t.side}</td><td class="num">${t.qty}${t.seg!=='EQ'?' lot':''}</td><td class="num">${inr(t.risk)}</td><td class="num">${inr(t.chg)}</td><td class="num ${t.open?'':net<0?'neg':'pos'}">${t.open?'open':inr(net)}</td><td>${fl||'<span class="mute small">clean</span>'}</td><td>${t.open?`<button data-c="${i}" data-r="win">Close +</button> <button data-c="${i}" data-r="loss">Close −</button>`:''}</td></tr>`}).join('');
+}
+function todayStats(){const f=x=>trades.filter(t=>t.flags.includes(x)).length;return{d:'Today',pnl:netToday(),rev:f('Revenge trade'),over:trades.length>rules.maxTrades?1:0,exp:f('Options on expiry day'),nosl:f('No stop-loss'),ovr:trades.filter(t=>t.ovr).length,brk:trades.reduce((a,t)=>a+t.flags.length,0),chg:trades.reduce((a,t)=>a+t.chg,0)}}
+const allDays=()=>[...PAST,{d:'Mon 14',pnl:-2600,rev:1,over:0,exp:0,nosl:1,ovr:1,brk:2,chg:240},todayStats()];
+function weekTemplate(all){
+ const tot=all.reduce((a,d)=>a+d.pnl,0),chg=all.reduce((a,d)=>a+d.chg,0),worst=all.reduce((a,d)=>d.pnl<a.pnl?d:a),ovr=all.reduce((a,d)=>a+d.ovr,0),rev=all.reduce((a,d)=>a+d.rev,0);
+ return `Last 5 sessions: ${inr(tot)} net, after paying ${inr(chg)} in charges and taxes. Worst session: ${worst.d} (${inr(worst.pnl)}).\nYou overrode ${ovr} warnings and placed ${rev} revenge trades (a bigger trade soon after a loss).\nFocus for next week: respect the ${rules.cooldown}-minute cool-down after a loss, and size every trade to your ${inr(rules.maxRisk)} risk limit.`;
+}
+function renderWeek(){
+ const all=allDays(),mx=Math.max(...all.map(d=>Math.abs(d.pnl)),1);
+ $('wBars').innerHTML=all.map(d=>{const w=Math.abs(d.pnl)/mx*50;return `<div class="bar"><span>${d.d}</span><div class="t"><i style="left:${d.pnl<0?50-w:50}%;width:${w}%;background:${d.pnl<0?'var(--bad)':'var(--ok)'}"></i><i style="left:50%;width:1px;background:var(--mute)"></i></div><b class="${d.pnl<0?'neg':'pos'}" style="text-align:right">${inr(d.pnl)}</b></div>`}).join('');
+ const sum=k=>all.reduce((a,d)=>a+d[k],0);
+ $('wKpi').innerHTML=[['Revenge trades','rev'],['Expiry-day options','exp'],['No stop-loss','nosl'],['Warnings overridden','ovr'],['Rule breaks','brk']].map(([l,k])=>{const v=sum(k);return `<div class="kpi ${v>=3?'hot':''}"><span class="small mute">${l}</span><b>${v}</b></div>`}).join('')+`<div class="kpi"><span class="small mute">Charges paid</span><b>${inr(sum('chg'))}</b></div>`;
+ if(!weekAI)$('wText').textContent=weekTemplate(all);
+}
+function renderMarket(){
+ const M=[['Trading hours','Pre-open 09:00–09:15, normal market 09:15–15:30 IST, Monday to Friday. Cash market also has a closing-price session until 16:00; futures and options close at 15:30. Closed on weekends and exchange holidays (the demo marks Fri 25 Dec, Christmas; check the full list on nseindia.com).'],
+ ['Expiry days','NIFTY weekly options expire every Tuesday (NSE); SENSEX weekly every Thursday (BSE). BANKNIFTY and stock F&O are monthly only, last Tuesday. Holiday expiries move to the previous trading day.'],
+ ['Lot sizes','NIFTY 65, BANKNIFTY 30, FINNIFTY 60, SENSEX 20 (25 for contracts from Jan 2027).'],
+ ['Products','CNC: delivery shares. MIS: intraday, auto square-off around 15:20. NRML: carry F&O positions.'],
+ ['Margin','Intraday shares capped at 5× leverage (20% margin). Futures roughly 12% of contract value here. Option buyers pay the full premium.'],
+ ['Price bands and ban list','Cash stocks have 2/5/10/20% bands. Stocks above 95% of the market-wide open-interest limit enter the F&O ban: no new positions.'],
+ ['STT from 1 Apr 2026','Futures 0.05% on sell. Options 0.15% on sell premium (and on exercise). Delivery 0.1% both sides. Intraday shares 0.025% on sell.'],
+ ['Other charges','Exchange transaction fees, SEBI ₹10 per crore, stamp duty on buy (0.015% delivery, 0.003% intraday and options, 0.002% futures), 18% GST on fees and brokerage.']];
+ $('mkinfo').innerHTML=M.map(([a,b])=>`<div><b>${a}</b><span class="mute">${b}</span></div>`).join('');
+}
+function renderInstInfo(){
+ const I=inst($('inst').value);
+ $('instInfo').textContent=I.seg==='EQ'?`Cash market · ${I.dyn?'NSE':'trades on NSE and BSE'}${I.series?' · series '+I.series+(T2T.includes(I.series)?' (trade-to-trade: delivery only)':''):''}${I.band?' · price band '+I.band+'%':''} · ${I.lc?`last close ₹${I.px} (NSE, ${N.pxDate}, not live)`:I.px?'sample price ₹'+I.px:'no price on file: enter the price from your broker app'}`:`${I.seg==='FUT'?'Futures':'Options'} on ${I.ex} · lot size ${I.lot} · ${I.edl?'expiry '+I.edl:typeof I.exp==='number'?'weekly expiry '+(I.exp===2?'Tuesday':'Thursday'):'monthly expiry Tue 29 Dec'}${isExpiry(I)?' · EXPIRES TODAY':''}${I.ban?' · in F&O ban (sample)':''} · ${I.dyn?'simulated price':'sample price'} ₹${I.px}`;
+ $('qtyL').textContent=I.lot>1?'Lots':'Quantity';
+ document.querySelectorAll('#exSeg button').forEach(b=>{b.disabled=I.seg!=='EQ'||!!I.dyn});
+ if(I.seg!=='EQ'||I.dyn)setSeg('exSeg','ex',I.ex||'NSE');
+ document.querySelectorAll('#prodSeg button').forEach(b=>{b.disabled=(I.seg==='EQ'&&b.dataset.v==='NRML')||(I.seg!=='EQ'&&b.dataset.v==='CNC')});
+ if(I.seg==='EQ'&&st.prod==='NRML')setSeg('prodSeg','prod','MIS');
+ if(I.seg!=='EQ'&&st.prod==='CNC')setSeg('prodSeg','prod','NRML');
+}
+const form=()=>({I:inst($('inst').value),side:st.side,ex:st.ex,prod:st.prod,qty:Math.max(0,Math.floor(+$('qty').value||0)),px:+$('price').value||0,sl:$('sl').value===''?null:+$('sl').value});
+function renderCalc(o){
+ if(!o.qty||!o.px){$('calc').innerHTML='';return}
+ const r=riskOf(o),ch=charges(o);
+ $('calc').innerHTML=`<div>Exposure<b>${inr(value(o))}</b></div><div>Margin needed<b>${inr(marginReq(o))}</b></div><div>Money at risk<b>${inr(r.risk)}</b></div><div>Charges (round trip)<b>${inr2(ch.total)}</b></div>`;
+}
+function renderVerdict(res){
+ last=res;
+ if(teamKey&&teamKey!==okey(res.o)){teamKey=null;teamState={};renderAgents({});$('mode').textContent='The order changed. Run the agent team again.'}
+ const L={ok:['Clear','v-ok','Fits the market rules and your own rules'],warn:['Warning','v-warn','Breaks one of your rules: think twice'],bad:['Blocked','v-bad','Breaks a hard rule']}[res.lv];
+ const G=[['m','Exchange and market rules'],['c','Costs'],['p','Your rules and behaviour']];
+ const exchBlock=res.C.some(c=>c.g==='m'&&c.lv==='bad');
+ const o=res.o,unit=o.I.lot>1?' lot'+(o.qty>1?'s':''):'';
+ $('vBody').innerHTML=`<div class="verdict"><span class="badge ${L[1]}">${L[0]}</span><div><b>${o.side} ${o.qty}${unit} ${esc(o.I.name)} @ ₹${o.px} · ${o.prod} · ${o.I.seg==='EQ'?o.ex:o.I.ex}</b><div class="small mute">${L[2]}</div></div></div>`+
+ G.map(([g,t])=>{const cs=res.C.filter(c=>c.g===g);return cs.length?`<div class="grp">${t}</div><ul class="checks">${cs.map(c=>`<li><span class="dot ${c.lv}">${ICON[c.lv]}</span><div><b>${esc(c.name)}</b><span>${esc(c.txt)}</span></div></li>`).join('')}</ul>`:''}).join('')+
+ `<div class="explain" id="vText"></div><div class="actions">${res.lv==='ok'?'<button class="pri" id="place">Place order</button>':`<button class="pri" id="cancel">Cancel order</button>${res.safe>0&&res.safe<o.qty?`<button id="resize">Resize to ${res.safe}</button>`:''}${exchBlock?'':`<button class="${res.lv==='bad'?'bad':''}" id="place">Place anyway (override)</button>`}`}<button id="aiBtn">Run agent team</button></div>`;
+ $('vText').textContent=template(res,exchBlock);
+ if($('place'))$('place').onclick=()=>place(res);
+ if($('cancel'))$('cancel').onclick=()=>{$('vBody').innerHTML='<div class="empty">Order cancelled. Nothing was placed.</div>';last=null};
+ if($('resize'))$('resize').onclick=()=>{$('qty').value=res.safe;live()};
+ if($('aiBtn'))$('aiBtn').onclick=()=>{runTeam(res);$('tH').scrollIntoView({behavior:'smooth',block:'start'})};
+}
+function template(res,exchBlock){
+ const bad=res.C.filter(c=>c.lv==='bad'||c.lv==='warn');
+ if(!bad.length)return `This trade fits every rule. ${inr(res.r.risk)} is at risk and the round trip costs about ${inr2(res.ch.total)}. You still have ${inr(rules.maxDailyLoss-lossToday())} of today's loss limit left.`;
+ const unit=res.o.I.lot>1?'lot':'share';
+ const first=bad.find(c=>c.lv==='bad'&&c.g==='m')||bad.find(c=>c.name==='Revenge-trade pattern')||bad.find(c=>c.lv==='bad')||bad[0];
+ return `${bad.length} check${bad.length>1?'s flag':' flags'} this order. Most important: ${first.txt}\n${exchBlock?'The exchange or broker would refuse this order, so it cannot be placed.':res.safe>0?`Within your own limits and free margin, the most you could trade is ${res.safe} ${unit}${res.safe===1?'':'s'}${res.o.sl==null?', with a stop-loss':''}. The decision is yours.`:'Your own rules leave no room for this trade today. The decision is yours.'}`;
+}
+function place(res){
+ const o=res.o,flags=res.C.filter(c=>(c.lv==='warn'||c.lv==='bad')&&c.flag).map(c=>c.flag);
+ trades.push({t:clock,id:o.I.id,nm:o.I.name.replace(/ \(.*\)/,''),seg:o.I.seg,ex:o.I.seg==='EQ'?o.ex:o.I.ex,prod:o.prod,side:o.side,qty:o.qty,risk:Math.round(res.r.risk),chg:Math.round(res.ch.total),pnl:0,flags,open:true,ovr:res.lv!=='ok',mar:Math.round(res.mr)});
+ clock+=3;weekAI=false;syncTime();renderAll();last=null;
+ $('vBody').innerHTML=`<div class="empty">Order placed and logged${res.lv!=='ok'?' as an <b>override</b>':''}. ${inr(res.mr)} margin blocked.<br>Close it from the journal to see how the next check reacts.</div>`;
+}
+function closeTrade(i,how){const t=trades[i];t.open=false;t.pnl=Math.round(how==='win'?t.risk*1.5:-t.risk);clock+=6;weekAI=false;syncTime();renderAll();live()}
+
+// ---- AI (Claude via the page's sample capability) ----
+const SYS=`You are TradeGuard's Review Agent, doing the job of a trading mentor, and a pre-trade risk coach for an Indian retail trader on NSE/BSE. You never recommend buying or selling any security and never predict prices. You explain risk against exchange rules (hours, expiry, lot size, margin, price bands, F&O ban), costs (STT, stamp duty, GST, fees) and the trader's OWN rules and recent behaviour, in plain calm language using the exact rupee numbers from the tools. At most 4 short sentences. End by reminding them the decision is theirs.`;
+const tools=res=>[
+ {name:'get_market_context',description:'Session time, market status, today\'s expiries and key Indian market rules.',execute:()=>({day:DAYS[dayI].d+' 2026',time:tstr(clock),status:session(clock)[0],expiries:expiringToday(),lotSizes:{NIFTY:65,BANKNIFTY:30,SENSEX:20},stt:'futures 0.05% sell, options 0.15% sell premium, delivery 0.1% both sides, intraday 0.025% sell'})},
+ {name:'get_rules',description:"The trader's own risk rules.",execute:()=>({...rules})},
+ {name:'get_today_trades',description:"Today's trades with risk, charges, P&L and flags.",execute:()=>trades.map(t=>({time:tstr(t.t),instrument:t.nm,product:t.prod,side:t.side,qty:t.qty,risk:t.risk,charges:t.chg,pnl:t.open?null:t.pnl,flags:t.flags,overridden:!!t.ovr}))},
+ {name:'get_check_result',description:'The rule-engine result for the order being checked.',execute:()=>({order:{instrument:res.o.I.name,segment:res.o.I.seg,product:res.o.prod,side:res.o.side,qty:res.o.qty,lotSize:res.o.I.lot,price:res.o.px,stopLoss:res.o.sl},exposure:Math.round(res.v),marginNeeded:Math.round(res.mr),moneyAtRisk:Math.round(res.r.risk),charges:Math.round(res.ch.total*100)/100,breakevenMove:Math.round(res.ch.be*100)/100,verdict:res.lv,checks:res.C.map(c=>({group:c.g,rule:c.name,level:c.lv,detail:c.txt})),maxSizeWithinRules:res.safe})}];
+async function askAI(res){
+ const el=$('vText'),b=$('aiBtn');b.disabled=true;el.textContent="TradeGuard AI is reviewing the market rules, your rules and today's trades…";
+ try{const out=await sample(SYS+'\n\nUse the tools, then explain this order check to the trader.',{tools:tools(res),modelTier:'quick',cache:false,onText:({text})=>{el.textContent=text}});el.textContent=out.text}
+ catch(e){el.textContent=template(res,res.C.some(c=>c.g==='m'&&c.lv==='bad'))+(e&&e.code==='rate_limited'?'\n(AI is busy: showing the built-in explanation.)':'')}
+ b.disabled=false;
+}
+$('aiWeek').onclick=async()=>{
+ const el=$('wText'),b=$('aiWeek'),days=allDays();
+ if(!sample){el.textContent='Review Agent (rule engine, Claude not available here):\n'+weekTemplate(days);return}
+ b.disabled=true;el.textContent='Review Agent is reading your week…';
+ const data={rules,sessions:days,todayTrades:trades.map(t=>({time:tstr(t.t),instrument:t.nm,product:t.prod,risk:t.risk,charges:t.chg,pnl:t.open?null:t.pnl,flags:t.flags,overridden:!!t.ovr}))};
+ try{const out=await sample(SYS.replace('At most 4 short sentences','At most 6 short sentences')+'\n\nWrite a weekly behaviour review: the biggest pattern, what it cost in rupees including charges, and one specific habit to try next week. Data:\n'+JSON.stringify(data),{modelTier:'quick',cache:false,onText:({text})=>{el.textContent=text}});el.textContent=out.text;weekAI=true}
+ catch(e){el.textContent=weekTemplate(days)}
+ b.disabled=false;
+};
+
+
+// ---- AI agent team ----
+const BEH=['Revenge-trade pattern','Cool-down','Overtrading','Trades today'];
+const SEV={ok:0,info:0,warn:1,bad:2},LV=['ok','warn','bad'],WORD={ok:'CLEAR',warn:'WARNING',bad:'BLOCK'};
+const AGENTS=[
+ {id:'cost',name:'Cost Analyst Agent',job:'Does the job of: an accountant working out brokerage, STT, stamp duty, exchange fees and GST.',pick:c=>c.g==='c',
+  role:'You are the Cost Analyst Agent. You do the job of an accountant. Work out what this trade really costs: brokerage, STT, exchange fees, SEBI fee, stamp duty, GST, DP charge, and the price move needed just to break even. Compare the charges with the money at risk.',
+  tools:['get_order','get_charge_breakdown','run_cost_check']},
+ {id:'risk',name:'Risk Manager Agent',job:'Does the job of: a personal risk manager enforcing the trader\'s loss limits, stop-loss and position size.',pick:c=>c.g==='p'&&!BEH.includes(c.name),
+  role:'You are the Risk Manager Agent. You do the job of a personal risk manager. Enforce the trader\'s own rules: stop-loss, max risk per trade, daily loss limit and position size. Say the largest size their rules allow.',
+  tools:['get_order','get_rules','get_account','run_risk_checks']},
+ {id:'beh',name:'Behaviour Coach Agent',job:'Does the job of: a trading coach who spots revenge trading, overtrading and tilt.',pick:c=>BEH.includes(c.name),
+  role:'You are the Behaviour Coach Agent. You do the job of a trading coach. Look at today\'s trades and timing to spot revenge trading (bigger bets soon after a loss), trading inside the cool-down, and overtrading. Be kind but direct.',
+  tools:['get_order','get_today_trades','get_rules','run_behaviour_checks']}];
+const SUP={id:'sup',name:'Supervisor Agent',job:'Does the job of: a senior risk officer who reads every report and signs off on the decision.'};
+let teamKey=null,logT0=0;
+const okey=o=>[o.I.id,o.side,o.ex,o.prod,o.qty,o.px,o.sl,clock,dayI].join('|');
+function log(agent,msg){const el=$('log');if(el.dataset.empty!=='0'){el.innerHTML='';el.dataset.empty='0'}const d=document.createElement('div');d.innerHTML=`<b></b> <span></span>`;d.firstChild.textContent=`+${((performance.now()-logT0)/1000).toFixed(1)}s ${agent}`;d.lastChild.textContent=msg;el.appendChild(d);el.scrollTop=el.scrollHeight}
+function agentTools(a,res){
+ const o=res.o,mine=res.C.filter(a.pick).map(c=>({rule:c.name,level:c.lv,detail:c.txt}));
+ const T={
+  get_order:['The order being checked.',()=>({instrument:o.I.name,segment:o.I.seg,exchange:o.I.seg==='EQ'?o.ex:o.I.ex,product:o.prod,side:o.side,qty:o.qty,lotSize:o.I.lot,units:o.qty*o.I.lot,price:o.px,stopLoss:o.sl,exposure:Math.round(res.v),moneyAtRisk:Math.round(res.r.risk)})],
+  get_market_session:['Trading day, time, market status and which contracts expire today.',()=>({day:DAYS[dayI].d+' 2026',time:tstr(clock),status:session(clock)[0],hours:'pre-open 09:00-09:15, normal 09:15-15:30 IST',expiries:expiringToday()})],
+  get_instrument:['Contract rules for the instrument.',()=>({segment:o.I.seg,lotSize:o.I.lot,priceBandPct:o.I.band||null,inFnoBan:!!o.I.ban,expiry:typeof o.I.exp==='number'?(o.I.exp===2?'weekly Tuesday':'weekly Thursday'):(o.I.seg==='EQ'?null:'monthly, last Tuesday'),expiresToday:isExpiry(o.I),samplePrice:o.I.px})],
+  get_margin:['Margin needed for this order and free margin in the account.',()=>({marginNeeded:Math.round(res.mr),marginFree:Math.round(marginFree()),misLeverageCap:'5x for intraday shares'})],
+  get_charge_breakdown:['Round-trip charges for this order at 2026 rates.',()=>{const c=res.ch,r2=x=>Math.round(x*100)/100;return{brokerage:r2(c.brk),stt:r2(c.stt),exchangeFees:r2(c.exch),sebiFee:r2(c.sebi),stampDuty:r2(c.stamp),gst:r2(c.gst),dpCharge:r2(c.dp),total:r2(c.total),breakevenMovePerUnit:r2(c.be),chargesAsPctOfRisk:res.r.risk?r2(c.total/res.r.risk*100):null,warnAbovePct:rules.maxCostPct}}],
+  get_rules:["The trader's own risk rules.",()=>({...rules})],
+  get_account:['Account state today.',()=>({capital:rules.capital,netPnlToday:Math.round(netToday()),lossToday:Math.round(lossToday()),dailyLossRoomLeft:Math.round(rules.maxDailyLoss-lossToday()),maxSizeWithinRules:res.safe})],
+  get_today_trades:["Today's trades in time order.",()=>trades.map(t=>({time:tstr(t.t),instrument:t.nm,side:t.side,qty:t.qty,risk:t.risk,netPnl:t.open?null:t.pnl-t.chg,open:t.open,overridden:!!t.ovr})).concat([{now:tstr(clock)}])],
+  run_exchange_checks:['Run the exchange rule calculator and return its results.',()=>mine],
+  run_cost_check:['Run the cost calculator and return its result.',()=>mine],
+  run_risk_checks:['Run the risk-limit calculator and return its results.',()=>mine],
+  run_behaviour_checks:['Run the behaviour-pattern detector and return its results.',()=>mine]};
+ return a.tools.map(n=>({name:n,description:T[n][0],execute:()=>{log(a.name,'used tool '+n);return T[n][1]()}}));
+}
+function offline(a,res){
+ const mine=res.C.filter(a.pick),w=mine.reduce((m,c)=>Math.max(m,SEV[c.lv]),0);
+ const top=mine.filter(c=>SEV[c.lv]>0);const show=(top.length?top:mine).slice(0,3);
+ return {v:LV[w],text:show.map(c=>'- '+c.name+': '+c.txt).join('\n')||'- Nothing to flag.'};
+}
+const parseV=(t,k)=>{const m=t.match(new RegExp(k+':\\s*(CLEAR|WARNING|BLOCK)','i'));return m?{CLEAR:'ok',WARNING:'warn',BLOCK:'bad'}[m[1].toUpperCase()]:null};
+function renderAgents(state){
+ $('agrid').innerHTML=[...AGENTS,SUP].map(a=>{const s=state[a.id]||{st:'idle'};const lab={idle:['Waiting',''],run:['Working…','run'],ok:['Clear','ok'],warn:['Warning','warn'],bad:['Block','bad']}[s.st];
+  return `<div class="ag ${a.id==='sup'?'sup':''}"><header><h3>${a.name}</h3><span class="st ${lab[1]}">${lab[0]}${s.off?' · rule engine':''}</span></header><div class="job">${a.job}</div><div class="out" id="out_${a.id}"></div></div>`}).join('');
+ for(const a of [...AGENTS,SUP]){const s=state[a.id];if(s&&s.text)$('out_'+a.id).textContent=s.text}
+}
+let teamState={};
+async function runTeam(res){
+ if(!res){$('mode').textContent='Fill in an order first.';return}
+ teamKey=okey(res.o);teamState={};logT0=performance.now();$('log').dataset.empty='1';$('log').innerHTML='';
+ const btn=$('runTeam');btn.disabled=true;
+ $('mode').textContent=sample?'Live mode: each agent is Claude with its own instructions and tools. Specialists run in parallel, then the Supervisor decides.':'Offline mode (Claude not available here): each agent falls back to its rule engine, so you can still see who checks what.';
+ AGENTS.forEach(a=>teamState[a.id]={st:'run'});teamState.sup={st:'idle'};renderAgents(teamState);
+ log('Orchestrator',`started ${AGENTS.length} specialist agents on ${res.o.side} ${res.o.qty} ${res.o.I.name}`);
+ const fmt='\n\nCall your tools first and use their exact numbers. Never recommend buying or selling a security and never predict prices. Reply in exactly this format:\nVERDICT: CLEAR or WARNING or BLOCK\n- finding (max 3 bullets, each under 25 words, with rupee figures)';
+ await Promise.all(AGENTS.map(async a=>{
+  let out;
+  if(sample){try{const r=await sample(a.role+' You are one agent in TradeGuard, a pre-trade risk team for an Indian retail trader.'+fmt,{tools:agentTools(a,res),modelTier:'quick',cache:false,onText:({text})=>{const el=$('out_'+a.id);if(el)el.textContent=text}});
+   const v=parseV(r.text,'VERDICT')||offline(a,res).v;out={st:v,text:r.text.replace(/^\s*VERDICT:.*\n?/i,'').trim()}}catch(e){const f=offline(a,res);out={st:f.v,text:f.text,off:true};log(a.name,'Claude unavailable, used rule engine'+(e&&e.code?' ('+e.code+')':''))}}
+  else{const f=offline(a,res);out={st:f.v,text:f.text,off:true};log(a.name,'ran rule engine')}
+  teamState[a.id]=out;log(a.name,'reported '+WORD[out.st]);renderAgents(teamState);
+ }));
+ // Supervisor
+ teamState.sup={st:'run'};renderAgents(teamState);
+ const hard=res.C.some(c=>c.g==='m'&&c.lv==='bad');
+ const mr=res.C.filter(c=>c.g==='m'),mw=mr.reduce((m,c)=>Math.max(m,SEV[c.lv]),0);
+ const reports=['Exchange and market rules (checked by the rules engine) — '+WORD[LV[mw]]+'\n'+(mr.map(c=>'- '+c.name+': '+c.txt).join('\n')||'- Nothing to flag.'),...AGENTS.map(a=>`${a.name} — ${WORD[teamState[a.id].st]}\n${teamState[a.id].text}`)].join('\n\n');
+ log('Supervisor Agent',`read ${AGENTS.length} agent reports and the rules-engine market checks`);
+ let sup;
+ if(sample){try{const r=await sample(`You are the Supervisor Agent in TradeGuard. You do the job of a senior risk officer who reads every specialist report and signs off. Order: ${res.o.side} ${res.o.qty} ${res.o.I.name} @ ₹${res.o.px}, product ${res.o.prod}. Largest size within the trader's rules: ${res.safe}. ${hard?'An exchange rule blocks this order, so your decision must be BLOCK.':''}\n\nSpecialist reports:\n${reports}\n\nNever recommend buying or selling a security. Reply in exactly this format:\nDECISION: CLEAR or WARNING or BLOCK\nACTION: one short line (for example: Cancel, Resize to N, or OK to place)\nREASON: two or three plain sentences with the key rupee numbers. End by saying the final decision is the trader's.`,{modelTier:'quick',cache:false,onText:({text})=>{const el=$('out_sup');if(el)el.textContent=text}});
+  let v=parseV(r.text,'DECISION')||res.lv;sup={st:v,text:r.text.replace(/^\s*DECISION:.*\n?/i,'').trim()}}catch(e){sup=null;log('Supervisor Agent','Claude unavailable, used rule engine')}}
+ if(!sup){const w=AGENTS.reduce((m,a)=>Math.max(m,SEV[teamState[a.id].st]),mw);sup={st:LV[w],text:'ACTION: '+(LV[w]==='ok'?'OK to place':res.safe>0&&res.safe<res.o.qty&&!hard?'Resize to '+res.safe:'Cancel')+'\nREASON: '+template(res,hard),off:true}}
+ // Safety: the Supervisor can make a decision stricter, never looser than the hard rules
+ const floor=hard?2:SEV[res.lv]===2?2:0;if(SEV[sup.st]<floor){sup.st=LV[floor];sup.text+='\n(Guardrail: raised to BLOCK. A hard rule cannot be overridden by an agent, so the action is Cancel.)';log('Guardrail','raised Supervisor decision to BLOCK')}
+ teamState.sup=sup;renderAgents(teamState);log('Supervisor Agent','decision '+WORD[sup.st]);log('Orchestrator','done. Waiting for the trader to decide.');
+ btn.disabled=false;
+}
+$('runTeam').onclick=()=>runTeam(last);
+
+// ---- NSE lists (nse-data.js) and simulated option chain ----
+const N=window.NSE||{eq:[],fo:[],months:[]};
+const EQMAP=new Map(N.eq.map(r=>[r[0],r])),FOMAP=new Map(N.fo.map(r=>[r[1],r]));
+FOMAP.set('SENSEX',['SENSEX (BSE)','SENSEX',[20,25,25,25]]);
+const T2T=['BE','BZ'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOWN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const IDXN={NIFTY:'Nifty 50',BANKNIFTY:'Nifty Bank',FINNIFTY:'Nifty Financial Services',MIDCPNIFTY:'Nifty Midcap Select',NIFTYNXT50:'Nifty Next 50'};
+const spotOf=sym=>{const i=N.idx&&N.idx[IDXN[sym]],p=N.px&&N.px[sym];return i?i[0]:p?p[0]:sym==='SENSEX'?85640:''};
+INST.forEach(i=>{const p=i.seg==='EQ'&&N.px&&N.px[i.id];if(p){i.px=p[0];i.lc=true}});
+const STEP={NIFTY:50,BANKNIFTY:100,SENSEX:100,FINNIFTY:50,MIDCPNIFTY:25,NIFTYNXT50:100};
+const stepFor=(sym,s)=>STEP[sym]||(s<250?5:s<500?10:s<1000?20:s<2000?50:s<5000?100:200);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const todayISO=()=>'2026-12-'+String(DAYS[dayI].dt).padStart(2,'0');
+const lab=d=>DOWN[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();
+const nowD=()=>new Date(2026,11,DAYS[dayI].dt,Math.floor(clock/60),clock%60);
+function expiries(sym){
+ const n=nowD(),out=[],wk=sym==='NIFTY'?2:sym==='SENSEX'?4:null;
+ if(wk!=null){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate());while(d.getDay()!==wk)d.setDate(d.getDate()+1);for(let i=0;i<6;i++){const e=new Date(d);e.setDate(d.getDate()+7*i);out.push(e)}}
+ else for(let m=0;m<4;m++){const e=new Date(n.getFullYear(),n.getMonth()+m+1,0);while(e.getDay()!==2)e.setDate(e.getDate()-1);out.push(e)}
+ return out.filter(e=>e.getTime()+(15*60+30)*60000>n.getTime());
+}
+function lotFor(sym,e){const r=FOMAP.get(sym);if(!r)return 1;const i=N.months.indexOf(MON[e.getMonth()].toUpperCase()+'-'+String(e.getFullYear()).slice(2));return (i>=0&&r[2][i])||r[2].find(x=>x)||1}
+const Nn=x=>{const t=1/(1+0.2316419*Math.abs(x)),d=0.3989423*Math.exp(-x*x/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+const bs=(S,K,T,v,call)=>{const r=0.065,sq=v*Math.sqrt(T),d1=(Math.log(S/K)+(r+v*v/2)*T)/sq,d2=d1-sq;return call?S*Nn(d1)-K*Math.exp(-r*T)*Nn(d2):K*Math.exp(-r*T)*Nn(-d2)-S*Nn(-d1)};
+function addDyn(I){for(let i=INST.length-1;i>=0;i--)if(INST[i].dyn&&INST[i].seg===I.seg&&INST[i].id!==I.id)INST.splice(i,1);const x=inst(I.id);if(x)Object.assign(x,I);else INST.push(I);fillInst(I.id)}
+const chainSym=()=>{const s=$('chU').value.trim().toUpperCase();return FOMAP.has(s)?s:null};
+function fillExpiries(sym){const prev=$('chE').value;$('chE').innerHTML=expiries(sym).map(e=>`<option value="${iso(e)}">${lab(e)} · lot ${lotFor(sym,e)}</option>`).join('');if([...$('chE').options].some(o=>o.value===prev))$('chE').value=prev}
+function chainUnderlying(){
+ const sym=chainSym();
+ if(!sym){$('chInfo').textContent=$('chU').value?`That is not an F&O underlying in NSE's lot-size file.`:'Pick an underlying to see its simulated chain.';$('chE').innerHTML='';$('chB').innerHTML='';return}
+ const cur=INST.find(i=>i.id===sym&&i.seg==='EQ');
+ if(!(+$('chS').value))$('chS').value=spotOf(sym);
+ if(!(+$('chV').value))$('chV').value=STEP[sym]?15:30;
+ renderChain();
+}
+function renderChain(){
+ const sym=chainSym();if(!sym)return;
+ fillExpiries(sym);
+ const S=+$('chS').value,v=(+$('chV').value||30)/100,ev=$('chE').value;
+ if(!ev){$('chB').innerHTML='';$('chInfo').textContent='No expiry left for this underlying at this time.';return}
+ if(!S){$('chB').innerHTML='';$('chInfo').textContent='Enter the spot price you see on your broker app to build the chain. There is no live price here.';return}
+ const e=new Date(ev+'T15:30:00'),T=Math.max((e-nowD())/(365*864e5),1/(365*24)),st=stepFor(sym,S),atm=Math.round(S/st)*st,lot=lotFor(sym,e),px=x=>Math.max(0.05,Math.round(x*20)/20);
+ let h='';
+ for(let i=-10;i<=10;i++){const K=atm+i*st;if(K<=0)continue;const c=px(bs(S,K,T,v,true)),p=px(bs(S,K,T,v,false));
+  h+=`<tr${i===0?' style="background:color-mix(in srgb,var(--acc) 12%,transparent)"':''}><td class="num"><button data-o="CE" data-k="${K}" data-p="${c}">${c.toFixed(2)}</button></td><td class="num"><b>${K}</b></td><td class="num"><button data-o="PE" data-k="${K}" data-p="${p}">${p.toFixed(2)}</button></td></tr>`}
+ $('chB').innerHTML=h;
+ $('chInfo').textContent=`SIMULATED prices, not live. Worked out from spot ₹${S}${S===spotOf(sym)?` (NSE close, ${N.pxDate})`:''}, ${Math.round(v*100)}% volatility and ${(T*365).toFixed(1)} days to expiry. Lot size ${lot} (NSE file). Strike gap ${st} is an approximation of NSE's. Real prices and open interest need a live data feed. Click a premium to load it into the order.`;
+}
+// Suggestions: every typed word must start a word of the symbol or company name; symbol-prefix matches rank first
+const SUGI=[];
+N.eq.forEach(r=>SUGI.push({s:r[0],n:r[1],ser:r[2],fo:FOMAP.has(r[0])}));
+FOMAP.forEach(r=>{if(!EQMAP.has(r[1]))SUGI.push({s:r[1],n:r[0],fo:true})});
+SUGI.forEach(x=>{x.sl=x.s.toLowerCase();x.nl=x.n.toLowerCase();x.w=(x.sl+' '+x.nl).split(/[^a-z0-9&]+/).filter(Boolean)});
+function sugSearch(q){const t=q.split(/\s+/).filter(Boolean),out=[];
+ for(const x of SUGI){if(t.every(k=>x.w.some(w=>w.startsWith(k))))out.push([x.sl.startsWith(q)?0:x.nl.startsWith(q)?1:2,x])}
+ if(!out.length)for(const x of SUGI)if(x.nl.includes(q)||x.sl.includes(q))out.push([3,x]);
+ return out.sort((a,b)=>a[0]-b[0]||a[1].s.length-b[1].s.length||(a[1].s<b[1].s?-1:1)).slice(0,10).map(r=>r[1])}
+function sugTag(x){const p=N.px&&N.px[x.s],i=N.idx&&N.idx[IDXN[x.s]];
+ if(p){const c=p[1]>0?(p[0]/p[1]-1)*100:0;return `<i class="px">₹${p[0].toLocaleString('en-IN')} <span class="${c<0?'neg':'pos'}">${c>0?'+':''}${c.toFixed(1)}%</span></i>`}
+ if(i)return `<i class="px">${i[0].toLocaleString('en-IN')} <span class="${i[1]<0?'neg':'pos'}">${i[1]>0?'+':''}${i[1]}%</span></i>`;return ''}
+let sAct=0,sCur=[];
+const sHide=()=>{$('sugg').hidden=true;$('srch').setAttribute('aria-expanded','false')};
+function sPaint(){$('sugg').innerHTML=sCur.length?sCur.map((x,i)=>`<li role="option" data-s="${esc(x.s)}" aria-selected="${i===sAct}"><b>${esc(x.s)}</b><span class="nm">${esc(x.n)}</span>${sugTag(x)}${x.fo?'<em>F&amp;O</em>':''}${T2T.includes(x.ser)?'<em>delivery only</em>':''}</li>`).join(''):'<li class="none">No NSE-listed match. BSE-only companies are not in this list.</li>'}
+function sShow(){const q=$('srch').value.trim().toLowerCase();if(!q){sHide();return}sCur=sugSearch(q);sAct=0;sPaint();$('sugg').hidden=false;$('srch').setAttribute('aria-expanded','true')}
+const sPick=s=>{$('srch').value=s;sHide();useSymbol(s)};
+$('srch').addEventListener('input',sShow);
+$('srch').addEventListener('focus',sShow);
+$('srch').addEventListener('blur',sHide);
+$('srch').addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!sCur.length)return;e.preventDefault();sAct=(sAct+(e.key==='ArrowDown'?1:sCur.length-1))%sCur.length;sPaint();const a=$('sugg').children[sAct];if(a)a.scrollIntoView({block:'nearest'})}
+ else if(e.key==='Enter'){e.preventDefault();const x=sCur[sAct];if(!$('sugg').hidden&&x)sPick(x.s);else useSymbol($('srch').value)}
+ else if(e.key==='Escape')sHide()});
+$('sugg').addEventListener('mousedown',e=>{const li=e.target.closest('li[data-s]');if(li){e.preventDefault();sPick(li.dataset.s)}});
+$('foL').innerHTML=[...FOMAP.values()].map(r=>`<option value="${esc(r[1])}">${esc(r[0])}</option>`).join('');
+function useSymbol(raw){
+ const s=raw.trim().toUpperCase();if(!s)return;
+ const cur=INST.find(i=>i.id===s&&i.seg==='EQ'),r=EQMAP.get(s),fo=FOMAP.has(s);
+ if(cur)fillInst(cur.id);else if(r)addDyn({id:s,name:s+' · '+r[1],seg:'EQ',lot:r[3]||1,px:N.px&&N.px[s]?N.px[s][0]:0,lc:!!(N.px&&N.px[s]),series:r[2],ex:'NSE',dyn:true});
+ else if(!fo){$('instInfo').textContent=`No NSE-listed share or F&O underlying matches "${raw.trim()}". BSE-only companies are not in this list.`;return}
+ if(cur||r)$('inst').onchange();
+ if(fo){$('chU').value=s;$('chS').value='';$('chV').value='';chainUnderlying();$('instInfo').textContent=(cur||r?$('instInfo').textContent+' · ':'')+'This is an F&O underlying: see the option chain below.'}
+}
+$('chU').addEventListener('change',()=>{$('chS').value='';$('chV').value='';chainUnderlying()});
+['chE','chS','chV'].forEach(id=>$(id).addEventListener('input',renderChain));
+$('chB').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const sym=chainSym(),d=new Date($('chE').value+'T15:30:00'),K=+b.dataset.k,o=b.dataset.o,wk=sym==='NIFTY'||sym==='SENSEX';
+ addDyn({id:`OPT|${sym}|${$('chE').value}|${K}|${o}`,name:`${sym} ${K} ${o} ${lab(d)}`,seg:'OPT',lot:lotFor(sym,d),px:+b.dataset.p,ex:sym==='SENSEX'?'BSE':'NSE',exp:wk?(sym==='NIFTY'?2:4):'M',edt:$('chE').value,edl:lab(d),under:sym,dyn:true});
+ $('inst').onchange();setSeg('prodSeg','prod','NRML');live();$('inst').scrollIntoView({behavior:'smooth',block:'center'})});
+$('chF').onclick=()=>{const sym=chainSym(),S=+$('chS').value,ev=$('chE').value;if(!sym||!S||!ev)return;const m=new Date(+ev.slice(0,4),+ev.slice(5,7),0);while(m.getDay()!==2)m.setDate(m.getDate()-1);
+ const T=Math.max((new Date(iso(m)+'T15:30:00')-nowD())/(365*864e5),0);
+ addDyn({id:`FUT|${sym}|${iso(m)}`,name:`${sym} futures ${lab(m)}`,seg:'FUT',lot:lotFor(sym,m),px:Math.round(S*Math.exp(0.065*T)*20)/20,ex:sym==='SENSEX'?'BSE':'NSE',exp:'M',edt:iso(m),edl:lab(m),under:sym,dyn:true});
+ $('inst').onchange();setSeg('prodSeg','prod','NRML');live();$('inst').scrollIntoView({behavior:'smooth',block:'center'})};
+
+// ---- Controls ----
+const SCEN=[
+ {l:'Clean intraday trade',set:{inst:'RELIANCE',ex:'NSE',prod:'MIS',side:'BUY',qty:50,price:1240,sl:1225},day:1,time:'11:20'},
+ {l:'Revenge trade after a loss',set:{inst:'BNPE',prod:'NRML',side:'BUY',qty:5,price:650,sl:575},day:1,time:'11:05'},
+ {l:'NIFTY options on expiry Tuesday',set:{inst:'NIFTYCE',prod:'MIS',side:'BUY',qty:4,price:45,sl:''},day:1,time:'13:40'},
+ {l:'Oversized futures, no stop',set:{inst:'NIFTYFUT',prod:'NRML',side:'BUY',qty:2,price:25770,sl:''},day:2,time:'11:30'},
+ {l:'Order after market close',set:{inst:'TCS',ex:'BSE',prod:'CNC',side:'BUY',qty:20,price:2562,sl:2510},day:2,time:'16:10'},
+ {l:'Stock in F&O ban',set:{inst:'BANNEDFUT',prod:'NRML',side:'BUY',qty:1,price:148,sl:142},day:2,time:'11:30'},
+ {l:'Price outside circuit band',set:{inst:'SMALLCO',ex:'NSE',prod:'CNC',side:'BUY',qty:200,price:230,sl:220},day:2,time:'11:30'}];
+const setSeg=(id,key,v)=>{st[key]=v;document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
+[['exSeg','ex'],['sideSeg','side'],['prodSeg','prod']].forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){setSeg(id,k,b.dataset.v);live()}}));
+let tmr;function live(){clearTimeout(tmr);tmr=setTimeout(()=>{const o=form();renderCalc(o);if(o.qty&&o.px)renderVerdict(check(o));else{last=null;$('vBody').innerHTML='<div class="empty">Enter a quantity and a price to check the order.</div>'}},120)}
+const syncTime=()=>{$('time').value=tstr(clock)};
+$('day').innerHTML=DAYS.map((d,i)=>`<option value="${i}">${d.d}${d.hol?' · holiday: '+d.hol:d.dow>5?' · weekend':d.dow===2?' · NIFTY expiry':d.dow===4?' · SENSEX expiry':''}</option>`).join('');
+$('day').onchange=()=>{dayI=+$('day').value;renderTicker();renderInstInfo();renderChain();live()};
+$('time').onchange=()=>{const [h,m]=($('time').value||'11:05').split(':').map(Number);clock=h*60+m;renderTicker();renderChain();live()};
+function fillInst(sel){$('inst').innerHTML=['EQ','FUT','OPT'].map(s=>`<optgroup label="${{EQ:'Shares (cash market)',FUT:'Futures',OPT:'Options'}[s]}">${INST.filter(i=>i.seg===s).map(i=>`<option value="${esc(i.id)}">${esc(i.name)}${i.lot>1?' · lot '+i.lot:''}</option>`).join('')}</optgroup>`).join('');if(sel)$('inst').value=sel}
+fillInst();
+$('inst').onchange=()=>{const I=inst($('inst').value);$('price').value=I.px||'';$('qty').value=I.lot>1?1:50;$('sl').value='';renderInstInfo();live()};
+['qty','price','sl'].forEach(id=>$(id).addEventListener('input',live));
+$('scen').innerHTML=SCEN.map((s,i)=>`<button data-s="${i}">${s.l}</button>`).join('');
+$('scen').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const S=SCEN[+b.dataset.s],s=S.set;
+ dayI=S.day;$('day').value=dayI;const [h,m]=S.time.split(':').map(Number);clock=h*60+m;syncTime();
+ $('inst').value=s.inst;renderInstInfo();if(s.ex)setSeg('exSeg','ex',s.ex);setSeg('prodSeg','prod',s.prod);setSeg('sideSeg','side',s.side);
+ $('qty').value=s.qty;$('price').value=s.price;$('sl').value=s.sl;renderInstInfo();renderTicker();live()});
+$('jBody').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)closeTrade(+b.dataset.c,b.dataset.r)});
+$('reset').onclick=()=>{try{localStorage.removeItem('tg_rules')}catch(e){}load();weekAI=false;$('day').value=dayI;syncTime();renderRules();renderAll();setSeg('sideSeg','side','BUY');setSeg('exSeg','ex','NSE');setSeg('prodSeg','prod','MIS');$('inst').value='RELIANCE';$('inst').onchange()};
+function renderAll(){renderTicker();renderStats();renderJournal();renderWeek()}
+load();$('day').value=dayI;syncTime();setSeg('sideSeg','side','BUY');setSeg('exSeg','ex','NSE');setSeg('prodSeg','prod','MIS');
+renderRules();renderMarket();renderAll();renderAgents({});$('mode').textContent='Press Run agent team to watch the agents work on the current order.';$('inst').value='RELIANCE';$('inst').onchange();
+(async()=>{try{const c=window.claude;if(c&&c.use){sample=await c.use('sample');if(sample&&last)renderVerdict(last)}}catch(e){sample=null}})();
+}
+</script>
+</body>
+</html>

@@ -122,7 +122,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
 <header class="top"><div class="wrap bar">
   <a class="brand" href="#home" aria-label="TradeGuard home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 9v10c0 9-6.5 15.5-15 18C11.5 34.5 5 28 5 19V9z" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="m12 22 6 5 10-12" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>TradeGuard</a>
   <nav id="nav" aria-label="Main">
-    <a href="#home" data-p="home">Home</a><a href="#how" data-p="how">How it works</a><a href="#try" data-p="try" class="cta">Try it</a><a href="#trust" data-p="trust">Trust</a><a href="#about" data-p="about">About</a><a href="#login" data-p="login" id="loginLink">Log in</a>
+    <a href="#home" data-p="home">Home</a><a href="#how" data-p="how">How it works</a><a href="#try" data-p="try" class="cta">Try it</a><a href="#wire" data-p="wire">Wireframe</a><a href="#trust" data-p="trust">Trust</a><a href="#project" data-p="project">Project</a><a href="#about" data-p="about">About</a><a href="#login" data-p="login" id="loginLink">Log in</a>
   </nav>
 </div></header>
 
@@ -147,6 +147,31 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
     </div>
   </div>
   <div class="shotwrap"><img class="shot" src="shot.png" alt="Screenshot of the TradeGuard prototype: a new order on the left and the agent check with a Blocked verdict and its reasons on the right" width="2560" height="1800"><p class="cap">The prototype checking a sample order. Sample data, not a live account.</p></div>
+
+  <div class="home-more">
+  <h2 style="margin-top:72px">Why it matters</h2>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><div class="kpi" style="color:var(--bad)">87.7%</div><p>of individual F&amp;O traders lost money in FY26 (SEBI study).</p></div>
+    <div class="card"><div class="kpi" style="color:var(--bad)">₹91,685 cr</div><p>total net losses of individual F&amp;O traders in FY26.</p></div>
+    <div class="card"><div class="kpi" style="color:var(--bad)">₹1.17 lakh</div><p>average loss per loss-making trader, before costs are counted.</p></div>
+  </div>
+  <p class="cap" style="text-align:left">Sources: SEBI FY26 F&amp;O study as reported by TaxGuru, Moneylife, Business Today and Morung Express. Links not re-checked since the website was built.</p>
+  <h2 style="margin-top:56px">What it does</h2>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><h3>Checks every order</h3><p>Market hours, price band, margin, lot size, expiry and your own limits.</p></div>
+    <div class="card"><h3>Explains in rupees</h3><p>Charges, break-even move and the loss if your stop is hit.</p></div>
+    <div class="card"><h3>Watches behaviour</h3><p>Flags trading inside your cool-down after a loss.</p></div>
+    <div class="card"><h3>Suggests a safe size</h3><p>The largest quantity within your limits and free margin.</p></div>
+    <div class="card"><h3>Reviews the week</h3><p>A weekly Review Agent reads your last five sessions.</p></div>
+    <div class="card"><h3>You stay in charge</h3><p>It only warns. No tips, no orders placed for you.</p></div>
+  </div>
+  <h2 style="margin-top:56px">Pricing</h2>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><h3>Who pays first</h3><p>Retail F&amp;O traders. Not brokers, not institutions.</p></div>
+    <div class="card"><h3>₹299 a month pilot</h3><p>Monthly only, set up by hand. <span class="chip">Reservations not open yet</span></p></div>
+    <div class="card"><h3>Two tests</h3><p>10 payers in 60 days, and 60% still paying at day 60.</p></div>
+  </div>
+  </div>
 </div></section>
 
 <!-- 2. HOW IT WORKS: educate -->
@@ -164,6 +189,15 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
   <div class="grid g2" style="margin-top:36px">
     <div class="card"><h3>Where a human has to approve</h3><ul class="clean"><li>The trader writes their own risk rules. TradeGuard enforces none that they did not set.</li><li>A verdict only warns. Nothing is blocked.</li><li>The trader chooses cancel, resize or place anyway.</li><li>TradeGuard cannot place, change or cancel an order. Account access is read-only.</li></ul></div>
     <div class="card"><h3>In plain words</h3><ul class="clean"><li><b>F&amp;O:</b> futures and options, the riskiest products retail traders use.</li><li><b>Stop-loss:</b> a price at which you exit to cap the loss.</li><li><b>Margin:</b> the money the broker holds to allow the trade.</li><li><b>Revenge trade:</b> a bigger bet made soon after a loss.</li></ul></div>
+  </div>
+  <h3 style="margin-top:40px">The agent team</h3>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><h3>Cost Analyst</h3><p>Brokerage, taxes, fees and break-even.</p></div>
+    <div class="card"><h3>Risk Manager</h3><p>Stop-loss, daily loss, position size.</p></div>
+    <div class="card"><h3>Behaviour Coach</h3><p>Revenge trading and cool-down.</p></div>
+    <div class="card"><h3>Supervisor</h3><p>Combines reports. Can only make a verdict stricter.</p></div>
+    <div class="card"><h3>Review Agent</h3><p>Weekly review of the last five sessions.</p></div>
+    <div class="card"><h3>Rules engine (code)</h3><p>Exchange and market rules and every number. Not an AI agent.</p></div>
   </div>
   <h3 style="margin-top:40px">Tools and data it uses</h3>
   <div class="tw card" style="margin-top:14px;padding:8px 12px"><table>
@@ -195,7 +229,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
     </div>
     <div><div class="verdict" id="sb-out" aria-live="polite"></div>
       <p class="cap" style="text-align:left">Simplified: no charges and no agent wording. The full demo adds both.</p>
-      <div class="cta-row"><a class="btn pri" id="demoBtn" href="#">Open the full demo</a></div></div>
+      <div class="cta-row"><a class="btn pri" id="demoBtn" href="demo.html" target="_blank" rel="noopener">Open the full demo in a new tab</a></div></div>
   </div>
 
   <h2 style="margin-top:72px;font-size:clamp(26px,3.4vw,38px)">A real run, step by step</h2>
@@ -213,9 +247,71 @@ Daily loss limit: you are down ₹7,623. If this stop is hit, the day's loss bec
     <div><div class="lab">Step 5 · Supervisor</div><pre>Action: resize to 37 shares. 3 checks flag this order. Within your own limits and free margin, the most you could trade is 37 shares, with a stop-loss.</pre></div>
     <div><div class="lab">Output</div><pre><b style="color:var(--bad)">Blocked: breaks one of your own limits.</b> Buttons shown: Cancel order · Resize to 37 · Place anyway. The decision is yours.</pre></div>
   </div>
+
+  <h2 style="margin-top:72px;font-size:clamp(26px,3.4vw,38px)">The full demo, right here</h2>
+  <p class="lead">Same prototype, embedded. Synthetic data, NSE closes for 16 Dec 2026, simulated option chain. Without an AI connection it uses the offline rule fallback.</p>
+  <iframe id="demoFrame" data-src="demo.html" title="TradeGuard full demo" style="width:100%;height:880px;border:1px solid var(--line);border-radius:18px;background:#fff;margin-top:18px"></iframe>
 </div></section>
 
 <!-- 4. TRUST -->
+<section class="page" id="p-wire" hidden><div class="wrap">
+  <p class="eyebrow">Wireframe</p>
+  <h2>The page we designed first.</h2>
+  <p class="lead">Grey boxes only, so the structure comes before the styling. One page, six sections: promise, problem, how it works, features, pricing, team.</p>
+  <img src="wf-page.png" alt="Full wireframe of the TradeGuard web page" style="width:100%;max-width:560px;display:block;margin:24px auto;border-radius:14px;border:1px solid var(--line)">
+  <div class="grid g2" style="margin-top:12px">
+    <figure class="card"><img src="wf-hero.png" alt="Hero wireframe" style="width:100%;border-radius:8px"><p class="cap" style="text-align:left">1 Hero: the promise and a sample Blocked verdict.</p></figure>
+    <figure class="card"><img src="wf-problem.png" alt="Problem wireframe" style="width:100%;border-radius:8px"><p class="cap" style="text-align:left">2 Problem: three numbers.</p></figure>
+    <figure class="card"><img src="wf-how.png" alt="How it works wireframe" style="width:100%;border-radius:8px"><p class="cap" style="text-align:left">3 How it works: five steps and the agent team (drawn before the Market Rules agent was removed).</p></figure>
+    <figure class="card"><img src="wf-features.png" alt="Features wireframe" style="width:100%;border-radius:8px"><p class="cap" style="text-align:left">4 Features: demo screenshot and three features.</p></figure>
+    <figure class="card"><img src="wf-pricing.png" alt="Pricing wireframe" style="width:100%;border-radius:8px"><p class="cap" style="text-align:left">5 Pricing: traders first.</p></figure>
+    <figure class="card"><img src="wf-team.png" alt="Team wireframe" style="width:100%;border-radius:8px"><p class="cap" style="text-align:left">6 Team: BigBulls and the demo link.</p></figure>
+  </div>
+  <h3 style="margin-top:40px">Four design choices</h3>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><p><b>Verdict and reasons first.</b> The hero shows the answer, then why.</p></div>
+    <div class="card"><p><b>Trimmed to six sections.</b> Less to scroll, one job each.</p></div>
+    <div class="card"><p><b>Two clear paths.</b> Traders go to pricing, the course goes to the demo.</p></div>
+    <div class="card"><p><b>Traders pay first.</b> A ₹299 a month pilot, nothing else.</p></div>
+  </div>
+  <h3 style="margin-top:40px">Who presents what</h3>
+  <div class="tw card" style="margin-top:14px;padding:8px 12px"><table>
+    <tr><th>Slide</th><th>Presenter</th></tr>
+    <tr><td>1</td><td>Ved Patel</td></tr><tr><td>2</td><td>Rahul Sadrani</td></tr><tr><td>3</td><td>Shaurya Vasani</td></tr><tr><td>4</td><td>Vivek Ramchandani</td></tr>
+  </table></div>
+  <p class="cap" style="text-align:left">The full speaker scripts live in the slides deck, linked on the About tab.</p>
+</div></section>
+
+<section class="page" id="p-project" hidden><div class="wrap">
+  <p class="eyebrow">Project</p>
+  <h2>How we got here.</h2>
+  <p class="lead">Course: Reimagining Finance with Agentic AI, Ahmedabad University. The AI explains, code decides, the trader decides.</p>
+  <h3 style="margin-top:32px">Process</h3>
+  <div class="flow" style="margin-top:14px">
+    <div class="node"><b>Grill</b>Questions that settled the terms.</div><div class="arrow">→</div>
+    <div class="node"><b>Prototype</b>The demo.</div><div class="arrow">→</div>
+    <div class="node"><b>Spec</b>Glossary and ADRs.</div><div class="arrow">→</div>
+    <div class="node"><b>Tickets</b>25 GitHub issues in 5 milestones.</div><div class="arrow">→</div>
+    <div class="node"><b>Build</b>158 test scenarios pass.</div><div class="arrow">→</div>
+    <div class="node"><b>Retro</b>Roast Room.</div>
+  </div>
+  <h3 style="margin-top:40px">Roast Room verdict: GO, option B</h3>
+  <div class="card" style="margin-top:14px">
+    <p>Sell to traders first with a hand-run paid pilot at ₹299 a month, monthly only. Scores: A 3.6, <b>B 7.7</b>, C 2.6, D 2.0.</p>
+    <ul class="clean"><li>Ask 20 named traders by 25 Dec 2026; contact 100 by 31 Jan 2027.</li><li>At least 10 payers in 60 days, with 60% still paying at day 60.</li><li>Cash out stays at ₹0.</li><li>Kill rule: fewer than 5 payers from 100 contacted, switch to option D. Decision by 1 Apr 2027.</li></ul>
+    <p class="cap" style="text-align:left">The five advisors are simulations, not the real people.</p>
+  </div>
+  <h3 style="margin-top:40px">Three design decisions (ADRs)</h3>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><h3>0001</h3><p>The agent runs inside Claude as an MCP server.</p></div>
+    <div class="card"><h3>0002</h3><p>Verdicts warn, they never block.</p></div>
+    <div class="card"><h3>0003</h3><p>The rules engine owns every number.</p></div>
+  </div>
+  <h3 style="margin-top:40px">Still open</h3>
+  <div class="card" style="margin-top:14px"><ul class="clean"><li>Booth number, team email and Supabase keys to be filled in.</li><li>Live market data needs a data account; today it is end-of-day closes and a simulated chain.</li><li>Accuracy and cost of the AI wording are not measured; agents were tested in offline rule mode only.</li><li>The wireframe images still show six agents.</li><li>First outreach to 20 traders by 25 Dec.</li></ul></div>
+  <div class="cta-row" style="margin-top:24px"><a class="btn" id="repoL2" href="#">Code repository</a></div>
+</div></section>
+
 <section class="page" id="p-trust" hidden><div class="wrap">
   <p class="eyebrow">Trust</p>
   <h2>What we tested, and what it still gets wrong.</h2>
@@ -281,14 +377,14 @@ const CONFIG={
   SUPABASE_ANON_KEY:'',   // Project settings > API > anon public key
   BOOTH:'',               // e.g. 'B12'
   TEAM_EMAIL:'',          // team contact email
-  SITE_URL:'',            // the public address of this site, used for the QR code
+  SITE_URL:'https://claude.ai/artifact/UKb25X735iwnLyDbhMembs',            // the public address of this site, used for the QR code
   REPO:'https://github.com/ispclaude25-ux/repo-3',
   DEMO:'https://claude.ai/artifact/3LNe8V2TWNMrpj4sboSSnm',
   SLIDES:'https://claude.ai/artifact/EgTFXfRYTRyHkGprJTwjER'
 };
 const $=id=>document.getElementById(id);
 const CONFIGURED=!!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY);
-const PAGES=['home','how','try','trust','about','login'];
+const PAGES=['home','how','try','wire','trust','project','about','login'];
 let sb=null,session=null;
 
 /* ---------- text from config ---------- */
@@ -296,7 +392,7 @@ const boothTxt=CONFIG.BOOTH?'Booth '+CONFIG.BOOTH:'Booth number to be added';
 $('booth').textContent=boothTxt;$('booth2').textContent=boothTxt;
 $('mail').textContent=CONFIG.TEAM_EMAIL||'team email to be added';
 $('repoL').href=CONFIG.REPO;$('repoL').textContent=CONFIG.REPO.replace('https://','');
-$('slidesL').href=CONFIG.SLIDES;$('demoBtn').href=CONFIG.DEMO;
+$('slidesL').href=CONFIG.SLIDES;$('repoL2').href=CONFIG.REPO;
 $('team').innerHTML=['Rahul Sadrani','Vivek Ramchandani','Ved Patel','Shaurya Vasani'].map(n=>`<div class="card tilt"><div class="av">${n.split(' ').map(w=>w[0]).join('')}</div><h3>${n}</h3></div>`).join('');
 (function(){const url=CONFIG.SITE_URL||location.href;$('qrNote').textContent=CONFIG.SITE_URL?url:'Set SITE_URL in the config so the code points to the public address.';
  try{new QRCode($('qr'),{text:url,width:176,height:176,colorDark:'#070b0a',colorLight:'#ffffff'})}catch(e){$('qr').textContent='QR code library did not load.'}})();
@@ -335,7 +431,7 @@ sandbox();
 function gated(){return CONFIGURED&&!session}
 function route(){
   let h=location.hash.slice(1);if(!PAGES.includes(h))h='home';if(gated()&&h!=='login')h='login';
-  PAGES.forEach(p=>{$('p-'+p).hidden=p!==h});
+  PAGES.forEach(p=>{$('p-'+p).hidden=p!==h});if(h==='try'){const f=$('demoFrame');if(!f.src)f.src=f.dataset.src}
   document.querySelectorAll('#nav a').forEach(a=>{const on=a.dataset.p===h;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.hidden=gated()&&a.dataset.p!=='login'});
   window.scrollTo(0,0);
 }
