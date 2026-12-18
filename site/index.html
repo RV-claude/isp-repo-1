@@ -55,10 +55,32 @@ section.page[hidden]{display:none}
 .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 .stage{position:relative;height:500px;border-radius:24px}
 /* home: Zapline-style centred hero + dashboard panel */
-.d2ch{height:auto!important;padding:16px 18px 10px}
-.lch{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.lg{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
-.lg i{width:14px;height:2px;border-radius:2px;background:#f24949;display:inline-block}.lg i.g{background:#59cd5f;margin-left:8px;opacity:.8}
+
+.pn{position:relative;margin:72px auto 0;max-width:1040px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015)),rgba(10,12,11,.72);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px);box-shadow:0 -40px 100px -50px rgba(89,205,95,.5),0 40px 80px -40px #000;text-align:left;animation:cr .9s .6s cubic-bezier(.2,.7,.2,1) both}
+.pn::before{content:"";position:absolute;left:12%;right:12%;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(127,220,134,.9),transparent);box-shadow:0 0 18px 1px rgba(89,205,95,.6)}
+.pn-h{display:flex;align-items:center;gap:14px;padding:16px 26px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;color:var(--mute)}
+.pn-live{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:500}
+.pn-live i{width:7px;height:7px;border-radius:50%;background:#59cd5f;box-shadow:0 0 0 0 rgba(89,205,95,.6);animation:pl 2s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 8px rgba(89,205,95,0)}100%{box-shadow:0 0 0 0 rgba(89,205,95,0)}}
+.pn-t{flex:1;text-align:center;letter-spacing:.02em;font-variant-numeric:tabular-nums}.pn-s{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.pn-b{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.pn-l{padding:28px 26px 18px;border-right:1px solid rgba(255,255,255,.06)}
+.pn-r{padding:28px 28px 26px}
+.pn-k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.pn-n{font-size:clamp(40px,5vw,60px);font-weight:600;letter-spacing:-.03em;line-height:1.05;margin-top:10px;font-variant-numeric:tabular-nums}
+.pn-sub{color:var(--mute);font-size:14px;margin-top:6px}
+.pn .lc{height:210px;margin-top:18px}
+.pn-v{display:flex;align-items:center;gap:12px;font-size:clamp(30px,3.4vw,40px);font-weight:700;letter-spacing:-.025em;color:#ff6b62}
+.pn-v i{width:10px;height:10px;border-radius:50%;background:#f24949;box-shadow:0 0 18px 3px rgba(242,73,73,.6)}
+.pn-w{color:var(--mute);font-size:15px;margin-top:6px}
+.pn-rows{margin-top:22px}
+.pn-rows div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14px;color:var(--mute)}
+.pn-rows b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}.pn-rows b.ok{color:#7fdc86}.pn-rows b.bad{color:#ff6b62}
+.pn-a{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.pn-a .btn{min-height:42px;padding:6px 20px;font-size:14px}
+.pn-p{color:var(--mute);font-size:13px;text-decoration:underline;text-underline-offset:3px;margin-left:auto}
+@media(max-width:900px){.pn-b{grid-template-columns:1fr}.pn-l{border-right:0;border-bottom:1px solid rgba(255,255,255,.06)}.pn-t{display:none}.pn-s{margin-left:auto}}
+@media(prefers-reduced-motion:reduce){.pn,.pn-live i{animation:none}}
 .lc{position:relative;height:250px;margin-top:6px;touch-action:none}
 .lc svg{display:block;width:100%;height:100%;overflow:visible}
 .lc .ax{font:500 10.5px var(--body);fill:#6f6b78;letter-spacing:.02em}
@@ -75,28 +97,6 @@ section.page[hidden]{display:none}
 .chero .cta-row,.chero .meta{justify-content:center}
 .chero>*{animation:cr .8s cubic-bezier(.2,.7,.2,1) both}.chero>:nth-child(3){animation-delay:.1s}.chero>:nth-child(4){animation-delay:.25s}.chero>:nth-child(5){animation-delay:.35s}.chero>:nth-child(6){animation-delay:.45s}
 @keyframes cr{from{opacity:0;transform:translateY(22px)}}
-.d2{position:relative;margin:64px auto 0;max-width:1100px;display:flex;border-radius:14px;background:linear-gradient(180deg,#0e0c13,#08070b);border:1px solid #1f5a2a;overflow:hidden;animation:cr .9s .6s cubic-bezier(.2,.7,.2,1) both;box-shadow:0 -30px 90px -40px rgba(89,205,95,.55)}
-.d2::before{content:"";position:absolute;left:8%;right:8%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,#7fdc86,#59cd5f,#7fdc86,transparent);box-shadow:0 0 22px 3px #59cd5f}
-.d2s{width:220px;padding:22px 16px;border-right:1px solid #1d1824;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#a9a6ae;flex:none;text-align:left}
-.d2s b{color:#fff;font-size:16px;display:flex;justify-content:space-between;margin-bottom:12px;padding:0 8px}
-.d2s>a{padding:9px 12px;border-radius:9px;text-decoration:none}.d2s>a.act{background:#12261a;color:#fff;box-shadow:0 0 0 1px #2c8a3a inset}
-.d2s hr{border:0;border-top:1px solid #1d1824;margin:8px 0;width:100%}
-.d2p{margin-top:24px;padding:14px;border-radius:12px;background:linear-gradient(160deg,#123a1c,#0a1a0f);border:1px solid #1f5a2a;font-size:13px}
-.d2p p{margin:4px 0 10px;color:#a8d6b1;font-size:13px}.d2p .btn{min-height:34px;padding:4px 18px;font-size:13px}
-.d2m{flex:1;padding:18px 24px;min-width:0;text-align:left}
-.d2t{display:flex;justify-content:flex-end;align-items:center;gap:14px;font-size:13px;color:var(--mute);margin-bottom:14px}
-.d2t i{width:26px;height:26px;border-radius:8px;background:#17141c;border:1px solid #2a2433}
-.d2t .u{color:#fff;display:flex;align-items:center;gap:8px}.d2t .u span{color:var(--mute)}.d2t .u s{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#8fe39a,#2c8a3a)}
-.d2c{display:grid;grid-template-columns:1fr 290px;gap:16px}
-.d2g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.d2k{background:#100e15;border:1px solid #221c2c;border-radius:12px;padding:14px 16px}
-.d2k small{color:var(--mute);font-size:12px;display:block}
-.d2k .n{font-size:30px;font-weight:600;margin-top:6px}
-.d2 .up{color:var(--ok);font-size:13px;font-weight:500;margin-left:6px}.d2 .dn{color:var(--bad);font-size:13px;font-weight:500;margin-left:6px}
-.d2k small .dn{margin-left:0}
-.d2ch{grid-column:1/-1}
-.d2r h4{font-size:15px;font-weight:600;font-family:var(--body)}.d2r small{margin:2px 0 10px}
-.d2 .row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #1d1824;font-size:13px;color:#b4b1b8}.d2 .row b{color:#fff;font-weight:500;text-align:right}.d2 .row b.up{color:var(--ok);margin:0;font-size:13px}.d2 .row b.dn{color:var(--bad);margin:0;font-size:13px}
 @media(max-width:900px){.d2k .n{font-size:24px}.d2{flex-direction:column}.d2s{width:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid #1d1824;padding:14px}.d2s b,.d2s hr,.d2p{display:none}.d2s>a{white-space:nowrap;background:#17141c}.d2c{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.chero>*,.d2{animation:none}}
 
@@ -191,27 +191,26 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
     <div class="cta-row"><a class="btn pri" href="#try">Try it</a><a class="btn" href="#how">How it works</a></div>
     <div class="meta"><span class="chip ok">No stock tips</span><span class="chip ok">No auto-trading</span><span class="chip ok">You make the final call</span></div>
   </div>
-  <div class="d2">
-    <aside class="d2s">
-      <b>TradeGuard <span>⚙</span></b>
-      <a href="#try">Search shares</a><a class="act" href="#try">Agent check</a><a href="#try">Journal</a><a href="#try">Today's trades</a>
-      <hr><a href="#how">My rules</a><a href="#how">Weekly review</a><a href="#about">Settings</a>
-      <div class="d2p"><b>Review Agent</b><p>A weekly look at your last five sessions.</p><a class="btn pri" href="#how">Open</a></div>
-    </aside>
-    <div class="d2m">
-      <div class="d2t"><i></i><i></i><i></i><span class="u"><s></s>Sample trader <span>synthetic data</span></span></div>
-      <div class="d2c">
-        <div class="d2g">
-          <div class="d2k"><small>Today's net P&amp;L (after charges)</small><div class="n">−₹7,623<span class="dn">76% of limit</span></div></div>
-          <div class="d2k"><small>Trades today</small><div class="n">4 / 6<span class="up">2 left</span></div></div>
-          <div class="d2k d2ch"><div class="lch"><small>Loss today against your ₹10,000 daily limit</small><span class="lg"><i></i>Today<i class="g"></i>Limit</span></div><div class="lc" id="lc" aria-label="Chart of today's loss rising to ₹7,623 against a ₹10,000 limit, with ₹10,789 shown if the stop is hit"></div></div>
+  <div class="pn">
+    <div class="pn-h"><span class="pn-live"><i></i>Agent check</span><span class="pn-t">BUY 50 RELIANCE @ ₹1,240 · MIS · NSE</span><span class="pn-s">Synthetic data</span></div>
+    <div class="pn-b">
+      <div class="pn-l">
+        <div class="pn-k">Today's net P&amp;L, after charges</div>
+        <div class="pn-n">−₹7,623</div>
+        <div class="pn-sub">76% of your ₹10,000 daily loss limit</div>
+        <div class="lc" id="lc" aria-label="Chart of today's loss rising to ₹7,623 against a ₹10,000 limit, with ₹10,789 shown if the stop is hit"></div>
+      </div>
+      <div class="pn-r">
+        <div class="pn-v"><i></i>Blocked</div>
+        <p class="pn-w">Breaks one of your own limits.</p>
+        <div class="pn-rows">
+          <div><span>Market hours</span><b class="ok">Open</b></div>
+          <div><span>Daily loss if stopped</span><b class="bad">₹10,789</b></div>
+          <div><span>Cool-down</span><b class="bad">22 of 30 min</b></div>
+          <div><span>Round-trip charges</span><b>₹65.89</b></div>
+          <div><span>Largest size in your limits</span><b>37 shares</b></div>
         </div>
-        <div class="d2k d2r"><h4>BUY 50 RELIANCE @ ₹1,240</h4><small>Agent check · <span class="dn">Blocked</span></small>
-          <div class="row">Market hours<b class="up">Open</b></div>
-          <div class="row">Round-trip charges<b>≈ ₹65.89</b></div>
-          <div class="row">Daily loss if stopped<b class="dn">₹10,789 &gt; ₹10,000</b></div>
-          <div class="row">Cool-down<b class="dn">22 of 30 min</b></div>
-          <div class="row">Largest size in your limits<b>37 shares</b></div></div>
+        <div class="pn-a"><a class="btn pri" href="#try">Resize to 37</a><a class="btn" href="#try">Cancel</a><a class="pn-p" href="#try">Place anyway</a></div>
       </div>
     </div>
   </div>
@@ -452,11 +451,11 @@ function draw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;const L=34
  const X=t=>L+(t-T0)/(T1-T0)*iw,Y=v=>Tp+ih-(v/YMAX)*ih;const {m,h:hh}=mono(pts);
  let d='M'+X(pts[0][0])+' '+Y(pts[0][1]);for(let i=0;i<pts.length-1;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1],k=hh[i]/3;d+=`C${X(x0+k)} ${Y(y0+m[i]*k)} ${X(x1-k)} ${Y(y1-m[i+1]*k)} ${X(x1)} ${Y(y1)}`}
  const last=pts[pts.length-1],area=d+`L${X(last[0])} ${Y(0)}L${X(pts[0][0])} ${Y(0)}Z`;
- let g='';[0,5000,10000].forEach(v=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ffffff" stroke-opacity="${v?0.05:0.09}"/><text class="ax" x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v?(v/1000)+'k':'0'}</text>`});
+ let g='';[0,10000].forEach(v=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ffffff" stroke-opacity="${v?0.05:0.09}"/><text class="ax" x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v?(v/1000)+'k':'0'}</text>`});
  [[9*60+15],[10*60],[10*60+45]].forEach(([t])=>g+=`<text class="ax" x="${X(t)}" y="${H-6}" text-anchor="${t===T0?'start':'middle'}">${hm(t)}</text>`);
  const lx=X(NOW),ly=Y(last[1]),wy=Y(WHAT[1]);
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img"><defs>
- <linearGradient id="lcA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f24949" stop-opacity=".28"/><stop offset="1" stop-color="#f24949" stop-opacity="0"/></linearGradient>
+ <linearGradient id="lcA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f24949" stop-opacity=".16"/><stop offset="1" stop-color="#f24949" stop-opacity="0"/></linearGradient>
  <linearGradient id="lcS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9a92" stop-opacity=".5"/><stop offset="1" stop-color="#ff5a50"/></linearGradient></defs>${g}
  <line x1="${L}" x2="${W-R}" y1="${Y(LIMIT)}" y2="${Y(LIMIT)}" stroke="#59cd5f" stroke-opacity=".55" stroke-dasharray="2 5" stroke-linecap="round"/>
  <text class="ax" x="${L+2}" y="${Y(LIMIT)-7}" text-anchor="start" style="fill:#7fdc86">Daily limit ₹10,000</text>
