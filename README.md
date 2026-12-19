@@ -8,7 +8,7 @@ TradeGuard is our group's agent for the Agentic AI course (finance domain). Reta
 
 **Project links**
 
-- **Presentation:** [TradeGuard slides](#) *(TODO: replace `#` with the link to our deck)*
+- **Presentation:** [TradeGuard slides](docs/TradeGuard-final-pitch.pptx) (11 slides, PowerPoint)
 - **Plan and progress:** [milestones](https://github.com/ispclaude25-ux/repo-3/milestones) and [issues](https://github.com/ispclaude25-ux/repo-3/issues)
 - **Feature backlog and decisions:** [IDEAS.md](IDEAS.md)
 
@@ -86,44 +86,64 @@ flowchart LR
 
 ## Getting started
 
-TradeGuard v1 runs inside the Claude desktop app as a local MCP server ([ADR 0001](docs/adr/0001-agent-runs-inside-claude-as-mcp-server.md)).
+A teammate can run everything below from a fresh clone. No API key is needed.
 
-1. Install Python 3.11 or newer, then from this folder:
+1. **Install** Python 3.11 or newer, then:
 
    ```bash
+   git clone https://github.com/RV-claude/isp-repo-1.git
+   cd isp-repo-1
    python -m venv .venv
-   .venv/bin/pip install -e ".[dev]"     # Windows: .venv\Scripts\pip install -e ".[dev]"
-   .venv/bin/pytest                      # all tests should pass
+   source .venv/bin/activate            # Windows: .venv\Scripts\activate
+   pip install -e ".[dev]"
+   pytest                               # all tests should pass
    ```
 
-2. In the Claude desktop app open **Settings → Developer → Edit Config** and add TradeGuard to `claude_desktop_config.json`, using the full path to this folder:
+2. **Run the demo** in the terminal (the full script is in [docs/demo-walkthrough.md](docs/demo-walkthrough.md)):
+
+   ```bash
+   tradeguard-order --list                                       # the 7 scenarios and sample instruments
+   tradeguard-order --scenario revenge-trade-on-expiry-tuesday   # the agent team on a revenge trade
+   tradeguard-order --instrument NIFTY25800CE --product NRML --qty 2 --price 60 --sl 40
+   python scripts/score_scenarios.py                             # score all 7 scenarios (docs/results.md)
+   ```
+
+   Each check ends with **Cancel**, **Resize** or **Place anyway**. TradeGuard places nothing: your choice goes into
+   a journal in `~/.tradeguard/` (or `TRADEGUARD_DATA_DIR`).
+
+3. **Optional: let Claude write the agents' explanations.** `pip install -e ".[ai]"`, then `ant auth login` (or set
+   `ANTHROPIC_API_KEY` in `.env`; copy [`.env.example`](.env.example)), and add `--ai`. Every number still comes
+   from the calculators.
+
+4. **Optional: use TradeGuard inside the Claude desktop app** as a local MCP server
+   ([ADR 0001](docs/adr/0001-agent-runs-inside-claude-as-mcp-server.md)). Open **Settings → Developer → Edit
+   Config** and add, with the full path to this folder:
 
    ```json
    {
      "mcpServers": {
        "tradeguard": {
-         "command": "/full/path/to/repo-3/.venv/bin/tradeguard-server"
+         "command": "/full/path/to/isp-repo-1/.venv/bin/tradeguard-server"
        }
      }
    }
    ```
 
-   On Windows, use the path to `.venv\Scripts\tradeguard-server.exe` and write each `\` as `\\` inside the JSON.
-
-3. Restart Claude. Ask it: *"I'm planning to buy 75 NIFTY 24000 CE at 120 with a stop-loss at 90. Check it."*
-
-### Try it without Claude
-
-`.venv/bin/tradeguard-demo` runs eight made-up sample trades (in `tradeguard/sample_trades.json`) through the rules and prints each verdict.
+   On Windows, use `.venv\Scripts\tradeguard-server.exe` and write each `\` as `\\`. Restart Claude and ask:
+   *"Check my order: buy 2 lots of NIFTY25800CE at 60 with a stop-loss at 40."*
 
 ### What you can ask Claude
 
+- "Check my order: buy 50 RELIANCE delivery at 1548, stop-loss 1520." (the agent team: `check_order`)
 - "Show my rules." / "Set my capital to ₹3,00,000 and my limit to 3 trades a day."
-- "I'm planning to buy 35 BANKNIFTY 52000 PE at 300, stop-loss 200. Check it."
-- "I just closed a trade for a loss of ₹800." (TradeGuard uses this for the daily limits and the revenge-trade alert.)
+- "How did my week go?" (`weekly_review`)
 - "Show my check log."
 
-TradeGuard keeps your rule set, closed trades and check log in `~/.tradeguard/` (change it with the `TRADEGUARD_DATA_DIR` environment variable). Nothing is sent anywhere else.
+### Where to read more
+
+[Agent team](docs/agent-team.md) · [Data schema](docs/data-schema.md) · [Results](docs/results.md) ·
+[Limits and disclaimers](docs/limits.md) · [Sources](docs/sources.md) · [Competitors](docs/competitors.md) ·
+[Business model](docs/business-model.md)
 
 ## Roadmap
 
