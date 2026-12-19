@@ -93,24 +93,36 @@ section.page[hidden]{display:none}
 .chero{text-align:center;display:flex;flex-direction:column;align-items:center}
 
 
-.bgv{position:absolute;left:50%;top:-56px;width:100vw;height:min(980px,115vh);transform:translateX(-50%);z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
-.bgv video{width:100%;height:100%;object-fit:cover;opacity:.5;mix-blend-mode:screen;filter:saturate(.8) contrast(1.05)}
-.bgv::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 58%,rgba(0,0,0,.78),transparent 75%)}
-#p-home{position:relative}
-@media(prefers-reduced-motion:reduce){.bgv video{display:none}.bgv{background:url(hero-poster.jpg) center/cover;opacity:.4}}
 
-/* Try it: the demo lives on the last TV screen of the opening video, then the camera moves in */
-.demo-top{margin-top:26px;position:relative}
-#tvo{position:fixed;inset:0;z-index:15;background:#030504;overflow:hidden}
-#tvfo{position:fixed;inset:0;z-index:17;overflow:hidden;pointer-events:none}
-#tvo[hidden],#tvfo[hidden]{display:none}
-.tvl{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;will-change:transform}
-.tvl img{display:block;width:1280px;height:720px}
+/* Home is one long camera move: scroll walks into the exchange, onto the boardroom TV, and the demo fills the screen */
+#p-home{padding:0 0 88px}
+#reel{position:relative;height:640vh}
+#rs{position:sticky;top:68px;height:calc(100vh - 68px);overflow:hidden;background:#000}
+#cam,#cam2{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;will-change:transform;pointer-events:none}
+#film,#lastimg{position:absolute;left:0;top:0;width:1280px;height:720px;display:block;max-width:none}
+#lastimg{opacity:0}
+#scr{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 62% at 50% 52%,rgba(0,0,0,.72),rgba(0,0,0,.18) 80%),linear-gradient(180deg,rgba(0,0,0,.55),transparent 28%,rgba(0,0,0,.4))}
+#fin{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 80% 80% at 50% 50%,#05080a,#000)}
+#demoFrame{position:absolute;left:0;top:0;border:0;background:#fff;border-radius:14px;transform-origin:0 0;pointer-events:none;opacity:0;will-change:transform,filter;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 120px -20px rgba(89,205,95,.35)}
+#hero{position:absolute;inset:0;padding-bottom:92px;display:flex;align-items:center;justify-content:center;pointer-events:none;will-change:opacity,transform}
+#hero .wrap{width:100%}#hero a{pointer-events:auto}
+#cue{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.75);pointer-events:none}
+#cue i{width:1px;height:26px;background:linear-gradient(#fff,transparent);animation:cue 2s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+#dcap{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:13px;color:var(--mute);opacity:0;pointer-events:none}#dcap a{pointer-events:auto;color:var(--gold)}
+@media(max-height:780px){#hero .orbit{display:none}}
+#after{padding-top:72px}
 .tvfg{pointer-events:none}
 .tvfg .occ{position:absolute;left:500px;top:300px;width:300px;height:90px}
-/* glass over the screen: cool tint, a soft diagonal reflection and faint scanlines, clipped to the screen quad */
-.tvglass{position:absolute;inset:0;clip-path:polygon(526px 244px,769px 244px,769px 370px,526px 370px);background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 38%),repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px),rgba(8,22,38,.3);box-shadow:inset 0 0 14px rgba(0,0,0,.5)}
-#demoFrame.tvin{position:relative;z-index:16;transform-origin:0 0;pointer-events:none;will-change:transform,filter}
+.tvglass{position:absolute;inset:0;clip-path:polygon(526px 244px,769px 244px,769px 370px,526px 370px);background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 38%),repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px),rgba(8,22,38,.3);box-shadow:inset 0 0 14px rgba(0,0,0,.5);opacity:0}
+.occ{opacity:0}
+/* phones and reduced motion: no camera move, a still hero then the demo in the page */
+body.nofx #reel{height:auto}
+body.nofx #rs{position:relative;top:0;height:auto;overflow:visible;background:url(hero-poster.jpg) center top/cover;padding:48px 0 40px}
+body.nofx #rs::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.62)}
+body.nofx #cam,body.nofx #cam2,body.nofx #scr,body.nofx #fin,body.nofx #cue,body.nofx #dcap{display:none}
+body.nofx #hero{position:relative;inset:auto;display:block}
+body.nofx #demoFrame{position:relative;display:block;opacity:1;pointer-events:auto;width:calc(100% - 32px);max-width:1120px;height:760px;margin:36px auto 0;transform:none!important}
 .orbit{position:relative;width:720px;max-width:100%;height:250px;margin:6px 0 4px;perspective:1100px;transform-style:preserve-3d;--rx:0deg;--ry:0deg}
 .oc{position:absolute;border-radius:18px;padding:18px 20px;text-align:left;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(12,14,13,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);box-shadow:0 30px 60px -28px #000,0 0 0 1px rgba(255,255,255,.02) inset;transition:transform .25s ease-out;animation:fl 7s ease-in-out infinite}
 .oc small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
@@ -207,9 +219,14 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
 </div></header>
 
 <main>
-<!-- 1. HOME: advertise -->
-<section class="page" id="p-home"><div class="wrap">
-  <div class="bgv" aria-hidden="true"><video src="hero.mp4" poster="hero-poster.jpg" autoplay muted loop playsinline preload="auto"></video></div>
+<!-- 1. HOME: scroll film, then the demo on the boardroom TV, then the rest -->
+<section class="page" id="p-home">
+<div id="reel"><div id="rs">
+  <div id="cam"><video id="film" src="film.mp4" poster="hero-poster.jpg" muted playsinline preload="auto"></video><img id="lastimg" src="tv-last.jpg" alt="" width="1280" height="720"></div>
+  <div id="scr"></div><div id="fin"></div>
+  <iframe id="demoFrame" data-src="demo.html" title="TradeGuard full demo"></iframe>
+  <div id="cam2"><div class="tvglass"></div><img class="occ" src="tv-occ.png" alt="" width="300" height="90"></div>
+  <div id="hero"><div class="wrap">
   <div class="chero">
     <div class="orbit" id="stage" aria-label="An order, its Blocked verdict and the suggested smaller size, shown as three glass cards">
       <div class="oc o1"><small>Your order</small><b>BUY 50 RELIANCE</b><span>₹1,240 · MIS · NSE</span></div>
@@ -221,8 +238,51 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
     <p class="pitch">TradeGuard is a team of AI agents that checks an Indian retail trader's planned share or F&amp;O order against the exchange rules and the trader's own risk limits, and explains the risk in rupees before the order is placed. It only warns. You make the final call.</p>
     <div class="cta-row"><a class="btn pri" href="#try">Try it</a><a class="btn" href="#how">How it works</a></div>
     <div class="meta"><span class="chip ok">No stock tips</span><span class="chip ok">No auto-trading</span><span class="chip ok">You make the final call</span></div>
-    <p class="cap" style="margin-top:18px;font-size:12px;opacity:.7">Background: AI-generated illustrative footage. Not affiliated with, or endorsed by, any exchange.</p>
+    
   </div>
+  </div></div>
+  <div id="cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+  <p id="dcap">Synthetic data only · sample account · <a href="demo.html" target="_blank" rel="noopener">Open in a new tab</a></p>
+</div></div>
+<div class="wrap" id="after">
+  <p class="eyebrow">Try it</p>
+  <h2>Check a trade on sample data.</h2>
+  <div class="notice"><b>Synthetic data only.</b> Every price, balance and past trade here is made up for the demo. Do not enter real account details, passwords or personal information anywhere on this page.</div>
+  <p class="cap" style="text-align:left;margin-top:14px">The full prototype is on the screen above. This simplified checker runs the same idea in one panel.</p>
+  <div class="grid g2" style="margin-top:28px;align-items:start">
+    <div class="card">
+      <h3>Sandbox</h3><p>A simplified checker on a sample account: capital ₹5,00,000, you have already lost ₹7,623 today, and your limits are ₹5,000 risk per trade, ₹10,000 loss a day and 20% of capital per position.</p>
+      <div class="form" style="margin-top:16px">
+        <label>Share<select id="sb-inst"><option value="1240">RELIANCE · sample ₹1,240</option><option value="2562">TCS · sample ₹2,562</option><option value="500">SAMPLE CO · sample ₹500</option></select></label>
+        <label>Side<div class="seg" id="sb-side"><button type="button" aria-pressed="true" data-v="buy">Buy</button><button type="button" aria-pressed="false" data-v="sell">Sell</button></div></label>
+        <label>Quantity<input id="sb-qty" type="number" min="1" step="1" value="50"></label>
+        <label>Price (₹)<input id="sb-price" type="number" min="1" step="0.05" value="1240"></label>
+        <label style="grid-column:1/-1">Stop-loss (₹), leave blank for none<input id="sb-sl" type="number" min="0" step="0.05" placeholder="e.g. 1215"></label>
+      </div>
+    </div>
+    <div><div class="verdict" id="sb-out" aria-live="polite"></div>
+      <p class="cap" style="text-align:left">Simplified: no charges and no agent wording. The full demo adds both.</p>
+      <div class="cta-row"><a class="btn pri" href="#try" id="toDemo">Jump to the full demo</a></div></div>
+  </div>
+
+
+  <h2 style="margin-top:64px;font-size:clamp(26px,3.4vw,38px)">A real run, step by step</h2>
+  <p class="lead">Recorded from the full demo on synthetic data. Tuesday 15 December, 11:05 IST, NIFTY expiry day, rules offline mode.</p>
+  <div class="run" style="margin-top:22px">
+    <div><div class="lab">Input</div><pre>BUY 50 RELIANCE @ ₹1,240 · MIS (intraday) · NSE · no stop-loss
+Sample trader: capital ₹5,00,000 · max risk ₹5,000 · max loss ₹10,000 a day · cool-down 30 minutes · already down ₹7,623 today</pre></div>
+    <div><div class="lab">Step 1 · Rules engine (code)</div><pre>Market hours: open, normal market 09:15 to 15:30.
+Product type: intraday, squared off around 15:20 if not closed.
+Price band: within the 10% band. Margin: needs about ₹12,400 of ₹5,00,000 free.</pre></div>
+    <div><div class="lab">Step 2 · Cost Analyst</div><pre>Round trip about ₹65.89 (STT ₹15.50, exchange ₹3.81, stamp ₹1.86, GST ₹7.40, brokerage ₹37.20). The price must move ₹1.32 just to break even.</pre></div>
+    <div><div class="lab">Step 3 · Risk Manager</div><pre>No stop-loss set, so a 5% move against you is assumed.
+Daily loss limit: you are down ₹7,623. If this stop is hit, the day's loss becomes ₹10,789, past your ₹10,000 limit.</pre></div>
+    <div><div class="lab">Step 4 · Behaviour Coach</div><pre>Cool-down: your last trade lost ₹6,150 only 22 minutes ago. Your cool-down is 30 minutes.</pre></div>
+    <div><div class="lab">Step 5 · Supervisor</div><pre>Action: resize to 37 shares. 3 checks flag this order. Within your own limits and free margin, the most you could trade is 37 shares, with a stop-loss.</pre></div>
+    <div><div class="lab">Output</div><pre><b style="color:var(--bad)">Blocked: breaks one of your own limits.</b> Buttons shown: Cancel order · Resize to 37 · Place anyway. The decision is yours.</pre></div>
+  </div>
+
+
   <div class="pn">
     <div class="pn-h"><span class="pn-live"><i></i>Agent check</span><span class="pn-t">BUY 50 RELIANCE @ ₹1,240 · MIS · NSE</span><span class="pn-s">Synthetic data</span></div>
     <div class="pn-b">
@@ -308,54 +368,6 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
     <tr><td>Supervisor and Review Agent</td><td>Final verdict and a weekly review</td><td>The reports above; the last five sessions</td></tr>
   </table></div>
   <p class="cap" style="text-align:left">Option chains in the demo are simulated, and prices are end-of-day closes, not live.</p>
-</div></section>
-
-<!-- 3. TRY IT: sandbox + example run -->
-<section class="page" id="p-try" hidden>
-<div id="tvo" hidden aria-hidden="true"><div class="tvl" id="tvph"><img src="tv-last.jpg" alt="" width="1280" height="720"></div></div>
-<div id="tvfo" hidden aria-hidden="true">
-  <div class="tvl tvfg" id="tvfg"><div class="tvglass"></div><img class="occ" src="tv-occ.png" alt="" width="300" height="90"></div>
-</div>
-<div class="wrap">
-  <p class="eyebrow">Try it</p>
-  <h2>Check a trade on sample data.</h2>
-  <div class="notice"><b>Synthetic data only.</b> Every price, balance and past trade here is made up for the demo. Do not enter real account details, passwords or personal information anywhere on this page.</div>
-  <div class="demo-top" id="demoSlot">
-    <p class="cap" style="text-align:left;margin:0 0 12px">The full prototype, on the screen from the opening shot. Synthetic data, NSE closes for 16 Dec 2026, simulated option chain. <button class="btn" id="replayTv" type="button" style="min-height:32px;padding:2px 14px;font-size:13px;margin-left:8px">↺ Replay entrance</button> <a class="btn" id="demoBtn" href="demo.html" target="_blank" rel="noopener" style="min-height:32px;padding:2px 14px;font-size:13px">Open in a new tab</a></p>
-    <iframe id="demoFrame" data-src="demo.html" title="TradeGuard full demo" style="width:100%;height:880px;border:1px solid var(--line);border-radius:18px;background:#fff;margin-top:0"></iframe>
-  </div>
-  <div class="grid g2" style="margin-top:28px;align-items:start">
-    <div class="card">
-      <h3>Sandbox</h3><p>A simplified checker on a sample account: capital ₹5,00,000, you have already lost ₹7,623 today, and your limits are ₹5,000 risk per trade, ₹10,000 loss a day and 20% of capital per position.</p>
-      <div class="form" style="margin-top:16px">
-        <label>Share<select id="sb-inst"><option value="1240">RELIANCE · sample ₹1,240</option><option value="2562">TCS · sample ₹2,562</option><option value="500">SAMPLE CO · sample ₹500</option></select></label>
-        <label>Side<div class="seg" id="sb-side"><button type="button" aria-pressed="true" data-v="buy">Buy</button><button type="button" aria-pressed="false" data-v="sell">Sell</button></div></label>
-        <label>Quantity<input id="sb-qty" type="number" min="1" step="1" value="50"></label>
-        <label>Price (₹)<input id="sb-price" type="number" min="1" step="0.05" value="1240"></label>
-        <label style="grid-column:1/-1">Stop-loss (₹), leave blank for none<input id="sb-sl" type="number" min="0" step="0.05" placeholder="e.g. 1215"></label>
-      </div>
-    </div>
-    <div><div class="verdict" id="sb-out" aria-live="polite"></div>
-      <p class="cap" style="text-align:left">Simplified: no charges and no agent wording. The full demo adds both.</p>
-      <div class="cta-row"><a class="btn pri" href="#demoSlot" id="toDemo">Jump to the full demo</a></div></div>
-  </div>
-
-  <h2 style="margin-top:72px;font-size:clamp(26px,3.4vw,38px)">A real run, step by step</h2>
-  <p class="lead">Recorded from the full demo on synthetic data. Tuesday 15 December, 11:05 IST, NIFTY expiry day, rules offline mode.</p>
-  <div class="run" style="margin-top:22px">
-    <div><div class="lab">Input</div><pre>BUY 50 RELIANCE @ ₹1,240 · MIS (intraday) · NSE · no stop-loss
-Sample trader: capital ₹5,00,000 · max risk ₹5,000 · max loss ₹10,000 a day · cool-down 30 minutes · already down ₹7,623 today</pre></div>
-    <div><div class="lab">Step 1 · Rules engine (code)</div><pre>Market hours: open, normal market 09:15 to 15:30.
-Product type: intraday, squared off around 15:20 if not closed.
-Price band: within the 10% band. Margin: needs about ₹12,400 of ₹5,00,000 free.</pre></div>
-    <div><div class="lab">Step 2 · Cost Analyst</div><pre>Round trip about ₹65.89 (STT ₹15.50, exchange ₹3.81, stamp ₹1.86, GST ₹7.40, brokerage ₹37.20). The price must move ₹1.32 just to break even.</pre></div>
-    <div><div class="lab">Step 3 · Risk Manager</div><pre>No stop-loss set, so a 5% move against you is assumed.
-Daily loss limit: you are down ₹7,623. If this stop is hit, the day's loss becomes ₹10,789, past your ₹10,000 limit.</pre></div>
-    <div><div class="lab">Step 4 · Behaviour Coach</div><pre>Cool-down: your last trade lost ₹6,150 only 22 minutes ago. Your cool-down is 30 minutes.</pre></div>
-    <div><div class="lab">Step 5 · Supervisor</div><pre>Action: resize to 37 shares. 3 checks flag this order. Within your own limits and free margin, the most you could trade is 37 shares, with a stop-loss.</pre></div>
-    <div><div class="lab">Output</div><pre><b style="color:var(--bad)">Blocked: breaks one of your own limits.</b> Buttons shown: Cancel order · Resize to 37 · Place anyway. The decision is yours.</pre></div>
-  </div>
-
 </div></section>
 
 <!-- 4. TRUST -->
@@ -518,11 +530,15 @@ function gated(){return CONFIGURED&&!session}
 let prev='';
 function route(){
   let h=location.hash.slice(1);if(!PAGES.includes(h))h='home';if(gated()&&h!=='login')h='login';
-  PAGES.forEach(p=>{$('p-'+p).hidden=p!==h});if(h==='try'){const f=$('demoFrame');if(!f.src)f.src=f.dataset.src;if(prev!=='try'&&window.tvIntro)tvIntro()}prev=h;
+  const wasHome=!$('p-home').hidden,pg=h==='try'?'home':h;
+  PAGES.filter(p=>p!=='try').forEach(p=>{$('p-'+p).hidden=p!==pg});document.body.dataset.p=h;
+  if(pg==='home'){const f=$('demoFrame');if(!f.src)f.src=f.dataset.src}
+  prev=h;
   document.querySelectorAll('#nav a').forEach(a=>{const on=a.dataset.p===h;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.hidden=gated()&&a.dataset.p!=='login'});
-  window.scrollTo(0,0);
+  if(pg==='home'&&window.reelCtl)reelCtl.go(h==='try',wasHome);else window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href="#try"]');if(a&&location.hash==='#try'){e.preventDefault();window.reelCtl&&reelCtl.go(true,true)}});
 
 function authUI(){
   const f=$('authForm'),s=$('signedIn');
@@ -567,54 +583,63 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
 addEventListener('pointermove',e=>{o.style.setProperty('--ry',((e.clientX/innerWidth-.5)*10).toFixed(2)+'deg');o.style.setProperty('--rx',(-(e.clientY/innerHeight-.5)*6).toFixed(2)+'deg')})})();
 </script>
 <script>
-/* Entrance: the demo sits on the last TV screen of the opening video, then the shot pushes in until it fills the page. */
+/* One camera move driven by scroll: walk in (video scrubbed), settle on the boardroom TV, push in until the demo fills the screen. */
 (function(){
-const QX=[[526,244],[769,244],[769,370],[526,370]],W=1280,H=720;
-const ov=document.getElementById('tvo'),fo=document.getElementById('tvfo'),ph=document.getElementById('tvph'),fg=document.getElementById('tvfg'),gl=fg.querySelector('.tvglass'),f=document.getElementById('demoFrame');
-let running=false;
-const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
-/* homography taking the iframe's own rectangle onto four points, as a CSS matrix3d */
+const $=i=>document.getElementById(i),reel=$('reel'),rs=$('rs'),film=$('film'),cam=$('cam'),cam2=$('cam2'),f=$('demoFrame'),hero=$('hero'),scr=$('scr'),fin=$('fin'),cue=$('cue'),dcap=$('dcap'),last=$('lastimg'),hdr=document.querySelector('header.top'),glass=cam2.querySelector('.tvglass'),occ=cam2.querySelector('.occ');
+const W=1280,H=720,Q=[[526,244],[769,244],[769,370],[526,370]],DUR=3.96,P_VID=.6,P_ZOOM=.64,P_END=.92;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=t=>{t=clamp(t);return t*t*(3-2*t)},eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let fx=false,tgt=0,cur=0,raf=0,lastT=-1;
 function mat(w,h,d){const s=[[0,0],[w,0],[w,h],[0,h]],A=[],b=[];
   for(let i=0;i<4;i++){const[x,y]=s[i],[u,v]=d[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
   for(let i=0;i<8;i++){let m=i;for(let r=i+1;r<8;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];
     for(let r=0;r<8;r++){if(r===i)continue;const k=A[r][i]/A[i][i];for(let c=i;c<8;c++)A[r][c]-=k*A[i][c];b[r]-=k*b[i]}}
   const q=b.map((v,i)=>v/A[i][i]);
   return `matrix3d(${q[0]},${q[3]},0,${q[6]},${q[1]},${q[4]},0,${q[7]},0,0,1,0,${q[2]},${q[5]},0,1)`}
-function clear(){f.classList.remove('tvin');f.style.transform=f.style.filter='';ov.hidden=fo.hidden=true;document.body.style.overflow='';running=false}
-async function play(){
-  if(running)return;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches||innerWidth<700){return}
-  running=true;window.scrollTo(0,0);document.body.style.overflow='hidden';
-  if(!f.src)f.src=f.dataset.src;
-  ov.hidden=fo.hidden=false;f.classList.add('tvin');
-  const R=f.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;
-  /* the still is laid out like object-fit:cover */
-  const sc=Math.max(vw/W,vh/H),ox=(vw-W*sc)/2,oy=(vh-H*sc)/2;
-  const base=(x,y)=>[ox+x*sc,oy+y*sc],q0=QX.map(p=>base(...p));
-  const qc=[(q0[0][0]+q0[2][0])/2,(q0[0][1]+q0[2][1])/2],rc=[R.left+R.width/2,R.top+R.height/2];
-  const qw=(QX[1][0]-QX[0][0])*sc,zEnd=R.width/qw;
-  const rect=[[R.left,R.top],[R.right,R.top],[R.right,R.bottom],[R.left,R.bottom]];
-  const frame=p=>{
-    const e=ease(p),z=Math.pow(zEnd,e),m=sm((p-.62)/.38);
-    const cp=[qc[0]+(rc[0]-qc[0])*e,qc[1]+(rc[1]-qc[1])*e];
-    const tf=`translate(${cp[0]+z*(ox-qc[0])}px,${cp[1]+z*(oy-qc[1])}px) scale(${z*sc})`;
-    ph.style.transform=fg.style.transform=tf;
-    const zq=q0.map(([x,y])=>[cp[0]+z*(x-qc[0]),cp[1]+z*(y-qc[1])]);
-    const dst=zq.map((c,i)=>[c[0]+(rect[i][0]-c[0])*m-R.left,c[1]+(rect[i][1]-c[1])*m-R.top]);
-    f.style.transform=mat(R.width,R.height,dst);
-    /* in the room the screen is dimmer, softer and tinted; it clears as we arrive */
-    f.style.filter=`brightness(${.68+.32*m}) contrast(${1.06-.06*m}) saturate(${1.15-.15*m}) blur(${(.5*(1-m)).toFixed(2)}px)`;
-    const a=(1-m).toFixed(3);gl.style.opacity=a;ph.style.opacity=a;fg.style.opacity=a};
-  frame(0);
-  /* hold on the room until the demo has loaded (at most 1.6 s), then move in */
-  await Promise.race([new Promise(r=>{try{f.contentDocument&&f.contentDocument.readyState==='complete'?r():f.addEventListener('load',r,{once:true})}catch(e){f.addEventListener('load',r,{once:true})}}),new Promise(r=>setTimeout(r,1600))]);
-  await new Promise(r=>setTimeout(r,650));
-  const t0=performance.now(),D=2000;
-  await new Promise(res=>{const st=t=>{const p=Math.min(1,(t-t0)/D);frame(p);p<1?requestAnimationFrame(st):res()};requestAnimationFrame(st)});
-  clear();
+const mode=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches&&innerWidth>=700;
+function setMode(){fx=mode();document.body.classList.toggle('nofx',!fx);
+  if(!fx){[cam,cam2,hero,f,scr,fin,cue,dcap].forEach(e=>e.style.cssText='');f.style.width=f.style.height='';lastT=-1}else schedule(true)}
+const span=()=>Math.max(1,reel.offsetHeight-rs.offsetHeight);
+const prog=()=>clamp(-reel.getBoundingClientRect().top/span());
+function draw(p){
+  const vw=innerWidth,sh=rs.clientHeight,sc=Math.max(vw/W,sh/H),ox=(vw-W*sc)/2,oy=(sh-H*sc)/2;
+  const Rw=Math.min(1120,vw-32),Rh=sh-46,Rl=(vw-Rw)/2,Rt=10;
+  if(f.style.width!==Rw+'px'){f.style.width=Rw+'px';f.style.height=Rh+'px'}
+  /* video time: slow and cinematic, scrubbed by scroll */
+  const vp=clamp(p/P_VID),t=DUR*(vp*.7+eio(vp)*.3);
+  if(!film.seeking&&Math.abs(t-lastT)>.012){film.currentTime=t;lastT=t}
+  last.style.opacity=sm((p-P_VID+.05)/.05);
+  hero.style.opacity=1-sm(p/.05);hero.style.transform=`translateY(${-60*sm(p/.06)}px) scale(${1-.04*sm(p/.06)})`;
+  scr.style.opacity=1-sm(p/.07);cue.style.opacity=1-sm(p/.02);
+  /* push in to the screen, then the page grows out of it */
+  const u=clamp((p-P_ZOOM)/(P_END-P_ZOOM)),fi=sm((p-P_VID)/.04);
+  const q0=Q.map(([x,y])=>[ox+x*sc,oy+y*sc]),qc=[(q0[0][0]+q0[1][0])/2,(q0[0][1]+q0[2][1])/2],rc=[Rl+Rw/2,Rt+Rh/2];
+  const zEnd=Rw/((Q[1][0]-Q[0][0])*sc),e=eio(u),z=Math.pow(zEnd,e),m=sm((u-.52)/.48);
+  const cp=[qc[0]+(rc[0]-qc[0])*e,qc[1]+(rc[1]-qc[1])*e];
+  const tf=`translate(${cp[0]+z*(ox-qc[0])}px,${cp[1]+z*(oy-qc[1])}px) scale(${z*sc})`;
+  cam.style.transform=cam2.style.transform=tf;
+  fin.style.opacity=.96*sm((u-.2)/.55);
+  f.style.opacity=fi;
+  if(fi>0){
+    if(m>=.999)f.style.transform=`translate(${Rl}px,${Rt}px)`;
+    else{const rect=[[Rl,Rt],[Rl+Rw,Rt],[Rl+Rw,Rt+Rh],[Rl,Rt+Rh]];
+      f.style.transform=mat(Rw,Rh,q0.map(([x,y],i)=>{const X=cp[0]+z*(x-qc[0]),Y=cp[1]+z*(y-qc[1]);return[X+(rect[i][0]-X)*m,Y+(rect[i][1]-Y)*m]}))}
+    f.style.filter=m>=.999?'none':`brightness(${.72+.28*m}) contrast(${1.06-.06*m}) saturate(${1.15-.15*m})`;
+    f.style.borderRadius=(14*m)+'px'}
+  glass.style.opacity=occ.style.opacity=fi*(1-m);
+  f.style.pointerEvents=u>=.999?'auto':'none';
+  dcap.style.opacity=sm((u-.92)/.08);
 }
-window.tvIntro=play;
-document.getElementById('replayTv').onclick=()=>{window.scrollTo(0,0);play()};
+function tick(){raf=0;if(!fx)return;const d=tgt-cur;cur=Math.abs(d)<.0003?tgt:cur+d*.16;draw(cur);if(cur!==tgt)schedule()}
+function schedule(jump){if(!fx)return;tgt=prog();if(jump)cur=tgt;if(!raf)raf=requestAnimationFrame(tick)}
+addEventListener('scroll',()=>schedule(),{passive:true});
+addEventListener('resize',()=>{const was=fx;setMode();if(fx)schedule(true)});
+matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',setMode);
+film.addEventListener('loadeddata',()=>schedule(true));
+/* router hook: go to the top or the end of the move; smooth if we are already on Home */
+window.reelCtl={go(toDemo,smooth){
+  const y=toDemo&&fx?reel.getBoundingClientRect().top+scrollY+span()*P_END:toDemo?reel.getBoundingClientRect().top+scrollY+rs.offsetHeight-60:0;
+  scrollTo({top:Math.max(0,y),behavior:smooth&&fx?'smooth':'auto'});if(!smooth)requestAnimationFrame(()=>schedule(true))}};
+setMode();draw(0);
 })();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
