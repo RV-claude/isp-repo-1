@@ -112,6 +112,15 @@ TradeGuard v1 runs inside the Claude desktop app as a local MCP server ([ADR 000
 
 3. Restart Claude. Ask it: *"I'm planning to buy 75 NIFTY 24000 CE at 120 with a stop-loss at 90. Check it."*
 
+### Run the live web service
+
+```bash
+pip install -e ".[dev]"
+tradeguard-web          # http://localhost:8080 serves the website and the JSON API
+```
+
+It checks orders against NSE contract data (lot sizes, price bands, F&O bans, expiries), keeps each trader's rules and journal in SQLite, and runs the agent team. Numbers always come from Python. Set `ANTHROPIC_API_KEY` on the host to let the agents word their findings with AI; without it they use the engine's own wording. See [docs/deploy.md](docs/deploy.md).
+
 ### Try it without Claude
 
 `.venv/bin/tradeguard-demo` runs eight made-up sample trades (in `tradeguard/sample_trades.json`) through the rules and prints each verdict.
