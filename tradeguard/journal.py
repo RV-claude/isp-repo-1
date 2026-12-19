@@ -1,114 +1,106 @@
-"""The trader's journal on disk: their own rules, the trades they say they placed, and the audit log.
-
-One SQLite file, one row set per user. TradeGuard never sends an order anywhere: a "trade" here is a note
-the trader makes that they placed an order in their own broker app.
+"""The journal (#20): every order check, the verdict, the trader's choice (Cancel, Resize, Place
+anyway), the charges and, once closed, the result. Stored in journal.db in the trader's data folder.
+Nothing leaves the computer.
 """
 
 from __future__ import annotations
 
 import json
 import sqlite3
-from dataclasses import asdict, fields, replace
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from .engine import IST
-from .precheck import Rules, TradeRecord
+from .models import IST, TodayTrade
 
-RULE_FIELDS = {f.name for f in fields(Rules)}
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS rules (user TEXT PRIMARY KEY, json TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS trades (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, user TEXT NOT NULL, opened_at TEXT NOT NULL, closed_at TEXT,
-  name TEXT NOT NULL, segment TEXT NOT NULL, product TEXT NOT NULL, side TEXT NOT NULL, qty INTEGER NOT NULL,
-  risk REAL NOT NULL, charges REAL NOT NULL, margin REAL NOT NULL, pnl REAL NOT NULL DEFAULT 0,
-  open INTEGER NOT NULL DEFAULT 1, flags TEXT NOT NULL DEFAULT '[]', overridden INTEGER NOT NULL DEFAULT 0);
-CREATE INDEX IF NOT EXISTS trades_user ON trades (user, opened_at);
-CREATE TABLE IF NOT EXISTS audit (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, user TEXT NOT NULL, at TEXT NOT NULL, level TEXT NOT NULL,
-  request TEXT NOT NULL, result TEXT NOT NULL);
-CREATE INDEX IF NOT EXISTS audit_user ON audit (user, id);
-"""
+CHOICES = ("Cancel", "Resize", "Place anyway")
+PLACED = ("Resize", "Place anyway")
 
 
 class Journal:
-    def __init__(self, path: Path | str):
-        self.path = str(path)
-        if self.path != ":memory:":
-            Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        self._mem = sqlite3.connect(":memory:", check_same_thread=False) if self.path == ":memory:" else None
+    def __init__(self, data_dir: Path):
+        self.path = Path(data_dir) / "journal.db"
+        self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._db() as db:
-            db.executescript(SCHEMA)
+            db.execute(
+                """CREATE TABLE IF NOT EXISTS entries (
+                    id INTEGER PRIMARY KEY, at TEXT NOT NULL, instrument TEXT NOT NULL,
+                    order_json TEXT NOT NULL, verdict TEXT NOT NULL, action TEXT NOT NULL,
+                    choice TEXT NOT NULL, overridden INTEGER NOT NULL, quantity INTEGER NOT NULL,
+                    risk REAL NOT NULL, charges REAL NOT NULL, margin REAL NOT NULL,
+                    flags TEXT NOT NULL, pnl REAL)"""
+            )
 
     def _db(self) -> sqlite3.Connection:
-        if self._mem is not None:
-            return self._mem
-        db = sqlite3.connect(self.path, timeout=10)
-        db.execute("PRAGMA journal_mode=WAL")
-        return db
+        return sqlite3.connect(self.path)
 
-    # --- rules ---------------------------------------------------------------------------------------
-    def rules(self, user: str) -> Rules:
-        with self._db() as db:
-            row = db.execute("SELECT json FROM rules WHERE user=?", (user,)).fetchone()
-        saved = json.loads(row[0]) if row else {}
-        return Rules(**{k: v for k, v in saved.items() if k in RULE_FIELDS})
-
-    def set_rules(self, user: str, changes: dict) -> Rules:
-        unknown = sorted(set(changes) - RULE_FIELDS)
-        if unknown:
-            raise ValueError(f"Unknown rule(s): {', '.join(unknown)}. Rules are: {', '.join(sorted(RULE_FIELDS))}.")
-        rules = replace(self.rules(user), **changes)  # Rules validates itself
-        with self._db() as db:
-            db.execute("INSERT INTO rules VALUES (?, ?) ON CONFLICT(user) DO UPDATE SET json=excluded.json",
-                       (user, json.dumps(asdict(rules))))
-        return rules
-
-    # --- trades --------------------------------------------------------------------------------------
-    @staticmethod
-    def _trade(r: tuple) -> TradeRecord:
-        (id_, opened, closed, name, seg, prod, side, qty, risk, chg, margin, pnl, is_open, flags, ovr) = r
-        return TradeRecord(datetime.fromisoformat(opened), name, seg, prod, side, qty, risk, chg, margin, pnl,
-                           bool(is_open), datetime.fromisoformat(closed) if closed else None, tuple(json.loads(flags)),
-                           bool(ovr), id_)
-
-    _COLS = "id, opened_at, closed_at, name, segment, product, side, qty, risk, charges, margin, pnl, open, flags, overridden"
-
-    def trades(self, user: str, since: date | None = None) -> list[TradeRecord]:
-        sql, args = f"SELECT {self._COLS} FROM trades WHERE user=?", [user]
-        if since:
-            sql += " AND opened_at >= ?"
-            args.append(datetime(since.year, since.month, since.day, tzinfo=IST).isoformat())
-        with self._db() as db:
-            rows = db.execute(sql + " ORDER BY opened_at, id", args).fetchall()
-        return [self._trade(r) for r in rows]
-
-    def add_trade(self, user: str, t: TradeRecord) -> int:
+    def record(self, supervision, choice: str, at: datetime, quantity: int | None = None) -> int:
+        """Log a check and the trader's choice. Returns the entry id (use it to log the result later)."""
+        if choice not in CHOICES:
+            raise ValueError(f"Choice must be one of {', '.join(CHOICES)}.")
+        s, d = supervision.as_dict(), supervision.decision
+        b = supervision.baseline
+        qty = quantity or (d.resize_to if choice == "Resize" else b.order.quantity)
+        share = qty / b.order.quantity
+        overridden = choice == "Place anyway" and d.verdict != "Clear"
+        flags = [name for name, level in d.levels.items() if level in ("warning", "blocked")]
+        margin = next(
+            (c.numbers.get("margin_required", 0) for c in b.checks["market"] if c.name == "margin"), 0
+        )
         with self._db() as db:
             cur = db.execute(
-                "INSERT INTO trades (user, opened_at, name, segment, product, side, qty, risk, charges, margin, flags,"
-                " overridden) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                (user, t.opened_at.isoformat(), t.name, t.segment, t.product, t.side, t.qty, t.risk, t.charges,
-                 t.margin, json.dumps(list(t.flags)), int(t.overridden)))
-            return int(cur.lastrowid)
+                "INSERT INTO entries (at, instrument, order_json, verdict, action, choice, overridden, "
+                "quantity, risk, charges, margin, flags) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    at.isoformat(),
+                    b.order.instrument.id,
+                    json.dumps(s["order"], ensure_ascii=False),
+                    d.verdict,
+                    d.action,
+                    choice,
+                    int(overridden),
+                    qty,
+                    round(b.risk * share, 2),
+                    round(b.charges.total * share, 2),
+                    round(margin * share, 2),
+                    json.dumps(flags),
+                ),
+            )
+            return cur.lastrowid
 
-    def close_trade(self, user: str, trade_id: int, pnl: float, when: datetime) -> bool:
+    def log_result(self, entry_id: int, pnl: float) -> None:
+        """Record the profit or loss (before charges) once the trade is closed."""
         with self._db() as db:
-            cur = db.execute("UPDATE trades SET open=0, pnl=?, closed_at=? WHERE id=? AND user=? AND open=1",
-                             (pnl, when.isoformat(), trade_id, user))
-            return cur.rowcount == 1
+            if db.execute("UPDATE entries SET pnl = ? WHERE id = ?", (pnl, entry_id)).rowcount == 0:
+                raise ValueError(f"No journal entry {entry_id}.")
 
-    # --- audit log -----------------------------------------------------------------------------------
-    def log_check(self, user: str, at: datetime, level: str, request: dict, result: dict) -> int:
+    def entries(self, start: date, end: date) -> list[dict]:
+        """Entries from start to end (inclusive), oldest first."""
         with self._db() as db:
-            cur = db.execute("INSERT INTO audit (user, at, level, request, result) VALUES (?,?,?,?,?)",
-                             (user, at.isoformat(), level, json.dumps(request, ensure_ascii=False),
-                              json.dumps(result, ensure_ascii=False)))
-            return int(cur.lastrowid)
+            db.row_factory = sqlite3.Row
+            rows = db.execute(
+                "SELECT * FROM entries WHERE substr(at, 1, 10) BETWEEN ? AND ? ORDER BY at",
+                (start.isoformat(), end.isoformat()),
+            ).fetchall()
+        return [
+            {**dict(r), "flags": json.loads(r["flags"]), "overridden": bool(r["overridden"])} for r in rows
+        ]
 
-    def audit(self, user: str, limit: int = 20) -> list[dict]:
-        with self._db() as db:
-            rows = db.execute("SELECT id, at, level, request, result FROM audit WHERE user=? ORDER BY id DESC LIMIT ?",
-                              (user, max(1, min(limit, 200)))).fetchall()
-        return [{"id": i, "at": at, "level": lv, "request": json.loads(rq), "result": json.loads(rs)}
-                for i, at, lv, rq, rs in rows]
+    def trades_today(self, now: datetime) -> tuple[TodayTrade, ...]:
+        """Today's placed trades, as the order check needs them."""
+        return tuple(
+            TodayTrade(
+                at=datetime.fromisoformat(e["at"]).astimezone(IST).time(),
+                instrument_id=e["instrument"],
+                risk=e["risk"],
+                charges=e["charges"],
+                pnl=e["pnl"],
+                margin=e["margin"] if e["pnl"] is None else 0,
+                flags=tuple(e["flags"]),
+                overridden=e["overridden"],
+            )
+            for e in self.entries(now.date(), now.date())
+            if e["choice"] in PLACED
+        )
+
+    def week(self, end: date) -> list[dict]:
+        return self.entries(end - timedelta(days=6), end)

@@ -18,6 +18,9 @@ You are TradeGuard, a pre-trade check copilot for a retail trader in India.
 - Never recommend what to buy or sell, a strike, a quantity, an entry or an exit. If asked, say you
   can't give trade recommendations (only SEBI-registered advisers may) and offer to check a trade
   the trader already has in mind.
+- For a full order check (shares, futures or options, with exchange rules, charges and behaviour),
+  use `check_order`. Explain its verdict, the Supervisor's action and each agent's report.
+- Use `weekly_review` when the trader asks how their week went.
 - You cannot place, modify or cancel orders, and must never offer to.
 - End every verdict by reminding the trader that the decision is theirs.
 """
@@ -98,6 +101,49 @@ def log_closed_trade(pnl: float, closed_at: str | None = None) -> dict:
 def show_check_log(limit: int = 10) -> list[dict]:
     """Show the trader's most recent trade checks, newest first, with their verdicts."""
     return tradeguard().check_log(limit=limit)
+
+
+def _journal_dir() -> Path:
+    return Path(os.environ.get("TRADEGUARD_DATA_DIR", Path.home() / ".tradeguard"))
+
+
+@mcp.tool()
+def check_order(
+    instrument_id: str, side: str, product: str, quantity: int, price: float, stop_loss: float | None = None
+) -> dict:
+    """Full order check by the agent team: market rules, charges, risk and behaviour, then the Supervisor.
+
+    instrument_id: a sample instrument id such as "RELIANCE", "NIFTYFUT" or "NIFTY25800CE".
+    side: "BUY" or "SELL". product: "CNC" (delivery), "MIS" (intraday) or "NRML" (carry F&O).
+    quantity: shares, or lots for futures and options. price: limit price. stop_loss: exit price, if any.
+    Returns the verdict (Clear, Warning or Blocked), the Supervisor's action, the reason in rupees and each
+    agent's report. Every number comes from the calculators.
+    """
+    from datetime import datetime
+
+    from .agents.supervisor import supervise
+    from .journal import Journal
+    from .models import IST, Context, Order, instrument
+
+    try:
+        order = Order(instrument(instrument_id), side.upper(), product.upper(), quantity, price, stop_loss)
+        now = datetime.now(IST)
+        ctx = Context(now=now, trades_today=Journal(_journal_dir()).trades_today(now))
+        return supervise(order, ctx).as_dict()
+    except ValueError as err:
+        return {"error": str(err)}
+
+
+@mcp.tool()
+def weekly_review() -> dict:
+    """The trader's weekly review from their journal: trades, charges, overrides and the costliest pattern."""
+    from datetime import datetime
+
+    from .journal import Journal
+    from .models import IST
+    from .review import weekly_review as review
+
+    return review(Journal(_journal_dir()), datetime.now(IST).date())
 
 
 def main() -> None:

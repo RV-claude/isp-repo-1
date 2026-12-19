@@ -21,9 +21,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import agents, auth, data
+from . import auth, data, team
 from .engine import IST
-from .journal import Journal
+from .ledger import Journal
 from .llm import AnthropicClient
 from .market import Market, UnknownInstrument
 from .precheck import Order, Report, Rules, TradeRecord, check, record_for
@@ -205,7 +205,7 @@ class App:
                 raise ApiError(404, "No open trade with that number.")
             return {"closed": int(m[1]), "pnl": pnl}
         if path == "/api/review" and method == "GET":
-            return agents.review(self.journal.trades(user), self.journal.rules(user), self.clock(), self.llm)
+            return team.review(self.journal.trades(user), self.journal.rules(user), self.clock(), self.llm)
         if path == "/api/audit" and method == "GET":
             return {"checks": self.journal.audit(user, int((query.get("limit") or ["20"])[0]))}
         raise ApiError(404, "No such route.")
@@ -257,7 +257,7 @@ class App:
         out = report_view(report)
         out["data_as_of"] = self.market.as_of
         if body.get("agents", True):
-            out["team"] = agents.run_team(report, rules, trades, self.market, self.llm).as_dict()
+            out["team"] = team.run_team(report, rules, trades, self.market, self.llm).as_dict()
         out["disclaimer"] = DISCLAIMER
         out["audit_id"] = self.journal.log_check(user, now, report.level, body.get("order", {}),
                                                  {k: out[k] for k in ("level", "risk", "safe_qty", "checks")})

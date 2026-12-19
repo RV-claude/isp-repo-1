@@ -12,17 +12,19 @@ dependencies = ["mcp>=2.3,<3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
+ai = ["anthropic>=1.5"]
 
 [project.scripts]
 tradeguard-server = "tradeguard.server:main"
 tradeguard-demo = "tradeguard.demo:main"
+tradeguard-order = "tradeguard.screen:main"
 tradeguard-web = "tradeguard.api:main"
 
 [tool.setuptools]
-packages = ["tradeguard", "tradeguard.data"]
+packages = ["tradeguard", "tradeguard.calc", "tradeguard.agents"]
 
 [tool.setuptools.package-data]
-tradeguard = ["sample_trades.json", "data/nse.json"]
+tradeguard = ["sample_trades.json", "data/*.json", "agents/prompts/*.md"]
 
 [tool.ruff]
 line-length = 120
@@ -36,5 +38,5 @@ testpaths = ["tests"]
 
 [tool.ruff.lint.per-file-ignores]
 # long user-facing wording strings, and `I` for the instrument to mirror the demo's JS engine
-"tradeguard/{precheck,agents,api,journal,market}.py" = ["E501", "E741"]
+"tradeguard/{precheck,team,api,ledger,market}.py" = ["E501", "E741"]
 "tests/*" = ["E501"]

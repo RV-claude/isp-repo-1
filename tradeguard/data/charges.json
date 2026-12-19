@@ -1,0 +1,28 @@
+{
+  "_about": "Charges for a typical discount broker at 2026 rates (#8). Fractions of turnover unless noted. STT rates from 1 April 2026.",
+  "as_of": "2026-12-17",
+  "brokerage": {
+    "EQ_CNC": {"type": "flat", "per_order": 0},
+    "EQ_MIS": {"type": "min_of", "per_order": 20, "pct": 0.0003},
+    "FUT": {"type": "min_of", "per_order": 20, "pct": 0.0003},
+    "OPT": {"type": "flat", "per_order": 20}
+  },
+  "stt": {
+    "EQ_CNC": {"buy": 0.001, "sell": 0.001},
+    "EQ_MIS": {"buy": 0.0, "sell": 0.00025},
+    "FUT": {"buy": 0.0, "sell": 0.0005},
+    "OPT": {"buy": 0.0, "sell": 0.0015, "_note": "On the sell premium (and on the settlement value if exercised)."}
+  },
+  "exchange_txn": {
+    "EQ": {"NSE": 0.0000307, "BSE": 0.0000375},
+    "FUT": {"NSE": 0.0000183, "BSE": 0.0},
+    "OPT": {"NSE": 0.0003553, "BSE": 0.000325}
+  },
+  "sebi_fee": 0.000001,
+  "_sebi_fee_note": "₹10 per crore of turnover, both sides.",
+  "stamp_duty_buy": {"EQ_CNC": 0.00015, "EQ_MIS": 0.00003, "FUT": 0.00002, "OPT": 0.00003},
+  "gst": 0.18,
+  "_gst_note": "18% on brokerage, exchange transaction charges and the SEBI fee.",
+  "dp_charge_per_sell": {"EQ_CNC": 15.34},
+  "_dp_note": "Depository charge on selling delivery shares, per company per day."
+}
