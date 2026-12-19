@@ -12,7 +12,7 @@
 :root{--bg:#000;--panel:#0e0c13;--panel2:#17141c;--line:#2a2433;--ink:#f7f7f8;--mute:#9d99a3;--ok:#45b558;--v:#59cd5f;--gold:#8fe39a;--bad:#f24949;--warn:#f2c14e;--disp:'Inter',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
-body{background:#000;overflow-x:clip}#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+body{background:#000;overflow-x:clip}
 h1,h2,h3{margin:0;font-family:var(--disp);font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
 h1{font-size:clamp(40px,6vw,76px)}h2{font-size:clamp(30px,4vw,48px)}h3{font-size:22px;font-family:var(--body);font-weight:600;line-height:1.25}
 p{margin:0}a{color:inherit}
@@ -107,9 +107,9 @@ section.page[hidden]{display:none}
 .tvl{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;will-change:transform}
 .tvl img{display:block;width:1280px;height:720px}
 .tvfg{pointer-events:none}
-.tvfg .occ{position:absolute;left:460px;top:320px;width:380px;height:90px}
+.tvfg .occ{position:absolute;left:500px;top:300px;width:300px;height:90px}
 /* glass over the screen: cool tint, a soft diagonal reflection and faint scanlines, clipped to the screen quad */
-.tvglass{position:absolute;inset:0;clip-path:polygon(501px 246px,789px 245px,789px 393px,501px 394px);background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 38%),repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px),rgba(8,22,38,.3);box-shadow:inset 0 0 14px rgba(0,0,0,.5)}
+.tvglass{position:absolute;inset:0;clip-path:polygon(526px 244px,769px 244px,769px 370px,526px 370px);background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 38%),repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px),rgba(8,22,38,.3);box-shadow:inset 0 0 14px rgba(0,0,0,.5)}
 #demoFrame.tvin{position:relative;z-index:16;transform-origin:0 0;pointer-events:none;will-change:transform,filter}
 .orbit{position:relative;width:720px;max-width:100%;height:250px;margin:6px 0 4px;perspective:1100px;transform-style:preserve-3d;--rx:0deg;--ry:0deg}
 .oc{position:absolute;border-radius:18px;padding:18px 20px;text-align:left;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(12,14,13,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);box-shadow:0 30px 60px -28px #000,0 0 0 1px rgba(255,255,255,.02) inset;transition:transform .25s ease-out;animation:fl 7s ease-in-out infinite}
@@ -199,7 +199,6 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
 </style>
 </head>
 <body>
-<canvas id="sky" aria-hidden="true"></canvas>
 <header class="top"><div class="wrap bar">
   <a class="brand" href="#home" aria-label="TradeGuard home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 9v10c0 9-6.5 15.5-15 18C11.5 34.5 5 28 5 19V9z" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="m12 22 6 5 10-12" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>TradeGuard</a>
   <nav id="nav" aria-label="Main">
@@ -315,7 +314,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
 <section class="page" id="p-try" hidden>
 <div id="tvo" hidden aria-hidden="true"><div class="tvl" id="tvph"><img src="tv-last.jpg" alt="" width="1280" height="720"></div></div>
 <div id="tvfo" hidden aria-hidden="true">
-  <div class="tvl tvfg" id="tvfg"><div class="tvglass"></div><img class="occ" src="tv-occ.png" alt="" width="380" height="90"></div>
+  <div class="tvl tvfg" id="tvfg"><div class="tvglass"></div><img class="occ" src="tv-occ.png" alt="" width="300" height="90"></div>
 </div>
 <div class="wrap">
   <p class="eyebrow">Try it</p>
@@ -456,18 +455,7 @@ function draw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;const L=34
  el.onpointermove=mv;el.onpointerleave=()=>{V.style.display=D.style.display='none';Tt.style.opacity=0}}
 let lw=0;new ResizeObserver(()=>{if(el.clientWidth&&el.clientWidth!==lw){lw=el.clientWidth;draw()}}).observe(el)})();
 </script>
-<script>
-/* Zapline-style sky: black starfield with a violet planet rim across the top (painted once, no animation) */
-(function(){const c=document.getElementById('sky'),x=c.getContext('2d');
-function paint(){const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);
-x.fillStyle='#000';x.fillRect(0,0,w,h);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
-for(let i=0,n=Math.round(w*h/5000);i<n;i++){x.globalAlpha=.2+r()*.7;x.fillStyle='#fff';x.beginPath();x.arc(r()*w,r()*h,r()*1.1+.2,0,7);x.fill()}
-x.globalAlpha=1;const m=w<900,R=m?w*1.2:Math.max(w*.62,700),cx=w/2,cy=(m?h*.12:120)+R;
-const g=x.createRadialGradient(cx,cy,R*.93,cx,cy,R*1.12);
-[[0,'rgba(0,0,0,0)'],[.35,'rgba(10,70,30,.35)'],[.62,'rgba(89,205,95,.7)'],[.72,'rgba(150,235,160,.75)'],[.82,'rgba(89,205,95,.35)'],[1,'rgba(0,0,0,0)']].forEach(([o,k])=>g.addColorStop(o,k));
-x.fillStyle='#000';x.beginPath();x.arc(cx,cy,R*.97,0,7);x.fill();x.fillStyle=g;x.beginPath();x.arc(cx,cy,R*1.12,0,7);x.arc(cx,cy,R*.93,0,7,true);x.fill()}
-paint();addEventListener('resize',paint)})();
-</script>
+
 <script>
 /* ===== CONFIG: fill these in before the expo. The Supabase anon key is a public client key; never put a service_role key here. ===== */
 const CONFIG={
@@ -581,7 +569,7 @@ addEventListener('pointermove',e=>{o.style.setProperty('--ry',((e.clientX/innerW
 <script>
 /* Entrance: the demo sits on the last TV screen of the opening video, then the shot pushes in until it fills the page. */
 (function(){
-const QX=[[501,246],[789,245],[789,393],[501,394]],W=1280,H=720;
+const QX=[[526,244],[769,244],[769,370],[526,370]],W=1280,H=720;
 const ov=document.getElementById('tvo'),fo=document.getElementById('tvfo'),ph=document.getElementById('tvph'),fg=document.getElementById('tvfg'),gl=fg.querySelector('.tvglass'),f=document.getElementById('demoFrame');
 let running=false;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
