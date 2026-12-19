@@ -61,19 +61,21 @@ def known_amounts(baseline: OrderCheck) -> set[float]:
     return known | {round(v) for v in known}
 
 
-def check_text(text: str, baseline: OrderCheck) -> str | None:
-    """None if the text is acceptable, else why not."""
+def text_problem(text: str, known: set[float]) -> str | None:
+    """None if the text is acceptable, else why not: advice wording, or a rupee amount not in `known`."""
     if ADVICE.search(text):
         return "it reads as trading advice"
-    unknown = {
-        a
-        for a in _amounts(text)
-        if a not in known_amounts(baseline) and round(a) not in known_amounts(baseline)
-    }
+    known = known | {round(v) for v in known}
+    unknown = {a for a in _amounts(text) if a not in known and round(a) not in known}
     if unknown:
         listed = ", ".join(f"₹{a:g}" for a in sorted(unknown))
         return f"it uses rupee amounts the calculators didn't produce ({listed})"
     return None
+
+
+def check_text(text: str, baseline: OrderCheck) -> str | None:
+    """None if the text is acceptable for this order, else why not."""
+    return text_problem(text, known_amounts(baseline))
 
 
 def enforce(baseline: OrderCheck, proposal: dict) -> Decision:

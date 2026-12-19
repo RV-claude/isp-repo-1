@@ -29,6 +29,8 @@ def test_the_server_exposes_exactly_the_agreed_tools_and_none_can_touch_orders()
         "update_rules",
         "log_closed_trade",
         "show_check_log",
+        "check_order",
+        "weekly_review",
     }
     for t in tools:
         text = f"{t.name} {t.description} {t.input_schema}".lower()
