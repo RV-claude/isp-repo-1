@@ -132,6 +132,19 @@ A teammate can run everything below from a fresh clone. No API key is needed.
    On Windows, use `.venv\Scripts\tradeguard-server.exe` and write each `\` as `\\`. Restart Claude and ask:
    *"Check my order: buy 2 lots of NIFTY25800CE at 60 with a stop-loss at 40."*
 
+### Run the live web service
+
+```bash
+pip install -e ".[dev]"
+tradeguard-web          # http://localhost:8080 serves the website and the JSON API
+```
+
+It checks orders against NSE contract data (lot sizes, price bands, F&O bans, expiries), keeps each trader's rules and journal in SQLite, and runs the agent team. Numbers always come from Python. Set `ANTHROPIC_API_KEY` on the host to let the agents word their findings with AI; without it they use the engine's own wording. See [docs/deploy.md](docs/deploy.md).
+
+### Try it without Claude
+
+`.venv/bin/tradeguard-demo` runs eight made-up sample trades (in `tradeguard/sample_trades.json`) through the rules and prints each verdict.
+
 ### What you can ask Claude
 
 - "Check my order: buy 50 RELIANCE delivery at 1548, stop-loss 1520." (the agent team: `check_order`)

@@ -18,6 +18,7 @@ ai = ["anthropic>=1.5"]
 tradeguard-server = "tradeguard.server:main"
 tradeguard-demo = "tradeguard.demo:main"
 tradeguard-order = "tradeguard.screen:main"
+tradeguard-web = "tradeguard.api:main"
 
 [tool.setuptools]
 packages = ["tradeguard", "tradeguard.calc", "tradeguard.agents"]
@@ -26,7 +27,7 @@ packages = ["tradeguard", "tradeguard.calc", "tradeguard.agents"]
 tradeguard = ["sample_trades.json", "data/*.json", "agents/prompts/*.md"]
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 target-version = "py311"
 
 [tool.ruff.lint]
@@ -34,3 +35,8 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# long user-facing wording strings, and `I` for the instrument to mirror the demo's JS engine
+"tradeguard/{precheck,team,api,ledger,market}.py" = ["E501", "E741"]
+"tests/*" = ["E501"]
