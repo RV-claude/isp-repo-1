@@ -92,6 +92,12 @@ section.page[hidden]{display:none}
 
 .chero{text-align:center;display:flex;flex-direction:column;align-items:center}
 
+
+.bgv{position:absolute;left:50%;top:-56px;width:100vw;height:min(980px,115vh);transform:translateX(-50%);z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.bgv video{width:100%;height:100%;object-fit:cover;opacity:.5;mix-blend-mode:screen;filter:saturate(.8) contrast(1.05)}
+.bgv::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 58%,rgba(0,0,0,.78),transparent 75%)}
+#p-home{position:relative}
+@media(prefers-reduced-motion:reduce){.bgv video{display:none}.bgv{background:url(hero-poster.jpg) center/cover;opacity:.4}}
 .orbit{position:relative;width:720px;max-width:100%;height:250px;margin:6px 0 4px;perspective:1100px;transform-style:preserve-3d;--rx:0deg;--ry:0deg}
 .oc{position:absolute;border-radius:18px;padding:18px 20px;text-align:left;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(12,14,13,.7);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);box-shadow:0 30px 60px -28px #000,0 0 0 1px rgba(255,255,255,.02) inset;transition:transform .25s ease-out;animation:fl 7s ease-in-out infinite}
 .oc small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
@@ -191,6 +197,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
 <main>
 <!-- 1. HOME: advertise -->
 <section class="page" id="p-home"><div class="wrap">
+  <div class="bgv" aria-hidden="true"><video src="hero.mp4" poster="hero-poster.jpg" autoplay muted loop playsinline preload="auto"></video></div>
   <div class="chero">
     <div class="orbit" id="stage" aria-label="An order, its Blocked verdict and the suggested smaller size, shown as three glass cards">
       <div class="oc o1"><small>Your order</small><b>BUY 50 RELIANCE</b><span>₹1,240 · MIS · NSE</span></div>
@@ -202,6 +209,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
     <p class="pitch">TradeGuard is a team of AI agents that checks an Indian retail trader's planned share or F&amp;O order against the exchange rules and the trader's own risk limits, and explains the risk in rupees before the order is placed. It only warns. You make the final call.</p>
     <div class="cta-row"><a class="btn pri" href="#try">Try it</a><a class="btn" href="#how">How it works</a></div>
     <div class="meta"><span class="chip ok">No stock tips</span><span class="chip ok">No auto-trading</span><span class="chip ok">You make the final call</span></div>
+    <p class="cap" style="margin-top:18px;font-size:12px;opacity:.7">Background: AI-generated illustrative footage. Not affiliated with, or endorsed by, any exchange.</p>
   </div>
   <div class="pn">
     <div class="pn-h"><span class="pn-live"><i></i>Agent check</span><span class="pn-t">BUY 50 RELIANCE @ ₹1,240 · MIS · NSE</span><span class="pn-s">Synthetic data</span></div>
