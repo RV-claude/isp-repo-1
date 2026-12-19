@@ -4,6 +4,9 @@ These are the sources behind TradeGuard's claims. We ran our research through Cl
 
 **Rule for this page:** only add a source after someone in the group has opened it and confirmed that it supports the claim next to it.
 
+Candidate sources for the remaining claims (STT, lot sizes, expiry days, the SEBI study PDF) are collected in
+[sources.md](sources.md). Move each one here only after a group member has opened it.
+
 ## Verified sources
 
 | # | Source | What it supports | Used in |

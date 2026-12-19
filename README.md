@@ -136,17 +136,20 @@ The detailed plan is tracked as [GitHub milestones](https://github.com/ispclaude
 
 ## Why this, why now
 
-- **Who else solves it?** Streak, Tradetron, AlgoTest and Sensibull help people build strategies and trade more. None of them checks the trader's behaviour at the moment of the trade.
-- **Who would pay?** Brokers would pay first, because traders who blow up their accounts close them. Our rough estimate is ₹20–50 per active user per month as a white-label product. Traders themselves could pay a small Pro subscription, roughly ₹299 a month. Both prices are our assumptions and still need testing.
+- **Who else solves it?** Streak, Tradetron, AlgoTest and Sensibull help people build strategies and trade more. None of them checks the trader's behaviour at the moment of the trade. Details: [docs/competitors.md](docs/competitors.md).
+- **Who would pay?** Brokers would pay first, because traders who blow up their accounts close them. Our rough estimate is ₹20–50 per active user per month as a white-label product. Traders themselves could pay a small Pro subscription, roughly ₹299 a month. Both prices are our assumptions and still need testing; [docs/business-model.md](docs/business-model.md) checks the ₹20 figure against Groww's numbers.
 - **Why now?** SEBI's [retail algo framework](https://www.business-standard.com/markets/news/sebi-extends-retail-algo-trading-framework-rollout-to-2026-125093000956_1.html) has applied to all brokers since 1 April 2026. [Kite MCP](https://zerodha.com/products/mcp/) lets AI assistants read a trading account. SEBI has also said its upcoming [AI guidelines](https://yourstory.com/2026/11/sebi-issue-ai-usage-guidelines-investor-protection) will keep a human in the loop.
 
 ## Team
 
+Team **BigBulls**, Ahmedabad University, *Reimagining Finance with Agentic AI* (ISP, December 2026).
+
 | Name | Role | GitHub |
 | --- | --- | --- |
-| [Name] | [Role] | [@handle] |
-| [Name] | [Role] | [@handle] |
-| [Name] | [Role] | [@handle] |
+| Rahul Sadrani | *to fill in* | *to fill in* |
+| Vivek Ramchandani | *to fill in* | *to fill in* |
+| Ved Patel | *to fill in* | *to fill in* |
+| Shaurya Vasani | *to fill in* | *to fill in* |
 
 ## Disclaimer
 
