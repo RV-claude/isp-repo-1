@@ -96,7 +96,7 @@ section.page[hidden]{display:none}
 
 /* Home is one long camera move: scroll walks into the exchange, onto the boardroom TV, and the demo fills the screen */
 #p-home{padding:0 0 88px}
-#reel{position:relative;height:640vh}
+#reel{position:relative;height:880vh}
 #rs{position:sticky;top:68px;height:calc(100vh - 68px);overflow:hidden;background:#000}
 #cam,#cam2{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;will-change:transform;pointer-events:none}
 #film,#lastimg{position:absolute;left:0;top:0;width:1280px;height:720px;display:block;max-width:none}
@@ -116,6 +116,31 @@ section.page[hidden]{display:none}
 .tvfg .occ{position:absolute;left:500px;top:300px;width:300px;height:90px}
 .tvglass{position:absolute;inset:0;clip-path:polygon(526px 244px,769px 244px,769px 370px,526px 370px);background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 38%),repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px),rgba(8,22,38,.3);box-shadow:inset 0 0 14px rgba(0,0,0,.5);opacity:0}
 .occ{opacity:0}
+
+/* chapters floating in the scene */
+.ch{position:absolute;top:50%;width:min(560px,46vw);padding:30px 32px;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),rgba(7,11,10,.66);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(255,255,255,.13);box-shadow:0 40px 100px -30px #000,0 0 0 1px rgba(255,255,255,.03) inset;opacity:0;visibility:hidden;pointer-events:none;will-change:opacity,transform}
+.ch.r{right:max(24px,calc((100vw - 1180px)/2))}.ch.l{left:max(24px,calc((100vw - 1180px)/2))}
+.ch h2{font-size:clamp(26px,2.9vw,40px)}
+.ch .eyebrow{margin-bottom:10px}
+.steps{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:32px 1fr;gap:14px;align-items:start;font-size:14.5px;line-height:1.45;color:var(--mute)}
+.steps li b{display:block;color:var(--ink);font-size:16px;font-weight:600}
+.steps li::before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(89,205,95,.14);color:#8fe39a;font-weight:700;font-size:13px;border:1px solid rgba(89,205,95,.38)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}.kp div{padding:14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+.kp b{display:block;font-size:26px;color:#8fe39a;letter-spacing:-.02em;line-height:1.1}.kp span{display:block;font-size:12px;color:var(--mute);line-height:1.3;margin-top:4px}
+.tm{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}.tm div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);font-weight:600;font-size:15px}
+.av2{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;background:radial-gradient(circle at 30% 25%,#2c8a3a,#0e0c13);border:1px solid var(--v);flex:none}
+.chl{display:inline-flex;margin-top:20px;color:#8fe39a;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(143,227,154,.35);padding-bottom:2px}.chl:hover{border-color:#8fe39a}
+/* the long page below the film */
+#after{position:relative;background:#000}
+.sec{padding:112px 0;border-top:1px solid rgba(255,255,255,.07);position:relative}
+.sec:nth-child(odd){background:linear-gradient(180deg,rgba(89,205,95,.035),transparent 45%)}
+.sec>.wrap>h2{margin-top:4px}
+.card{transition:border-color .25s,transform .25s}.card:hover{border-color:rgba(127,220,134,.32)}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+body.nofx .ch{position:relative;top:auto;left:auto;right:auto;width:auto;margin:20px 16px 0;opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important}
+body.nofx #rs{display:block}
 /* phones and reduced motion: no camera move, a still hero then the demo in the page */
 body.nofx #reel{height:auto}
 body.nofx #rs{position:relative;top:0;height:auto;overflow:visible;background:url(hero-poster.jpg) center top/cover;padding:48px 0 40px}
@@ -214,7 +239,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
 <header class="top"><div class="wrap bar">
   <a class="brand" href="#home" aria-label="TradeGuard home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 9v10c0 9-6.5 15.5-15 18C11.5 34.5 5 28 5 19V9z" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="m12 22 6 5 10-12" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>TradeGuard</a>
   <nav id="nav" aria-label="Main">
-    <a href="#home" data-p="home">Home</a><a href="#how" data-p="how">How it works</a><a href="#try" data-p="try" class="cta">Try it</a><a href="#trust" data-p="trust">Trust</a><a href="#about" data-p="about">About</a><a href="#login" data-p="login" id="loginLink">Log in</a>
+    <a href="#home" data-p="home">Home</a><a href="#how" data-p="how">How it works</a><a href="#trust" data-p="trust">Trust</a><a href="#about" data-p="about">About</a><a href="#try" data-p="try" class="cta">Try it</a><a href="#login" data-p="login" id="loginLink">Log in</a>
   </nav>
 </div></header>
 
@@ -241,10 +266,121 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
     
   </div>
   </div></div>
+  <div class="ch r" id="ch-how" data-a=".09" data-b=".27">
+    <p class="eyebrow">How it works</p><h2>A second pair of eyes before you click buy.</h2>
+    <ol class="steps">
+      <li><span><b>You plan a trade</b>Share, side, quantity, price, stop-loss.</span></li>
+      <li><span><b>Plain code does the sums</b>Rules, charges and every rupee figure. Not AI.</span></li>
+      <li><span><b>Three agents explain</b>Cost, Risk and Behaviour, in words.</span></li>
+      <li><span><b>A supervisor can only tighten</b>It may make a verdict stricter, never looser.</span></li>
+      <li><span><b>You decide</b>Cancel, resize or place anyway, in your own broker app.</span></li>
+    </ol>
+    <a class="chl" href="#s-how" data-sec="s-how">Full details ↓</a>
+  </div>
+  <div class="ch l" id="ch-trust" data-a=".29" data-b=".46">
+    <p class="eyebrow">Trust</p><h2>Tested, and honest about the limits.</h2>
+    <div class="kp"><div><b>158/158</b><span>test scenarios pass</span></div><div><b>3</b><span>bugs found and fixed</span></div><div><b>₹0</b><span>to run the rules engine</span></div></div>
+    <p class="lead" style="font-size:15px;margin-top:16px">Prices are NSE closing prices for 16 Dec 2026 and option chains are simulated. It never recommends what to buy or sell and cannot place an order.</p>
+    <a class="chl" href="#s-trust" data-sec="s-trust">What we tested ↓</a>
+  </div>
+  <div class="ch r" id="ch-about" data-a=".48" data-b=".66">
+    <p class="eyebrow">About</p><h2>Team BigBulls.</h2>
+    <p class="lead" style="font-size:16px;margin-top:10px">Built for the Reimagining Finance with Agentic AI course, Ahmedabad University, December 2026.</p>
+    <div class="tm"><div><i class="av2">RS</i>Rahul Sadrani</div><div><i class="av2">VR</i>Vivek Ramchandani</div><div><i class="av2">VP</i>Ved Patel</div><div><i class="av2">SV</i>Shaurya Vasani</div></div>
+    <a class="chl" href="#s-about" data-sec="s-about">Find us ↓</a>
+  </div>
   <div id="cue" aria-hidden="true"><span>Scroll</span><i></i></div>
   <p id="dcap">Synthetic data only · sample account · <a href="demo.html" target="_blank" rel="noopener">Open in a new tab</a></p>
 </div></div>
-<div class="wrap" id="after">
+<div id="after">
+<section class="sec" id="s-live"><div class="wrap">
+  <div class="pn">
+    <div class="pn-h"><span class="pn-live"><i></i>Agent check</span><span class="pn-t">BUY 50 RELIANCE @ ₹1,240 · MIS · NSE</span><span class="pn-s">Synthetic data</span></div>
+    <div class="pn-b">
+      <div class="pn-l">
+        <div class="pn-k">Today's net P&amp;L, after charges</div>
+        <div class="pn-n">−₹7,623</div>
+        <div class="pn-sub">76% of your ₹10,000 daily loss limit</div>
+        <div class="lc" id="lc" aria-label="Chart of today's loss rising to ₹7,623 against a ₹10,000 limit, with ₹10,789 shown if the stop is hit"></div>
+      </div>
+      <div class="pn-r">
+        <div class="pn-v"><i></i>Blocked</div>
+        <p class="pn-w">Breaks one of your own limits.</p>
+        <div class="pn-rows">
+          <div><span>Market hours</span><b class="ok">Open</b></div>
+          <div><span>Daily loss if stopped</span><b class="bad">₹10,789</b></div>
+          <div><span>Cool-down</span><b class="bad">22 of 30 min</b></div>
+          <div><span>Round-trip charges</span><b>₹65.89</b></div>
+          <div><span>Largest size in your limits</span><b>37 shares</b></div>
+        </div>
+        <div class="pn-a"><a class="btn pri" href="#try">Resize to 37</a><a class="btn" href="#try">Cancel</a><a class="pn-p" href="#try">Place anyway</a></div>
+      </div>
+    </div>
+  </div>
+  <p class="cap">Sample account and made-up trade from the prototype. Synthetic data, not financial advice.</p>
+</div></section>
+<section class="sec" id="s-more"><div class="wrap">
+  <div class="home-more">
+  <p class="eyebrow">Why it matters</p><h2>The problem is big, and mostly invisible.</h2>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><div class="kpi" style="color:var(--bad)">87.7%</div><p>of individual F&amp;O traders lost money in FY26 (SEBI study).</p></div>
+    <div class="card"><div class="kpi" style="color:var(--bad)">₹91,685 cr</div><p>total net losses of individual F&amp;O traders in FY26.</p></div>
+    <div class="card"><div class="kpi" style="color:var(--bad)">₹1.17 lakh</div><p>average loss per loss-making trader, before costs are counted.</p></div>
+  </div>
+  <p class="cap" style="text-align:left">Sources: SEBI FY26 F&amp;O study as reported by TaxGuru, Moneylife, Business Today and Morung Express. Links not re-checked since the website was built.</p>
+  <h2 style="margin-top:72px">What it does</h2>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><h3>Checks every order</h3><p>Market hours, price band, margin, lot size, expiry and your own limits.</p></div>
+    <div class="card"><h3>Explains in rupees</h3><p>Charges, break-even move and the loss if your stop is hit.</p></div>
+    <div class="card"><h3>Watches behaviour</h3><p>Flags trading inside your cool-down after a loss.</p></div>
+    <div class="card"><h3>Suggests a safe size</h3><p>The largest quantity within your limits and free margin.</p></div>
+    <div class="card"><h3>Reviews the week</h3><p>A weekly Review Agent reads your last five sessions.</p></div>
+    <div class="card"><h3>You stay in charge</h3><p>It only warns. No tips, no orders placed for you.</p></div>
+  </div>
+  <p class="eyebrow" style="margin-top:80px">Business</p><h2>Pricing</h2>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><h3>Who pays first</h3><p>Retail F&amp;O traders. Not brokers, not institutions.</p></div>
+    <div class="card"><h3>₹299 a month pilot</h3><p>Monthly only, set up by hand. <span class="chip">Reservations not open yet</span></p></div>
+    <div class="card"><h3>Two tests</h3><p>10 payers in 60 days, and 60% still paying at day 60.</p></div>
+  </div>
+  </div>
+</div></section>
+<section class="sec" id="s-how"><div class="wrap">
+  <p class="eyebrow">How it works, in detail</p>
+  <h2>A second pair of eyes before you click buy.</h2>
+  <p class="lead">The finance task: before a trader places a share, futures or options order, check it against two things, the exchange's rules and the trader's own limits (for example "never lose more than ₹10,000 in a day"), and say in plain rupees what could go wrong.</p>
+  <div class="flow" aria-label="The steps of one check">
+    <div class="node"><b>1 Trader</b>Plans a trade: stock, buy or sell, quantity, price, stop-loss.</div><div class="arrow" aria-hidden="true">→</div>
+    <div class="node"><b>2 Rules engine</b>Plain code, not AI, works out every number and rule check.</div><div class="arrow" aria-hidden="true">→</div>
+    <div class="node"><b>3 Agents</b>Cost, Risk and Behaviour agents explain their part in words.</div><div class="arrow" aria-hidden="true">→</div>
+    <div class="node"><b>4 Supervisor</b>Combines the reports. It can only make a verdict stricter.</div><div class="arrow" aria-hidden="true">→</div>
+    <div class="node human"><b>5 Trader decides</b>Cancel, resize or place anyway. The trader places the order in their own broker app.</div>
+  </div>
+  <div class="grid g2" style="margin-top:36px">
+    <div class="card"><h3>Where a human has to approve</h3><ul class="clean"><li>The trader writes their own risk rules. TradeGuard enforces none that they did not set.</li><li>A verdict only warns. Nothing is blocked.</li><li>The trader chooses cancel, resize or place anyway.</li><li>TradeGuard cannot place, change or cancel an order. Account access is read-only.</li></ul></div>
+    <div class="card"><h3>In plain words</h3><ul class="clean"><li><b>F&amp;O:</b> futures and options, the riskiest products retail traders use.</li><li><b>Stop-loss:</b> a price at which you exit to cap the loss.</li><li><b>Margin:</b> the money the broker holds to allow the trade.</li><li><b>Revenge trade:</b> a bigger bet made soon after a loss.</li></ul></div>
+  </div>
+  <h3 style="margin-top:40px">The agent team</h3>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><h3>Cost Analyst</h3><p>Brokerage, taxes, fees and break-even.</p></div>
+    <div class="card"><h3>Risk Manager</h3><p>Stop-loss, daily loss, position size.</p></div>
+    <div class="card"><h3>Behaviour Coach</h3><p>Revenge trading and cool-down.</p></div>
+    <div class="card"><h3>Supervisor</h3><p>Combines reports. Can only make a verdict stricter.</p></div>
+    <div class="card"><h3>Review Agent</h3><p>Weekly review of the last five sessions.</p></div>
+    <div class="card"><h3>Rules engine (code)</h3><p>Exchange and market rules and every number. Not an AI agent.</p></div>
+  </div>
+  <h3 style="margin-top:40px">Tools and data it uses</h3>
+  <div class="tw card" style="margin-top:14px;padding:8px 12px"><table>
+    <tr><th>Part</th><th>What it does</th><th>Tools and data</th></tr>
+    <tr><td>Rules engine</td><td>Market hours, product type, price band, margin, expiry, F&amp;O ban, lot size</td><td>NSE official lists of listed shares and F&amp;O lot sizes; closing prices for 16 Dec 2026; the trader's own rules</td></tr>
+    <tr><td>Cost Analyst</td><td>Brokerage, STT, exchange fees, stamp duty, GST, break-even move</td><td>Charge calculator at 2026 rates</td></tr>
+    <tr><td>Risk Manager</td><td>Stop-loss, risk per trade, daily loss, position size, largest safe size</td><td>The trader's rules and today's account state</td></tr>
+    <tr><td>Behaviour Coach</td><td>Revenge trading, trading inside the cool-down, overtrading</td><td>Today's trades and their timing</td></tr>
+    <tr><td>Supervisor and Review Agent</td><td>Final verdict and a weekly review</td><td>The reports above; the last five sessions</td></tr>
+  </table></div>
+  <p class="cap" style="text-align:left">Option chains in the demo are simulated, and prices are end-of-day closes, not live.</p>
+</div></section>
+<section class="sec" id="s-try"><div class="wrap">
   <p class="eyebrow">Try it</p>
   <h2>Check a trade on sample data.</h2>
   <div class="notice"><b>Synthetic data only.</b> Every price, balance and past trade here is made up for the demo. Do not enter real account details, passwords or personal information anywhere on this page.</div>
@@ -283,96 +419,9 @@ Daily loss limit: you are down ₹7,623. If this stop is hit, the day's loss bec
   </div>
 
 
-  <div class="pn">
-    <div class="pn-h"><span class="pn-live"><i></i>Agent check</span><span class="pn-t">BUY 50 RELIANCE @ ₹1,240 · MIS · NSE</span><span class="pn-s">Synthetic data</span></div>
-    <div class="pn-b">
-      <div class="pn-l">
-        <div class="pn-k">Today's net P&amp;L, after charges</div>
-        <div class="pn-n">−₹7,623</div>
-        <div class="pn-sub">76% of your ₹10,000 daily loss limit</div>
-        <div class="lc" id="lc" aria-label="Chart of today's loss rising to ₹7,623 against a ₹10,000 limit, with ₹10,789 shown if the stop is hit"></div>
-      </div>
-      <div class="pn-r">
-        <div class="pn-v"><i></i>Blocked</div>
-        <p class="pn-w">Breaks one of your own limits.</p>
-        <div class="pn-rows">
-          <div><span>Market hours</span><b class="ok">Open</b></div>
-          <div><span>Daily loss if stopped</span><b class="bad">₹10,789</b></div>
-          <div><span>Cool-down</span><b class="bad">22 of 30 min</b></div>
-          <div><span>Round-trip charges</span><b>₹65.89</b></div>
-          <div><span>Largest size in your limits</span><b>37 shares</b></div>
-        </div>
-        <div class="pn-a"><a class="btn pri" href="#try">Resize to 37</a><a class="btn" href="#try">Cancel</a><a class="pn-p" href="#try">Place anyway</a></div>
-      </div>
-    </div>
-  </div>
-  <p class="cap">Sample account and made-up trade from the prototype. Synthetic data, not financial advice.</p>
-  <div class="home-more">
-  <h2 style="margin-top:72px">Why it matters</h2>
-  <div class="grid g3" style="margin-top:18px">
-    <div class="card"><div class="kpi" style="color:var(--bad)">87.7%</div><p>of individual F&amp;O traders lost money in FY26 (SEBI study).</p></div>
-    <div class="card"><div class="kpi" style="color:var(--bad)">₹91,685 cr</div><p>total net losses of individual F&amp;O traders in FY26.</p></div>
-    <div class="card"><div class="kpi" style="color:var(--bad)">₹1.17 lakh</div><p>average loss per loss-making trader, before costs are counted.</p></div>
-  </div>
-  <p class="cap" style="text-align:left">Sources: SEBI FY26 F&amp;O study as reported by TaxGuru, Moneylife, Business Today and Morung Express. Links not re-checked since the website was built.</p>
-  <h2 style="margin-top:56px">What it does</h2>
-  <div class="grid g3" style="margin-top:18px">
-    <div class="card"><h3>Checks every order</h3><p>Market hours, price band, margin, lot size, expiry and your own limits.</p></div>
-    <div class="card"><h3>Explains in rupees</h3><p>Charges, break-even move and the loss if your stop is hit.</p></div>
-    <div class="card"><h3>Watches behaviour</h3><p>Flags trading inside your cool-down after a loss.</p></div>
-    <div class="card"><h3>Suggests a safe size</h3><p>The largest quantity within your limits and free margin.</p></div>
-    <div class="card"><h3>Reviews the week</h3><p>A weekly Review Agent reads your last five sessions.</p></div>
-    <div class="card"><h3>You stay in charge</h3><p>It only warns. No tips, no orders placed for you.</p></div>
-  </div>
-  <h2 style="margin-top:56px">Pricing</h2>
-  <div class="grid g3" style="margin-top:18px">
-    <div class="card"><h3>Who pays first</h3><p>Retail F&amp;O traders. Not brokers, not institutions.</p></div>
-    <div class="card"><h3>₹299 a month pilot</h3><p>Monthly only, set up by hand. <span class="chip">Reservations not open yet</span></p></div>
-    <div class="card"><h3>Two tests</h3><p>10 payers in 60 days, and 60% still paying at day 60.</p></div>
-  </div>
-  </div>
 </div></section>
-
-<!-- 2. HOW IT WORKS: educate -->
-<section class="page" id="p-how" hidden><div class="wrap">
-  <p class="eyebrow">How it works</p>
-  <h2>A second pair of eyes before you click buy.</h2>
-  <p class="lead">The finance task: before a trader places a share, futures or options order, check it against two things, the exchange's rules and the trader's own limits (for example "never lose more than ₹10,000 in a day"), and say in plain rupees what could go wrong.</p>
-  <div class="flow" aria-label="The steps of one check">
-    <div class="node"><b>1 Trader</b>Plans a trade: stock, buy or sell, quantity, price, stop-loss.</div><div class="arrow" aria-hidden="true">→</div>
-    <div class="node"><b>2 Rules engine</b>Plain code, not AI, works out every number and rule check.</div><div class="arrow" aria-hidden="true">→</div>
-    <div class="node"><b>3 Agents</b>Cost, Risk and Behaviour agents explain their part in words.</div><div class="arrow" aria-hidden="true">→</div>
-    <div class="node"><b>4 Supervisor</b>Combines the reports. It can only make a verdict stricter.</div><div class="arrow" aria-hidden="true">→</div>
-    <div class="node human"><b>5 Trader decides</b>Cancel, resize or place anyway. The trader places the order in their own broker app.</div>
-  </div>
-  <div class="grid g2" style="margin-top:36px">
-    <div class="card"><h3>Where a human has to approve</h3><ul class="clean"><li>The trader writes their own risk rules. TradeGuard enforces none that they did not set.</li><li>A verdict only warns. Nothing is blocked.</li><li>The trader chooses cancel, resize or place anyway.</li><li>TradeGuard cannot place, change or cancel an order. Account access is read-only.</li></ul></div>
-    <div class="card"><h3>In plain words</h3><ul class="clean"><li><b>F&amp;O:</b> futures and options, the riskiest products retail traders use.</li><li><b>Stop-loss:</b> a price at which you exit to cap the loss.</li><li><b>Margin:</b> the money the broker holds to allow the trade.</li><li><b>Revenge trade:</b> a bigger bet made soon after a loss.</li></ul></div>
-  </div>
-  <h3 style="margin-top:40px">The agent team</h3>
-  <div class="grid g3" style="margin-top:14px">
-    <div class="card"><h3>Cost Analyst</h3><p>Brokerage, taxes, fees and break-even.</p></div>
-    <div class="card"><h3>Risk Manager</h3><p>Stop-loss, daily loss, position size.</p></div>
-    <div class="card"><h3>Behaviour Coach</h3><p>Revenge trading and cool-down.</p></div>
-    <div class="card"><h3>Supervisor</h3><p>Combines reports. Can only make a verdict stricter.</p></div>
-    <div class="card"><h3>Review Agent</h3><p>Weekly review of the last five sessions.</p></div>
-    <div class="card"><h3>Rules engine (code)</h3><p>Exchange and market rules and every number. Not an AI agent.</p></div>
-  </div>
-  <h3 style="margin-top:40px">Tools and data it uses</h3>
-  <div class="tw card" style="margin-top:14px;padding:8px 12px"><table>
-    <tr><th>Part</th><th>What it does</th><th>Tools and data</th></tr>
-    <tr><td>Rules engine</td><td>Market hours, product type, price band, margin, expiry, F&amp;O ban, lot size</td><td>NSE official lists of listed shares and F&amp;O lot sizes; closing prices for 16 Dec 2026; the trader's own rules</td></tr>
-    <tr><td>Cost Analyst</td><td>Brokerage, STT, exchange fees, stamp duty, GST, break-even move</td><td>Charge calculator at 2026 rates</td></tr>
-    <tr><td>Risk Manager</td><td>Stop-loss, risk per trade, daily loss, position size, largest safe size</td><td>The trader's rules and today's account state</td></tr>
-    <tr><td>Behaviour Coach</td><td>Revenge trading, trading inside the cool-down, overtrading</td><td>Today's trades and their timing</td></tr>
-    <tr><td>Supervisor and Review Agent</td><td>Final verdict and a weekly review</td><td>The reports above; the last five sessions</td></tr>
-  </table></div>
-  <p class="cap" style="text-align:left">Option chains in the demo are simulated, and prices are end-of-day closes, not live.</p>
-</div></section>
-
-<!-- 4. TRUST -->
-<section class="page" id="p-trust" hidden><div class="wrap">
-  <p class="eyebrow">Trust</p>
+<section class="sec" id="s-trust"><div class="wrap">
+  <p class="eyebrow">Trust, in detail</p>
   <h2>What we tested, and what it still gets wrong.</h2>
   <p class="lead">Not financial advice. TradeGuard never recommends what to buy or sell, never predicts prices and never places orders.</p>
   <div class="grid g3" style="margin-top:28px">
@@ -389,9 +438,7 @@ Daily loss limit: you are down ₹7,623. If this stop is hit, the day's loss bec
     <ul class="clean"><li>Read-only account access. It cannot place, change or cancel an order.</li><li>All numbers come from code, never from the AI.</li><li>The Supervisor can make a verdict stricter, never looser. A coded guardrail enforces it.</li><li>A verdict warns. The trader always decides.</li><li>No stock tips, no price predictions, no buy or sell recommendations.</li><li>Sample data only in this demo. Do not enter real account details.</li></ul></div>
   <div class="notice"><b>Not financial advice.</b> TradeGuard is a student project. It does not give investment advice, recommend securities or place trades.</div>
 </div></section>
-
-<!-- 5. ABOUT -->
-<section class="page" id="p-about" hidden><div class="wrap">
+<section class="sec" id="s-about"><div class="wrap">
   <p class="eyebrow">About</p>
   <h2>Team BigBulls</h2>
   <p class="lead">Built for the Reimagining Finance with Agentic AI course, Ahmedabad University, December 2026.</p>
@@ -406,6 +453,8 @@ Daily loss limit: you are down ₹7,623. If this stop is hit, the day's loss bec
       </ul></div>
     <div class="card"><h3>Scan for this site</h3><p>Point a phone camera at the code.</p><div id="qr" style="margin-top:14px" aria-label="QR code for this website"></div><p class="cap" style="text-align:left" id="qrNote"></p></div>
   </div>
+</div></section>
+</div>
 </div></section>
 
 <!-- 6. LOGIN -->
@@ -482,7 +531,7 @@ const CONFIG={
 };
 const $=id=>document.getElementById(id);
 const CONFIGURED=!!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY);
-const PAGES=['home','how','try','trust','about','login'];
+const PAGES=['home','how','trust','about','try','login'];
 let sb=null,session=null;
 
 /* ---------- text from config ---------- */
@@ -530,15 +579,17 @@ function gated(){return CONFIGURED&&!session}
 let prev='';
 function route(){
   let h=location.hash.slice(1);if(!PAGES.includes(h))h='home';if(gated()&&h!=='login')h='login';
-  const wasHome=!$('p-home').hidden,pg=h==='try'?'home':h;
-  PAGES.filter(p=>p!=='try').forEach(p=>{$('p-'+p).hidden=p!==pg});document.body.dataset.p=h;
+  const wasHome=!$('p-home').hidden,pg=h==='login'?'login':'home';
+  ['home','login'].forEach(p=>{$('p-'+p).hidden=p!==pg});document.body.dataset.p=h;
   if(pg==='home'){const f=$('demoFrame');if(!f.src)f.src=f.dataset.src}
   prev=h;
-  document.querySelectorAll('#nav a').forEach(a=>{const on=a.dataset.p===h;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.hidden=gated()&&a.dataset.p!=='login'});
-  if(pg==='home'&&window.reelCtl)reelCtl.go(h==='try',wasHome);else window.scrollTo(0,0);
+  document.querySelectorAll('#nav a').forEach(a=>{const on=a.dataset.p===(pg==='login'?'login':h);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.hidden=gated()&&a.dataset.p!=='login'});
+  if(pg==='home'&&window.reelCtl)reelCtl.go(h,wasHome);else window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href="#try"]');if(a&&location.hash==='#try'){e.preventDefault();window.reelCtl&&reelCtl.go(true,true)}});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
+  if(a.dataset.sec){e.preventDefault();$(a.dataset.sec).scrollIntoView({behavior:'smooth'});return}
+  const k=a.getAttribute('href').slice(1);if(k&&('#'+k)===location.hash&&PAGES.includes(k)&&k!=='login'){e.preventDefault();window.reelCtl&&reelCtl.go(k,true)}});
 
 function authUI(){
   const f=$('authForm'),s=$('signedIn');
@@ -586,9 +637,9 @@ addEventListener('pointermove',e=>{o.style.setProperty('--ry',((e.clientX/innerW
 /* One camera move driven by scroll: walk in (video scrubbed), settle on the boardroom TV, push in until the demo fills the screen. */
 (function(){
 const $=i=>document.getElementById(i),reel=$('reel'),rs=$('rs'),film=$('film'),cam=$('cam'),cam2=$('cam2'),f=$('demoFrame'),hero=$('hero'),scr=$('scr'),fin=$('fin'),cue=$('cue'),dcap=$('dcap'),last=$('lastimg'),hdr=document.querySelector('header.top'),glass=cam2.querySelector('.tvglass'),occ=cam2.querySelector('.occ');
-const W=1280,H=720,Q=[[526,244],[769,244],[769,370],[526,370]],P_VID=.6,P_ZOOM=.6,P_END=.92;
+const W=1280,H=720,Q=[[526,244],[769,244],[769,370],[526,370]],P_VID=.7,P_ZOOM=.7,P_END=.95,SEC={home:0,how:.18,trust:.375,about:.57,try:.95},CH=[...document.querySelectorAll('.ch')].map(e=>({e,a:+e.dataset.a,b:+e.dataset.b}));
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=t=>{t=clamp(t);return t*t*(3-2*t)},eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-let fx=false,tgt=0,cur=0,raf=0,lastT=-1,pt=0;
+let curSec='',fx=false,tgt=0,cur=0,raf=0,lastT=-1,pt=0;
 function mat(w,h,d){const s=[[0,0],[w,0],[w,h],[0,h]],A=[],b=[];
   for(let i=0;i<4;i++){const[x,y]=s[i],[u,v]=d[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
   for(let i=0;i<8;i++){let m=i;for(let r=i+1;r<8;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];
@@ -597,7 +648,7 @@ function mat(w,h,d){const s=[[0,0],[w,0],[w,h],[0,h]],A=[],b=[];
   return `matrix3d(${q[0]},${q[3]},0,${q[6]},${q[1]},${q[4]},0,${q[7]},0,0,1,0,${q[2]},${q[5]},0,1)`}
 const mode=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches&&innerWidth>=700;
 function setMode(){fx=mode();document.body.classList.toggle('nofx',!fx);
-  if(!fx){[cam,cam2,hero,f,scr,fin,cue,dcap].forEach(e=>e.style.cssText='');f.style.width=f.style.height='';lastT=-1}else schedule(true)}
+  if(!fx){[cam,cam2,hero,f,scr,fin,cue,dcap,...CH.map(c=>c.e)].forEach(e=>e.style.cssText='');f.style.width=f.style.height='';lastT=-1}else schedule(true)}
 const span=()=>Math.max(1,reel.offsetHeight-rs.offsetHeight);
 const prog=()=>clamp(-reel.getBoundingClientRect().top/span());
 function draw(p){
@@ -628,6 +679,11 @@ function draw(p){
   glass.style.opacity=occ.style.opacity=fi*(1-m);
   f.style.pointerEvents=u>=.999?'auto':'none';
   dcap.style.opacity=sm((u-.92)/.08);
+  for(const c of CH){const i=sm((p-c.a)/.03),o=1-sm((p-c.b+.03)/.03),v=i*o;
+    c.e.style.opacity=v;c.e.style.visibility=v<.01?'hidden':'visible';c.e.style.pointerEvents=v>.6?'auto':'none';
+    c.e.style.transform=`translateY(calc(-50% + ${(1-i)*34-(1-o)*34}px))`}
+  const cur_=p<.08?'home':p<.28?'how':p<.47?'trust':p<.69?'about':'try';
+  if(cur_!==curSec&&!document.getElementById('p-login').offsetParent){curSec=cur_;document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.p===cur_)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
 }
 function tick(now){raf=0;if(!fx)return;const dt=Math.min(.05,(now-pt)/1000||.016);pt=now;const d=tgt-cur;cur=Math.abs(d)<.0002?tgt:cur+d*(1-Math.exp(-dt/.11));draw(cur);if(cur!==tgt){tgt=prog();raf=requestAnimationFrame(tick)}}
 function schedule(jump){if(!fx)return;tgt=prog();if(jump)cur=tgt;if(!raf){pt=performance.now();raf=requestAnimationFrame(tick)}}
@@ -636,10 +692,12 @@ addEventListener('resize',()=>{const was=fx;setMode();if(fx)schedule(true)});
 matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',setMode);
 film.addEventListener('loadeddata',()=>schedule(true));
 /* router hook: go to the top or the end of the move; smooth if we are already on Home */
-window.reelCtl={go(toDemo,smooth){
-  const y=toDemo&&fx?reel.getBoundingClientRect().top+scrollY+span()*P_END:toDemo?reel.getBoundingClientRect().top+scrollY+rs.offsetHeight-60:0;
-  scrollTo({top:Math.max(0,y),behavior:smooth&&fx?'smooth':'auto'});if(!smooth)requestAnimationFrame(()=>schedule(true))}};
+window.reelCtl={go(k,smooth){
+  const t=fx?reel.getBoundingClientRect().top+scrollY+span()*(SEC[k]??0):({how:'ch-how',trust:'ch-trust',about:'ch-about',try:'demoFrame'}[k]?$({how:'ch-how',trust:'ch-trust',about:'ch-about',try:'demoFrame'}[k]).getBoundingClientRect().top+scrollY-80:0);
+  scrollTo({top:Math.max(0,t),behavior:smooth?'smooth':'auto'});if(!smooth&&fx)requestAnimationFrame(()=>schedule(true))}};
 setMode();draw(0);
+{const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px'});
+ document.querySelectorAll('.sec .card,.sec .kpi,.sec .flow,.sec .run,.sec .tw,.sec .notice,.sec .pn,.sec>.wrap>h2,.sec .eyebrow,.sec .lead').forEach(e=>{e.classList.add('rv');io.observe(e)})}
 })();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
