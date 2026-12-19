@@ -1,0 +1,51 @@
+{
+  "_about": "Exchange rules TradeGuard checks an order against (#7). Rules are real 2026 rules; prices, the ban list and the sample instruments are made up or NSE closing prices for 16 Dec 2026, not live.",
+  "as_of": "2026-12-17",
+  "timezone": "Asia/Kolkata",
+  "sessions": {
+    "pre_open": {"start": "09:00", "end": "09:15", "note": "Order entry 09:00-09:08, matched at 09:08. Limit orders only."},
+    "normal": {"start": "09:15", "end": "15:30"},
+    "post_close": {"start": "15:30", "end": "16:00", "segments": ["EQ"], "note": "Cash market only, at the closing price."}
+  },
+  "trading_days": [1, 2, 3, 4, 5],
+  "holidays": {"2026-12-25": "Christmas"},
+  "_holidays_note": "Sample: only the December 2026 holiday is listed. Add the exchange's full holiday list before relying on it.",
+  "expiry": {
+    "NIFTY": {"exchange": "NSE", "weekly_weekday": 2, "monthly": "last Tuesday"},
+    "BANKNIFTY": {"exchange": "NSE", "weekly_weekday": null, "monthly": "last Tuesday"},
+    "FINNIFTY": {"exchange": "NSE", "weekly_weekday": null, "monthly": "last Tuesday"},
+    "SENSEX": {"exchange": "BSE", "weekly_weekday": 4, "monthly": "last Thursday"},
+    "_weekday_note": "Monday = 1. NIFTY weekly options expire on Tuesday (NSE), SENSEX weekly on Thursday (BSE). If expiry falls on a holiday it moves to the previous trading day."
+  },
+  "lot_sizes": {"NIFTY": 65, "BANKNIFTY": 30, "FINNIFTY": 60, "SENSEX": 20},
+  "_lot_size_note": "Current lot sizes. SENSEX moves to 25 for contracts from January 2027. Stock F&O lot sizes are in NSE's fo_mktlots.csv.",
+  "price_bands_pct": [2, 5, 10, 20],
+  "_price_band_note": "Cash-market stocks have a fixed daily band around the previous close. Index and stock F&O use dynamic bands, which TradeGuard does not check.",
+  "products": {
+    "CNC": {"segments": ["EQ"], "meaning": "Delivery: shares settle to the demat account on T+1."},
+    "MIS": {"segments": ["EQ", "FUT", "OPT"], "meaning": "Intraday: the broker squares it off around 15:20.", "auto_square_off": "15:20"},
+    "NRML": {"segments": ["FUT", "OPT"], "meaning": "Carry forward until expiry or exit."}
+  },
+  "margin_fraction": {
+    "EQ": {"CNC": 1.0, "MIS": 0.2},
+    "FUT": {"NRML": 0.12, "MIS": 0.12},
+    "OPT": {"NRML": 1.0, "MIS": 1.0},
+    "_note": "Fraction of order value. Buying an option needs the full premium. Futures margin is an estimate; the broker's SPAN + exposure figure is the real one."
+  },
+  "fno_ban": ["SAMPLEBAN"],
+  "_fno_ban_note": "Sample ban list. A stock enters the ban when open interest passes 95% of the market-wide limit; only positions that reduce exposure are allowed.",
+  "instruments": [
+    {"id": "RELIANCE", "name": "RELIANCE", "segment": "EQ", "exchange": "NSE", "lot": 1, "price": 1548, "band_pct": 10},
+    {"id": "HDFCBANK", "name": "HDFCBANK", "segment": "EQ", "exchange": "NSE", "lot": 1, "price": 1982, "band_pct": 10},
+    {"id": "TCS", "name": "TCS", "segment": "EQ", "exchange": "NSE", "lot": 1, "price": 3410, "band_pct": 10},
+    {"id": "SBIN", "name": "SBIN", "segment": "EQ", "exchange": "NSE", "lot": 1, "price": 868, "band_pct": 10},
+    {"id": "SMALLCO", "name": "Sample small-cap (5% band)", "segment": "EQ", "exchange": "NSE", "lot": 1, "price": 212, "band_pct": 5},
+    {"id": "NIFTYFUT", "name": "NIFTY Dec futures", "segment": "FUT", "exchange": "NSE", "underlying": "NIFTY", "lot": 65, "price": 25770, "expiry": "2026-12-29"},
+    {"id": "BNFUT", "name": "BANKNIFTY Dec futures", "segment": "FUT", "exchange": "NSE", "underlying": "BANKNIFTY", "lot": 30, "price": 63500, "expiry": "2026-12-29"},
+    {"id": "NIFTY25700CE", "name": "NIFTY 25700 CE weekly (15 Dec)", "segment": "OPT", "exchange": "NSE", "underlying": "NIFTY", "lot": 65, "price": 45, "expiry": "2026-12-15"},
+    {"id": "NIFTY25800CE", "name": "NIFTY 25800 CE weekly (22 Dec)", "segment": "OPT", "exchange": "NSE", "underlying": "NIFTY", "lot": 65, "price": 60, "expiry": "2026-12-22"},
+    {"id": "SENSEX85700CE", "name": "SENSEX 85700 CE weekly (17 Dec)", "segment": "OPT", "exchange": "BSE", "underlying": "SENSEX", "lot": 20, "price": 240, "expiry": "2026-12-17"},
+    {"id": "BANKNIFTY63000PE", "name": "BANKNIFTY 63000 PE monthly (29 Dec)", "segment": "OPT", "exchange": "NSE", "underlying": "BANKNIFTY", "lot": 30, "price": 650, "expiry": "2026-12-29"},
+    {"id": "SAMPLEBAN", "name": "Sample stock futures (in F&O ban)", "segment": "FUT", "exchange": "NSE", "underlying": "SAMPLEBAN", "lot": 1000, "price": 148, "expiry": "2026-12-29"}
+  ]
+}
