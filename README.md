@@ -166,10 +166,10 @@ Team **BigBulls**, Ahmedabad University, *Reimagining Finance with Agentic AI* (
 
 | Name | Role | GitHub |
 | --- | --- | --- |
-| Rahul Sadrani | *to fill in* | *to fill in* |
-| Vivek Ramchandani | *to fill in* | *to fill in* |
-| Ved Patel | *to fill in* | *to fill in* |
-| Shaurya Vasani | *to fill in* | *to fill in* |
+| Rahul Sadrani | 
+| Vivek Ramchandani | 
+| Ved Patel |
+| Shaurya Vasani | 
 
 ## Disclaimer
 
