@@ -21,7 +21,7 @@ tradeguard-demo = "tradeguard.demo:main"
 packages = ["tradeguard"]
 
 [tool.setuptools.package-data]
-tradeguard = ["sample_trades.json"]
+tradeguard = ["sample_trades.json", "data/*.json"]
 
 [tool.ruff]
 line-length = 110
