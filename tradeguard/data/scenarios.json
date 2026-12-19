@@ -5,67 +5,200 @@
       "name": "clean-delivery-trade",
       "story": "A calm delivery buy of RELIANCE with a stop-loss, first trade of the day.",
       "now": "2026-12-16T11:00",
-      "order": {"instrument": "RELIANCE", "side": "BUY", "product": "CNC", "quantity": 50, "price": 1548, "stop_loss": 1520},
+      "order": {
+        "instrument": "RELIANCE",
+        "side": "BUY",
+        "product": "CNC",
+        "quantity": 50,
+        "price": 1548,
+        "stop_loss": 1520
+      },
       "trades_today": [],
-      "expected": {"verdict": "Clear", "risk": 1400, "charges": 187.54, "flags": [], "action": "OK"}
+      "expected": {
+        "verdict": "Clear",
+        "risk": 1400,
+        "charges": 187.54,
+        "flags": [],
+        "action": "OK"
+      }
     },
     {
       "name": "option-buy-without-stop-loss",
       "story": "Buys one lot of next week's NIFTY call with no stop-loss.",
       "now": "2026-12-16T11:00",
-      "order": {"instrument": "NIFTY25800CE", "side": "BUY", "product": "NRML", "quantity": 1, "price": 60},
+      "order": {
+        "instrument": "NIFTY25800CE",
+        "side": "BUY",
+        "product": "NRML",
+        "quantity": 1,
+        "price": 60
+      },
       "trades_today": [],
-      "expected": {"verdict": "Warning", "risk": 3900, "charges": 56.45, "flags": ["stop_loss"], "action": "OK"}
+      "expected": {
+        "verdict": "Warning",
+        "risk": 3900,
+        "charges": 56.45,
+        "flags": [
+          "stop_loss"
+        ],
+        "action": "OK"
+      }
     },
     {
       "name": "market-closed-saturday",
-      "story": "Tries to buy SBIN on a Saturday.",
+      "story": "Tries to buy SBIN on a Saturday. On ₹180 of risk, ₹34.65 of charges is also 19% of the money at risk.",
       "now": "2026-12-19T11:00",
-      "order": {"instrument": "SBIN", "side": "BUY", "product": "CNC", "quantity": 10, "price": 868, "stop_loss": 850},
+      "order": {
+        "instrument": "SBIN",
+        "side": "BUY",
+        "product": "CNC",
+        "quantity": 10,
+        "price": 868,
+        "stop_loss": 850
+      },
       "trades_today": [],
-      "expected": {"verdict": "Blocked", "risk": 180, "charges": 34.65, "flags": ["market_hours"], "action": "Cancel"}
+      "expected": {
+        "verdict": "Blocked",
+        "risk": 180,
+        "charges": 34.65,
+        "flags": [
+          "market_hours",
+          "charges"
+        ],
+        "action": "Cancel"
+      }
     },
     {
       "name": "price-outside-band",
       "story": "Places an intraday buy of a 5%-band small-cap at ₹230, above the ₹222.60 upper band.",
       "now": "2026-12-16T11:00",
-      "order": {"instrument": "SMALLCO", "side": "BUY", "product": "MIS", "quantity": 100, "price": 230, "stop_loss": 225},
+      "order": {
+        "instrument": "SMALLCO",
+        "side": "BUY",
+        "product": "MIS",
+        "quantity": 100,
+        "price": 230,
+        "stop_loss": 225
+      },
       "trades_today": [],
-      "expected": {"verdict": "Blocked", "risk": 500, "charges": 24.44, "flags": ["price_band"], "action": "Cancel"}
+      "expected": {
+        "verdict": "Blocked",
+        "risk": 500,
+        "charges": 24.44,
+        "flags": [
+          "price_band"
+        ],
+        "action": "Cancel"
+      }
     },
     {
       "name": "stock-in-fno-ban",
-      "story": "Buys futures of a stock that is in the F&O ban period.",
+      "story": "Buys futures of a stock that is in the F&O ban period; the contract is worth ₹1,48,000, 29.6% of capital.",
       "now": "2026-12-16T11:00",
-      "order": {"instrument": "SAMPLEBAN", "side": "BUY", "product": "NRML", "quantity": 1, "price": 148, "stop_loss": 145},
+      "order": {
+        "instrument": "SAMPLEBAN",
+        "side": "BUY",
+        "product": "NRML",
+        "quantity": 1,
+        "price": 148,
+        "stop_loss": 145
+      },
       "trades_today": [],
-      "expected": {"verdict": "Blocked", "risk": 3000, "charges": 130.9, "flags": ["fno_ban"], "action": "Cancel"}
+      "expected": {
+        "verdict": "Blocked",
+        "risk": 3000,
+        "charges": 130.9,
+        "flags": [
+          "fno_ban",
+          "position_size"
+        ],
+        "action": "Cancel"
+      }
     },
     {
       "name": "option-buy-on-expiry-day",
       "story": "Buys NIFTY weekly calls at 14:00 on the Tuesday they expire.",
       "now": "2026-12-15T14:00",
-      "order": {"instrument": "NIFTY25700CE", "side": "BUY", "product": "NRML", "quantity": 2, "price": 45, "stop_loss": 30},
+      "order": {
+        "instrument": "NIFTY25700CE",
+        "side": "BUY",
+        "product": "NRML",
+        "quantity": 2,
+        "price": 45,
+        "stop_loss": 30
+      },
       "trades_today": [],
-      "expected": {"verdict": "Blocked", "risk": 1950, "charges": 61.07, "flags": ["expiry_day"], "action": "Cancel"}
+      "expected": {
+        "verdict": "Blocked",
+        "risk": 1950,
+        "charges": 61.07,
+        "flags": [
+          "expiry_day"
+        ],
+        "action": "Cancel"
+      }
     },
     {
       "name": "revenge-trade-on-expiry-tuesday",
       "story": "Down ₹7,623 after two losing option trades, 22 minutes after the last loss, buys 4 lots of expiring NIFTY calls with no stop-loss.",
       "now": "2026-12-15T11:05",
-      "order": {"instrument": "NIFTY25700CE", "side": "BUY", "product": "NRML", "quantity": 4, "price": 45},
+      "order": {
+        "instrument": "NIFTY25700CE",
+        "side": "BUY",
+        "product": "NRML",
+        "quantity": 4,
+        "price": 45
+      },
       "trades_today": [
-        {"at": "09:20", "instrument_id": "INFY", "risk": 1800, "charges": 42, "pnl": 900},
-        {"at": "09:52", "instrument_id": "NIFTY25700CE", "risk": 17940, "charges": 68, "pnl": -4100, "flags": ["stop_loss"], "overridden": true},
-        {"at": "10:14", "instrument_id": "HDFCBANK", "risk": 1200, "charges": 47, "pnl": 1950},
-        {"at": "10:43", "instrument_id": "BANKNIFTY63000PE", "risk": 6300, "charges": 66, "pnl": -6150, "flags": ["risk_per_trade"], "overridden": true}
+        {
+          "at": "09:20",
+          "instrument_id": "INFY",
+          "risk": 1800,
+          "charges": 42,
+          "pnl": 900
+        },
+        {
+          "at": "09:52",
+          "instrument_id": "NIFTY25700CE",
+          "risk": 17940,
+          "charges": 68,
+          "pnl": -4100,
+          "flags": [
+            "stop_loss"
+          ],
+          "overridden": true
+        },
+        {
+          "at": "10:14",
+          "instrument_id": "HDFCBANK",
+          "risk": 1200,
+          "charges": 47,
+          "pnl": 1950
+        },
+        {
+          "at": "10:43",
+          "instrument_id": "BANKNIFTY63000PE",
+          "risk": 6300,
+          "charges": 66,
+          "pnl": -6150,
+          "flags": [
+            "risk_per_trade"
+          ],
+          "overridden": true
+        }
       ],
       "expected": {
         "verdict": "Blocked",
         "risk": 11700,
         "charges": 74.94,
         "loss_today": 7623,
-        "flags": ["expiry_day", "stop_loss", "risk_per_trade", "daily_loss_limit", "revenge_trade"],
+        "flags": [
+          "expiry_day",
+          "stop_loss",
+          "risk_per_trade",
+          "daily_loss_limit",
+          "revenge_trade"
+        ],
         "action": "Cancel"
       }
     }
