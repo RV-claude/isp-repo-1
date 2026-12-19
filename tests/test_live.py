@@ -40,7 +40,7 @@ def test_guard_blocks_invented_numbers_and_advice():
 
 @pytest.fixture
 def app(tmp_path):
-    return App(Config(tmp_path, None, allow_client_state=True), llm=None, clock=lambda: NOW)
+    return App(Config(tmp_path, None), llm=None, clock=lambda: NOW)
 
 
 def call(app, method, path, body=None, headers=None):
@@ -98,11 +98,6 @@ def test_login_required_when_secret_set(tmp_path):
     assert call(app, "GET", "/api/rules", headers=other)[1]["rules"]["max_trades"] != 2
 
 
-def test_client_state_refused_unless_enabled(tmp_path):
-    app = App(Config(tmp_path, None), llm=None, clock=lambda: NOW)
-    assert call(app, "POST", "/api/check", {"order": EQ, "account": {"rules": {}}})[0] == 403
-
-
 def test_rate_limit(tmp_path):
     app = App(Config(tmp_path, None, rate_per_minute=3), llm=None, clock=lambda: NOW)
     codes = [app.handle("GET", "/api/health", {}, b"", "1.2.3.4")[0] for _ in range(5)]
@@ -126,3 +121,19 @@ def test_static_files_range_and_traversal(tmp_path):
 def test_data_refresh_never_raises(tmp_path):
     snap = data.refresh(tmp_path / "nse.json", max_age_hours=0) if False else data.load(tmp_path / "none.json")
     assert snap["eq"] and snap["as_of"]
+
+
+def test_trade_check_takes_an_account_not_a_delivery_mode(tmp_path):
+    """The use case is callable without HTTP: hand it an Account and a planned trade."""
+    from tradeguard.ledger import Journal
+    from tradeguard.market import Market
+    from tradeguard.precheck import Rules
+    from tradeguard.trade_check import Account, BadRequest, TradeCheck
+
+    tc = TradeCheck(Market(data.load(tmp_path / "none.json")), Journal(tmp_path / "j.db"), None)
+    tight = Account(Rules(max_risk=500), [], NOW)  # a different Rule set than the saved one
+    r = tc.check("u1", EQ, tight, with_team=False)
+    assert r["level"] == "warn" and r["risk"] == 750 and "team" not in r
+    assert tc.journal.audit("u1")  # every check is logged, whichever door it came through
+    with pytest.raises(BadRequest):
+        tc.check("u1", {**EQ, "segment": "XX"}, tight)
