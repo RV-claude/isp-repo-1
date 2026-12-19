@@ -586,9 +586,9 @@ addEventListener('pointermove',e=>{o.style.setProperty('--ry',((e.clientX/innerW
 /* One camera move driven by scroll: walk in (video scrubbed), settle on the boardroom TV, push in until the demo fills the screen. */
 (function(){
 const $=i=>document.getElementById(i),reel=$('reel'),rs=$('rs'),film=$('film'),cam=$('cam'),cam2=$('cam2'),f=$('demoFrame'),hero=$('hero'),scr=$('scr'),fin=$('fin'),cue=$('cue'),dcap=$('dcap'),last=$('lastimg'),hdr=document.querySelector('header.top'),glass=cam2.querySelector('.tvglass'),occ=cam2.querySelector('.occ');
-const W=1280,H=720,Q=[[526,244],[769,244],[769,370],[526,370]],DUR=3.96,P_VID=.6,P_ZOOM=.64,P_END=.92;
+const W=1280,H=720,Q=[[526,244],[769,244],[769,370],[526,370]],P_VID=.6,P_ZOOM=.6,P_END=.92;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=t=>{t=clamp(t);return t*t*(3-2*t)},eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-let fx=false,tgt=0,cur=0,raf=0,lastT=-1;
+let fx=false,tgt=0,cur=0,raf=0,lastT=-1,pt=0;
 function mat(w,h,d){const s=[[0,0],[w,0],[w,h],[0,h]],A=[],b=[];
   for(let i=0;i<4;i++){const[x,y]=s[i],[u,v]=d[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
   for(let i=0;i<8;i++){let m=i;for(let r=i+1;r<8;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];
@@ -605,15 +605,15 @@ function draw(p){
   const Rw=Math.min(1120,vw-32),Rh=sh-46,Rl=(vw-Rw)/2,Rt=10;
   if(f.style.width!==Rw+'px'){f.style.width=Rw+'px';f.style.height=Rh+'px'}
   /* video time: slow and cinematic, scrubbed by scroll */
-  const vp=clamp(p/P_VID),t=DUR*(vp*.7+eio(vp)*.3);
-  if(!film.seeking&&Math.abs(t-lastT)>.012){film.currentTime=t;lastT=t}
+  const vp=clamp(p/P_VID),dur=(film.duration||3.93)-.03,t=dur*vp;
+  if(Math.abs(t-lastT)>.004){film.currentTime=t;lastT=t}
   last.style.opacity=sm((p-P_VID+.05)/.05);
   hero.style.opacity=1-sm(p/.05);hero.style.transform=`translateY(${-60*sm(p/.06)}px) scale(${1-.04*sm(p/.06)})`;
   scr.style.opacity=1-sm(p/.07);cue.style.opacity=1-sm(p/.02);
   /* push in to the screen, then the page grows out of it */
   const u=clamp((p-P_ZOOM)/(P_END-P_ZOOM)),fi=sm((p-P_VID)/.04);
   const q0=Q.map(([x,y])=>[ox+x*sc,oy+y*sc]),qc=[(q0[0][0]+q0[1][0])/2,(q0[0][1]+q0[2][1])/2],rc=[Rl+Rw/2,Rt+Rh/2];
-  const zEnd=Rw/((Q[1][0]-Q[0][0])*sc),e=eio(u),z=Math.pow(zEnd,e),m=sm((u-.52)/.48);
+  const zEnd=Rw/((Q[1][0]-Q[0][0])*sc),e=u*.45+eio(u)*.55,z=Math.pow(zEnd,e),m=sm((u-.52)/.48);
   const cp=[qc[0]+(rc[0]-qc[0])*e,qc[1]+(rc[1]-qc[1])*e];
   const tf=`translate(${cp[0]+z*(ox-qc[0])}px,${cp[1]+z*(oy-qc[1])}px) scale(${z*sc})`;
   cam.style.transform=cam2.style.transform=tf;
@@ -629,8 +629,8 @@ function draw(p){
   f.style.pointerEvents=u>=.999?'auto':'none';
   dcap.style.opacity=sm((u-.92)/.08);
 }
-function tick(){raf=0;if(!fx)return;const d=tgt-cur;cur=Math.abs(d)<.0003?tgt:cur+d*.16;draw(cur);if(cur!==tgt)schedule()}
-function schedule(jump){if(!fx)return;tgt=prog();if(jump)cur=tgt;if(!raf)raf=requestAnimationFrame(tick)}
+function tick(now){raf=0;if(!fx)return;const dt=Math.min(.05,(now-pt)/1000||.016);pt=now;const d=tgt-cur;cur=Math.abs(d)<.0002?tgt:cur+d*(1-Math.exp(-dt/.11));draw(cur);if(cur!==tgt){tgt=prog();raf=requestAnimationFrame(tick)}}
+function schedule(jump){if(!fx)return;tgt=prog();if(jump)cur=tgt;if(!raf){pt=performance.now();raf=requestAnimationFrame(tick)}}
 addEventListener('scroll',()=>schedule(),{passive:true});
 addEventListener('resize',()=>{const was=fx;setMode();if(fx)schedule(true)});
 matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',setMode);
