@@ -164,12 +164,12 @@ The detailed plan is tracked as [GitHub milestones](https://github.com/ispclaude
 
 Team **BigBulls**, Ahmedabad University, *Reimagining Finance with Agentic AI* (ISP, December 2026).
 
-| Name | Role | GitHub |
-| --- | --- | --- |
-| Rahul Sadrani | 
-| Vivek Ramchandani | 
+| Name |
+| --- |
+| Rahul Sadrani |
+| Vivek Ramchandani |
 | Ved Patel |
-| Shaurya Vasani | 
+| Shaurya Vasani |
 
 ## Disclaimer
 
