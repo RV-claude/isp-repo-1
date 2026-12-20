@@ -5,14 +5,15 @@ One Python process serves the website (`site/`) and the JSON API (`/api/...`). A
 ```bash
 docker build -t tradeguard .
 docker run -p 8080:8080 -v tradeguard-data:/data \
-  -e SUPABASE_JWT_SECRET=... -e ANTHROPIC_API_KEY=... tradeguard
+  -e SUPABASE_URL=... -e SUPABASE_ANON_KEY=... -e ANTHROPIC_API_KEY=... tradeguard
 ```
 
 Set secrets in the host's own settings panel. Never commit them, and never put them in `site/`.
 
 | Variable | What it does |
 |---|---|
-| `SUPABASE_JWT_SECRET` | Turns on login. Requests need `Authorization: Bearer <Supabase access token>`; each user gets their own rules and journal. **Without it the service is single-user and open: do not expose that publicly.** |
+| `SUPABASE_URL` and `SUPABASE_ANON_KEY` | Turns on login with your Supabase project (Project Settings > API: the Project URL and the `anon` public key). The console shows an email and password sign-in box, and the server asks Supabase who each token belongs to, so every token type works. The anon key is public by design. **With no login setting the service is single-user and open: do not share the link widely.** |
+| `SUPABASE_JWT_SECRET` | Optional: verifies older HS256 tokens locally. Not needed when the two settings above are set. |
 | `ANTHROPIC_API_KEY` | Lets the agents word their findings with AI. Optional. Without it they use the engine's wording. |
 | `TRADEGUARD_MODEL` | Model for the agents (default `claude-haiku-5-5`). |
 | `TRADEGUARD_DATA_DIR` | Where the SQLite journal and the refreshed NSE data live. Mount a volume here. |
@@ -25,7 +26,7 @@ If the site stays on GitHub Pages, open `app.html?api=https://your-host` and add
 ## Host it on Render (about 5 minutes)
 
 1. Sign in at render.com with GitHub and choose **New > Blueprint**. Pick this repo. It reads `render.yaml` and builds the Dockerfile.
-2. In the new service's **Environment** tab, add `SUPABASE_JWT_SECRET` (your Supabase project's JWT secret). Add `ANTHROPIC_API_KEY` too if you want AI wording. Without the JWT secret the service is open to anyone.
+2. In the new service's **Environment** tab, add `SUPABASE_URL` and `SUPABASE_ANON_KEY` from your Supabase project (Project Settings > API), and `ANTHROPIC_API_KEY` if you want AI wording. In Supabase, make sure **Authentication > Providers > Email** is on (turn "Confirm email" off while testing). Without the two Supabase settings the service is open to anyone.
 3. When it is live, open `https://<your-service>.onrender.com/app.html`. To use the console from GitHub Pages instead, set `API_URL` near the top of `site/app.html` to that address.
 
 The free plan has no persistent disk, so the journal resets whenever the service restarts or redeploys. For real traders, attach a paid disk mounted at `/data`.
