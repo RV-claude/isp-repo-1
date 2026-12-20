@@ -637,7 +637,7 @@ function creds(){const email=$('au-email').value.trim(),password=$('au-pass').va
   if(!email||password.length<6){say('Enter your email and a password of at least 6 characters.','err');return null}return{email,password}}
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();
   const c=creds();if(!c)return;say('Signing in…');
-  try{keep(await sbCall('/token?grant_type=password',c),c.email);say('');$('au-pass').value='';authUI();location.hash='#home'}catch(x){say(x.message,'err')}});
+  try{keep(await sbCall('/token?grant_type=password',c),c.email);say('');$('au-pass').value='';authUI();say('Signed in.','good')}catch(x){say(x.message,'err')}});
 $('signUp').addEventListener('click',async()=>{
   const c=creds();if(!c)return;say('Creating account…');
   try{const j=await sbCall('/signup',c);if(j.access_token){keep(j,c.email);$('au-pass').value='';authUI();say('Account created. You are signed in.','good')}else say('Account created. Check your email to confirm, then sign in.','good')}catch(x){say(x.message,'err')}});
