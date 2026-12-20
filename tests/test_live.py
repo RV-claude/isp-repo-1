@@ -137,3 +137,39 @@ def test_trade_check_takes_an_account_not_a_delivery_mode(tmp_path):
     assert tc.journal.audit("u1")  # every check is logged, whichever door it came through
     with pytest.raises(BadRequest):
         tc.check("u1", {**EQ, "segment": "XX"}, tight)
+
+
+def test_supabase_login_by_asking_supabase(tmp_path):
+    """Any token type works when Supabase itself says whose token it is; anything else is refused."""
+    calls = []
+
+    def fake_user(url, anon, token):
+        calls.append(token)
+        if token.startswith("good-"):
+            return {"id": token[5:]}
+        raise OSError("401")
+
+    cfg = Config(tmp_path, None, supabase_url="https://x.supabase.co", supabase_anon_key="anon")
+    app = App(cfg, llm=None, clock=lambda: NOW, fetch_user=fake_user)
+    s, h = call(app, "GET", "/api/health")
+    assert h["login_required"] and h["sign_in"] == {"url": "https://x.supabase.co", "anon_key": "anon"}
+    assert call(app, "GET", "/api/rules")[0] == 401
+    assert call(app, "GET", "/api/rules", headers={"Authorization": "Bearer nope"})[0] == 401
+    ann, bob = {"Authorization": "Bearer good-ann"}, {"Authorization": "Bearer good-bob"}
+    call(app, "PUT", "/api/rules", {"max_trades": 2}, ann)
+    assert call(app, "GET", "/api/rules", headers=ann)[1]["rules"]["max_trades"] == 2
+    assert call(app, "GET", "/api/rules", headers=bob)[1]["rules"]["max_trades"] != 2
+    assert calls.count("good-ann") == 1  # the second ann request came from the cache
+
+
+def test_health_hides_sign_in_when_not_configured(tmp_path):
+    app = App(Config(tmp_path, None, jwt_secret="s3cret"), llm=None, clock=lambda: NOW)
+    assert call(app, "GET", "/api/health")[1]["sign_in"] is None
+
+
+def test_hs256_tokens_still_work_when_supabase_is_also_set(tmp_path):
+    cfg = Config(tmp_path, None, jwt_secret="s3cret", supabase_url="https://x.supabase.co", supabase_anon_key="a")
+    app = App(cfg, llm=None, clock=lambda: NOW, fetch_user=lambda *a: {"id": "remote-user"})
+    assert call(app, "GET", "/api/rules", headers={"Authorization": "Bearer " + jwt()})[0] == 200
+    forged = jwt(secret="other")  # wrong signature must not fall through to the remote check
+    assert call(app, "GET", "/api/rules", headers={"Authorization": "Bearer " + forged})[0] == 401

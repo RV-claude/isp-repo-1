@@ -44,6 +44,8 @@ class Config:
     data_dir: Path
     site_dir: Path | None = None
     jwt_secret: str = ""
+    supabase_url: str = ""  # with the anon key: lets any Supabase token type log in, and tells the console where to sign in
+    supabase_anon_key: str = ""  # public by design (it ships to every browser)
     allowed_origins: tuple[str, ...] = ()
     rate_per_minute: int = 60
 
@@ -56,6 +58,8 @@ class Config:
             data_dir=Path(env("TRADEGUARD_DATA_DIR", Path.home() / ".tradeguard")),
             site_dir=site if site.is_dir() else None,
             jwt_secret=env("SUPABASE_JWT_SECRET", ""),
+            supabase_url=env("SUPABASE_URL", "").rstrip("/"),
+            supabase_anon_key=env("SUPABASE_ANON_KEY", ""),
             allowed_origins=tuple(o.strip() for o in env("TRADEGUARD_ALLOWED_ORIGINS", "").split(",") if o.strip()),
             rate_per_minute=int(env("TRADEGUARD_RATE_PER_MINUTE", "60")),
         )
@@ -63,8 +67,8 @@ class Config:
 
 class App:
     def __init__(self, cfg: Config, market: Market | None = None, llm: AnthropicClient | None = None,
-                 clock=lambda: datetime.now(IST)):
-        self.cfg, self.clock = cfg, clock
+                 clock=lambda: datetime.now(IST), fetch_user=auth._fetch_user):
+        self.cfg, self.clock, self.fetch_user = cfg, clock, fetch_user
         cfg.data_dir.mkdir(parents=True, exist_ok=True)
         self.snapshot_file = cfg.data_dir / "nse.json"
         self.market = market or Market(data.load(self.snapshot_file))
@@ -94,14 +98,21 @@ class App:
                 for k in [k for k, v in self._hits.items() if not v or now - v[-1] > 60]:
                     del self._hits[k]
 
+    @property
+    def login_required(self) -> bool:
+        c = self.cfg
+        return bool(c.jwt_secret or (c.supabase_url and c.supabase_anon_key))
+
     def _user(self, headers: dict) -> str:
-        if not self.cfg.jwt_secret:
+        if not self.login_required:
             return "local"
         h = headers.get("authorization", "")
         if not h.lower().startswith("bearer "):
             raise ApiError(401, "Log in first.")
+        c = self.cfg
         try:
-            return auth.verify(h[7:].strip(), self.cfg.jwt_secret, self.clock().timestamp())["sub"]
+            return auth.identify(h[7:].strip(), secret=c.jwt_secret, url=c.supabase_url, anon_key=c.supabase_anon_key,
+                                 now=self.clock().timestamp(), fetch=self.fetch_user)
         except auth.AuthError as err:
             raise ApiError(401, f"Log in again: {err}") from err
 
@@ -143,8 +154,10 @@ class App:
     def _route(self, method, path, query, headers, raw):
         if path == "/api/health" and method == "GET":
             return {"status": "ok", "data_as_of": self.market.as_of, "ai": self.llm is not None,
-                    "login_required": bool(self.cfg.jwt_secret), "time": self.clock().isoformat(),
-                    "session": self.market.session(self.clock())[0], "disclaimer": DISCLAIMER}
+                    "login_required": self.login_required, "time": self.clock().isoformat(),
+                    "session": self.market.session(self.clock())[0], "disclaimer": DISCLAIMER,
+                    "sign_in": ({"url": self.cfg.supabase_url, "anon_key": self.cfg.supabase_anon_key}
+                                if self.cfg.supabase_url and self.cfg.supabase_anon_key else None)}
         user = self._user(headers)
         body = {}
         if method in ("POST", "PUT") and raw:
@@ -252,7 +265,7 @@ def main() -> None:
 
     threading.Thread(target=loop, daemon=True).start()
     host, port = os.environ.get("HOST", "0.0.0.0"), int(os.environ.get("PORT", "8080"))
-    mode = "login required" if cfg.jwt_secret else "OPEN MODE: no login (set SUPABASE_JWT_SECRET before going public)"
+    mode = "login required" if app.login_required else "OPEN MODE: no login (set SUPABASE_JWT_SECRET before going public)"
     print(f"TradeGuard on http://{host}:{port}  data as of {app.market.as_of}  AI {'on' if app.llm else 'off'}  {mode}")
     ThreadingHTTPServer((host, port), make_handler(app)).serve_forever()
 

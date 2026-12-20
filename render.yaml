@@ -1,5 +1,5 @@
 # One-click host on Render: New > Blueprint > pick this repo. It builds the Dockerfile.
-# Then, in the service's Environment tab, add SUPABASE_JWT_SECRET (and ANTHROPIC_API_KEY if you want AI wording).
+# Then, in the service's Environment tab, add SUPABASE_URL and SUPABASE_ANON_KEY (login), and ANTHROPIC_API_KEY if you want AI wording.
 services:
   - type: web
     name: tradeguard
@@ -11,6 +11,10 @@ services:
         value: /data
       - key: TRADEGUARD_ALLOWED_ORIGINS
         value: https://rv-claude.github.io
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
       - key: SUPABASE_JWT_SECRET
         sync: false
       - key: ANTHROPIC_API_KEY
