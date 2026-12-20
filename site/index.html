@@ -265,7 +265,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
 <header class="top"><div class="wrap bar">
   <a class="brand" href="#home" aria-label="TradeGuard home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 9v10c0 9-6.5 15.5-15 18C11.5 34.5 5 28 5 19V9z" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="m12 22 6 5 10-12" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>TradeGuard</a>
   <nav id="nav" aria-label="Main">
-    <a href="#home" data-p="home">Home</a><a href="#how" data-p="how">How it works</a><a href="#trust" data-p="trust">Trust</a><a href="#about" data-p="about">About</a><a href="#try" data-p="try" class="cta">Try it</a><a href="app.html" id="loginLink">Sign in</a>
+    <a href="#home" data-p="home">Home</a><a href="#how" data-p="how">How it works</a><a href="#trust" data-p="trust">Trust</a><a href="#about" data-p="about">About</a><a href="#try" data-p="try" class="cta">Try it</a><a href="#login" data-p="login" id="loginLink">Sign in</a>
   </nav>
 </div></header>
 
@@ -495,7 +495,7 @@ Daily loss limit: you are down ₹7,623. If this stop is hit, the day's loss bec
     <div class="cta-row" style="margin:0"><button class="btn pri" type="submit" id="signIn">Log in</button><button class="btn" type="button" id="signUp">Create account</button></div>
     <p class="msg" id="authMsg" role="status"></p>
   </form>
-  <div id="signedIn" hidden><p>Signed in as <b id="who"></b>.</p><div class="cta-row"><a class="btn pri" href="#home">Go to the site</a><button class="btn" type="button" id="signOut">Log out</button></div></div>
+  <div id="signedIn" hidden><p>Signed in as <b id="who"></b>.</p><div class="cta-row"><a class="btn pri" href="app.html">Open the live console</a><a class="btn" href="#home">Go to the site</a><button class="btn" type="button" id="signOut">Log out</button></div></div>
   <p class="cap" style="text-align:left;margin-top:18px">Sign-in uses Supabase Auth. Use a throwaway email and password for the expo. Never reuse a real bank or broker password.</p>
 </div></div></section>
 </main>
@@ -503,7 +503,6 @@ Daily loss limit: you are down ₹7,623. If this stop is hit, the day's loss bec
 <footer><div class="wrap">TradeGuard is a student project by team BigBulls. Not financial advice. It does not recommend securities or place trades. All figures in the demo are sample data or NSE end-of-day files.</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 /* Loss chart: synthetic day from the prototype's sample trader. 09:15 to 11:05, a ₹6,150 loss at 10:43 takes the day to ₹7,623. */
 (function(){const el=document.getElementById('lc');if(!el)return;
@@ -547,8 +546,9 @@ let lw=0;new ResizeObserver(()=>{if(el.clientWidth&&el.clientWidth!==lw){lw=el.c
 <script>
 /* ===== CONFIG: fill these in before the expo. The Supabase anon key is a public client key; never put a service_role key here. ===== */
 const CONFIG={
-  SUPABASE_URL:'',        // e.g. https://xxxx.supabase.co
-  SUPABASE_ANON_KEY:'',   // Project settings > API > anon public key
+  SUPABASE_URL:'https://uxeksgzcfjgoqdvalqtl.supabase.co',
+  SUPABASE_ANON_KEY:'sb_publishable_iUTl5ajNrZExtFRfS0eLGA_e5JkjeEA', // publishable key: public by design, safe in a web page
+  REQUIRE_LOGIN:false,    // true hides the whole site until sign-in; false keeps it open and sign-in unlocks the live console
   BOOTH:'',               // e.g. 'B12'
   TEAM_EMAIL:'',          // team contact email
   SITE_URL:'https://claude.ai/artifact/UKb25X735iwnLyDbhMembs',            // the public address of this site, used for the QR code
@@ -559,7 +559,7 @@ const CONFIG={
 const $=id=>document.getElementById(id);
 const CONFIGURED=!!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY);
 const PAGES=['home','how','trust','about','try','login'];
-let sb=null,session=null;
+let session=JSON.parse(localStorage.getItem('tg_session')||'null'); // same saved sign-in the live console uses
 
 /* ---------- text from config ---------- */
 const boothTxt=CONFIG.BOOTH?'Booth '+CONFIG.BOOTH:'Booth number to be added';
@@ -602,7 +602,7 @@ document.querySelectorAll('#sb-side button').forEach(b=>b.onclick=()=>{side=b.da
 sandbox();
 
 /* ---------- router and auth gate ---------- */
-function gated(){return CONFIGURED&&!session}
+function gated(){return CONFIGURED&&CONFIG.REQUIRE_LOGIN&&!session}
 let prev='';
 function route(){
   let h=location.hash.slice(1);if(!PAGES.includes(h))h='home';if(gated()&&h!=='login')h='login';
@@ -620,34 +620,31 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 
 function authUI(){
   const f=$('authForm'),s=$('signedIn');
-  if(session){f.hidden=true;s.hidden=false;$('who').textContent=session.user.email;$('loginLink').textContent='Log out';$('authState').textContent='';}
-  else{f.hidden=false;s.hidden=true;
-    $('authState').textContent=CONFIGURED?'Log in to open the site.':'Login is not connected yet. Add the Supabase project URL and anon key in the CONFIG block of this page, then reload. Until then the site is open to browse.'}
+  if(session){f.hidden=true;s.hidden=false;$('who').textContent=session.email||'';$('loginLink').textContent='Sign out';$('authState').textContent='';}
+  else{f.hidden=false;s.hidden=true;$('loginLink').textContent='Sign in';
+    $('authState').textContent=CONFIGURED?'Sign in to use the live console. The rest of the site is open.':'Sign-in is not connected yet.'}
 }
 function say(t,kind){const m=$('authMsg');m.textContent=t;m.className='msg '+(kind||'')}
-function netMsg(e){return /fetch|network|load/i.test(e.message||'')?'Could not reach Supabase. Viewers that block outside requests, such as the Claude preview, cannot log in. Open the site from your own host.':(e.message||'Something went wrong.')}
-async function initAuth(){
-  authUI();
-  if(!CONFIGURED){route();return}
-  if(!window.supabase){say('The Supabase library did not load.','err');route();return}
-  sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
-  try{const {data}=await sb.auth.getSession();session=data.session}catch(e){say(netMsg(e),'err')}
-  sb.auth.onAuthStateChange((_e,s)=>{session=s;authUI();route()});
-  authUI();route();
+async function sbCall(path,body){ // the password goes to Supabase's own sign-in service, never to TradeGuard's server
+  let r;try{r=await fetch(CONFIG.SUPABASE_URL+'/auth/v1'+path,{method:'POST',headers:{'content-type':'application/json',apikey:CONFIG.SUPABASE_ANON_KEY},body:JSON.stringify(body)})}
+  catch(e){throw new Error('Could not reach the sign-in service. Check your connection and try again.')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'Sign-in failed.');
+  return j;
 }
+function keep(j,email){session={access:j.access_token,refresh:j.refresh_token,exp:Date.now()/1000+(j.expires_in||3600),email:j.user&&j.user.email||email};localStorage.setItem('tg_session',JSON.stringify(session))}
+function creds(){const email=$('au-email').value.trim(),password=$('au-pass').value;
+  if(!email||password.length<6){say('Enter your email and a password of at least 6 characters.','err');return null}return{email,password}}
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();
-  if(!sb){say('Login is not connected yet. See the setup note above.','err');return}
-  const email=$('au-email').value.trim(),password=$('au-pass').value;
-  if(!email||password.length<6){say('Enter your email and a password of at least 6 characters.','err');return}
-  say('Signing in…');try{const {error}=await sb.auth.signInWithPassword({email,password});if(error)say(error.message,'err');else{say('');location.hash='#home'}}catch(x){say(netMsg(x),'err')}});
+  const c=creds();if(!c)return;say('Signing in…');
+  try{keep(await sbCall('/token?grant_type=password',c),c.email);say('');$('au-pass').value='';authUI();location.hash='#home'}catch(x){say(x.message,'err')}});
 $('signUp').addEventListener('click',async()=>{
-  if(!sb){say('Login is not connected yet. See the setup note above.','err');return}
-  const email=$('au-email').value.trim(),password=$('au-pass').value;
-  if(!email||password.length<6){say('Enter your email and a password of at least 6 characters.','err');return}
-  say('Creating account…');try{const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:CONFIG.SITE_URL||undefined}});if(error)say(error.message,'err');else say(data.session?'Account created. You are signed in.':'Account created. Check your email to confirm, then log in.','good')}catch(x){say(netMsg(x),'err')}});
-$('signOut').addEventListener('click',async()=>{if(sb){try{await sb.auth.signOut()}catch(e){}}});
-$('loginLink').addEventListener('click',e=>{if(session){e.preventDefault();$('signOut').click()}});
-initAuth();
+  const c=creds();if(!c)return;say('Creating account…');
+  try{const j=await sbCall('/signup',c);if(j.access_token){keep(j,c.email);$('au-pass').value='';authUI();say('Account created. You are signed in.','good')}else say('Account created. Check your email to confirm, then sign in.','good')}catch(x){say(x.message,'err')}});
+function signOut(){session=null;localStorage.removeItem('tg_session');authUI();route()}
+$('signOut').addEventListener('click',signOut);
+$('loginLink').addEventListener('click',e=>{if(session){e.preventDefault();signOut()}});
+authUI();route();
 
 /* ---------- card tilt ---------- */
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
