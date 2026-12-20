@@ -22,6 +22,14 @@ Set secrets in the host's own settings panel. Never commit them, and never put t
 
 If the site stays on GitHub Pages, open `app.html?api=https://your-host` and add the Pages origin to `TRADEGUARD_ALLOWED_ORIGINS`.
 
+## Host it on Render (about 5 minutes)
+
+1. Sign in at render.com with GitHub and choose **New > Blueprint**. Pick this repo. It reads `render.yaml` and builds the Dockerfile.
+2. In the new service's **Environment** tab, add `SUPABASE_JWT_SECRET` (your Supabase project's JWT secret). Add `ANTHROPIC_API_KEY` too if you want AI wording. Without the JWT secret the service is open to anyone.
+3. When it is live, open `https://<your-service>.onrender.com/app.html`. To use the console from GitHub Pages instead, set `API_URL` near the top of `site/app.html` to that address.
+
+The free plan has no persistent disk, so the journal resets whenever the service restarts or redeploys. For real traders, attach a paid disk mounted at `/data`.
+
 ## What is real and what is not
 
 - **Real:** the rules engine, NSE lot sizes, price bands, F&O ban list, expiries and charges, the agent team, the journal, login.
