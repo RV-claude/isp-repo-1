@@ -15,7 +15,7 @@ import sys
 import threading
 import time
 from collections import defaultdict, deque
-from dataclasses import asdict, dataclass, fields
+from dataclasses import asdict, dataclass
 from datetime import date, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -26,11 +26,10 @@ from .engine import IST
 from .ledger import Journal
 from .llm import AnthropicClient
 from .market import Market, UnknownInstrument
-from .precheck import Order, Report, Rules, TradeRecord, check, record_for
+from .precheck import TradeRecord
+from .trade_check import DISCLAIMER, TradeCheck, number
 
 MAX_BODY = 64 * 1024
-DISCLAIMER = ("TradeGuard is a student project. It checks a trade you already planned against your own rules. "
-              "It is not investment advice, never recommends what to buy or sell, and cannot place orders: you decide.")
 STATIC_TYPES = {".html", ".js", ".css", ".json", ".png", ".jpg", ".jpeg", ".svg", ".mp4", ".webp", ".ico", ".woff2"}
 
 
@@ -46,7 +45,6 @@ class Config:
     site_dir: Path | None = None
     jwt_secret: str = ""
     allowed_origins: tuple[str, ...] = ()
-    allow_client_state: bool = False  # lets a request carry its own rules, trades and clock: demos and tests only
     rate_per_minute: int = 60
 
     @classmethod
@@ -59,35 +57,8 @@ class Config:
             site_dir=site if site.is_dir() else None,
             jwt_secret=env("SUPABASE_JWT_SECRET", ""),
             allowed_origins=tuple(o.strip() for o in env("TRADEGUARD_ALLOWED_ORIGINS", "").split(",") if o.strip()),
-            allow_client_state=env("TRADEGUARD_ALLOW_CLIENT_STATE", "") == "1",
             rate_per_minute=int(env("TRADEGUARD_RATE_PER_MINUTE", "60")),
         )
-
-
-def _when(text: str) -> datetime:
-    try:
-        d = datetime.fromisoformat(text)
-    except (TypeError, ValueError) as err:
-        raise ApiError(400, f"Couldn't read the time {text!r}. Use a form like 2026-12-18T11:20:00+05:30.") from err
-    return d if d.tzinfo else d.replace(tzinfo=IST)
-
-
-def _num(body: dict, key: str, required: bool = True):
-    v = body.get(key)
-    if v is None or v == "":
-        if required:
-            raise ApiError(400, f"{key} is required.")
-        return None
-    if isinstance(v, bool) or not isinstance(v, (int, float)):
-        raise ApiError(400, f"{key} must be a number.")
-    return v
-
-
-def _s(body: dict, key: str, default: str | None = None) -> str:
-    v = body.get(key, default)
-    if not isinstance(v, str) or not v.strip():
-        raise ApiError(400, f"{key} is required.")
-    return v.strip().upper()
 
 
 class App:
@@ -99,6 +70,7 @@ class App:
         self.market = market or Market(data.load(self.snapshot_file))
         self.llm = llm if llm is not None else AnthropicClient.from_env()
         self.journal = Journal(cfg.data_dir / "tradeguard.db")
+        self.checks = TradeCheck(self.market, self.journal, self.llm)
         self._hits: dict[str, deque] = defaultdict(deque)
         self._lock = threading.Lock()
 
@@ -107,7 +79,7 @@ class App:
         """Pull the latest NSE files (when the cache is stale) and swap the market in place."""
         snap = data.refresh(self.snapshot_file)
         if snap.get("as_of") != self.market.as_of:
-            self.market = Market(snap)
+            self.market = self.checks.market = Market(snap)
 
     def _limit(self, key: str) -> None:
         now = time.monotonic()
@@ -190,17 +162,18 @@ class App:
             if method == "PUT":
                 return {"rules": asdict(self.journal.set_rules(user, body))}
         if path == "/api/check" and method == "POST":
-            return self._check(user, body)
+            return self.checks.check(user, body.get("order"), self.checks.account(user, self.clock()),
+                                     body.get("agents", True))
         if path == "/api/trades":
             if method == "GET":
                 since = (query.get("since") or [""])[0]
                 rows = self.journal.trades(user, date.fromisoformat(since) if since else None)
                 return {"trades": [_trade_view(t) for t in rows]}
             if method == "POST":
-                return self._log_trade(user, body)
+                return self.checks.note_placed(user, body.get("order"), self.checks.account(user, self.clock()))
         m = re.fullmatch(r"/api/trades/(\d+)/close", path)
         if m and method == "POST":
-            pnl = _num(body, "pnl")
+            pnl = number(body, "pnl")
             if not self.journal.close_trade(user, int(m[1]), pnl, self.clock()):
                 raise ApiError(404, "No open trade with that number.")
             return {"closed": int(m[1]), "pnl": pnl}
@@ -209,68 +182,6 @@ class App:
         if path == "/api/audit" and method == "GET":
             return {"checks": self.journal.audit(user, int((query.get("limit") or ["20"])[0]))}
         raise ApiError(404, "No such route.")
-
-    # --- checks --------------------------------------------------------------------------------------
-    def _order(self, spec: object, now: datetime) -> Order:
-        if not isinstance(spec, dict):
-            raise ApiError(400, "order is required.")
-        seg = _s(spec, "segment")
-        if seg not in ("EQ", "FUT", "OPT"):
-            raise ApiError(400, "segment must be EQ, FUT or OPT.")
-        sym = _s(spec, "symbol")
-        if seg == "EQ":
-            inst = self.market.equity(sym)
-        else:
-            try:
-                expiry = date.fromisoformat(str(spec.get("expiry")))
-            except ValueError as err:
-                raise ApiError(400, "expiry must be a date like 2026-12-29.") from err
-            if expiry < now.astimezone(IST).date():
-                raise ApiError(400, "That contract has already expired.")
-            opt = spec.get("option_type")
-            inst = self.market.derivative(sym, seg, expiry, _num(spec, "strike", False), opt.upper() if isinstance(opt, str) else None)
-        exchange = _s(spec, "exchange", inst.exchange)
-        qty = _num(spec, "quantity")
-        return Order(inst, _s(spec, "side"), _s(spec, "product"), qty, _num(spec, "price"),
-                     _num(spec, "stop_loss", False), exchange)
-
-    def _account(self, user: str, body: dict) -> tuple[Rules, list[TradeRecord], datetime]:
-        acct = body.get("account")
-        if acct is not None:
-            if not self.cfg.allow_client_state:
-                raise ApiError(403, "This server uses your saved rules and journal; it does not accept them in the request.")
-            if not isinstance(acct, dict):
-                raise ApiError(400, "account must be an object.")
-            r = acct.get("rules") or {}
-            bad = set(r) - {f.name for f in fields(Rules)}
-            if bad:
-                raise ApiError(400, f"Unknown rule(s): {', '.join(sorted(bad))}.")
-            rules = Rules(**r)
-            trades = [_client_trade(t) for t in acct.get("trades", [])]
-            return rules, trades, _when(acct["now"]) if acct.get("now") else self.clock()
-        return self.journal.rules(user), self.journal.trades(user), self.clock()
-
-    def _check(self, user: str, body: dict) -> dict:
-        rules, trades, now = self._account(user, body)
-        order = self._order(body.get("order"), now)
-        report = check(order, rules, trades, now, self.market)
-        out = report_view(report)
-        out["data_as_of"] = self.market.as_of
-        if body.get("agents", True):
-            out["team"] = team.run_team(report, rules, trades, self.market, self.llm).as_dict()
-        out["disclaimer"] = DISCLAIMER
-        out["audit_id"] = self.journal.log_check(user, now, report.level, body.get("order", {}),
-                                                 {k: out[k] for k in ("level", "risk", "safe_qty", "checks")})
-        return out
-
-    def _log_trade(self, user: str, body: dict) -> dict:
-        """The trader says they placed this order in their own broker app. Re-check it here, then note it."""
-        rules, trades, now = self._account(user, {})
-        order = self._order(body.get("order"), now)
-        report = check(order, rules, trades, now, self.market)
-        rec = record_for(report, now)
-        return {"id": self.journal.add_trade(user, rec), "flags": list(rec.flags), "overridden": rec.overridden,
-                "level": report.level}
 
     # --- the website ---------------------------------------------------------------------------------
     def _static(self, path: str, headers: dict, base: dict) -> tuple[int, dict, bytes]:
@@ -296,43 +207,12 @@ class App:
         return 200, hdr, blob
 
 
-def _client_trade(t: object) -> TradeRecord:
-    if not isinstance(t, dict):
-        raise ApiError(400, "Each trade must be an object.")
-    opened = _when(t["opened_at"]) if t.get("opened_at") else None
-    if opened is None:
-        raise ApiError(400, "Each trade needs opened_at.")
-    closed = _when(t["closed_at"]) if t.get("closed_at") else None
-    return TradeRecord(opened, str(t.get("name", "")), str(t.get("segment", "EQ")), str(t.get("product", "MIS")),
-                       str(t.get("side", "BUY")), int(t.get("qty", 1)), float(t.get("risk", 0)), float(t.get("charges", 0)),
-                       float(t.get("margin", 0)), float(t.get("pnl", 0)), bool(t.get("open", closed is None)), closed,
-                       tuple(t.get("flags", ())), bool(t.get("overridden", False)))
-
-
 def _trade_view(t: TradeRecord) -> dict:
     d = asdict(t)
     d["opened_at"] = t.opened_at.isoformat()
     d["closed_at"] = t.closed_at.isoformat() if t.closed_at else None
     d["flags"] = list(t.flags)
     return d
-
-
-def report_view(r: Report) -> dict:
-    o, I, c = r.order, r.order.instrument, r.charges
-    return {
-        "checked_at": r.now.isoformat() if r.now else None,
-        "instrument": {"id": I.id, "name": I.name, "segment": I.segment, "exchange": I.exchange, "lot": I.lot,
-                       "series": I.series, "last_close": I.ref_price, "band_pct": I.band_pct, "in_fno_ban": I.banned},
-        "order": {"side": o.side, "product": o.product, "quantity": o.qty, "price": o.price, "stop_loss": o.stop_loss,
-                  "units": o.units},
-        "level": r.level,
-        "risk": round(r.risk, 2), "risk_assumption": r.assumed or None, "exposure": round(r.value, 2),
-        "margin_required": round(r.margin_required, 2), "margin_free": round(r.margin_free, 2),
-        "loss_today": round(r.loss_today, 2), "safe_qty": r.safe_qty,
-        "charges": {k: round(v, 2) for k, v in asdict(c).items()},
-        "checks": [{"group": k.group, "level": k.level, "name": k.name, "text": k.text, "flag": k.flag}
-                   for k in r.checks],
-    }
 
 
 def make_handler(app: App):

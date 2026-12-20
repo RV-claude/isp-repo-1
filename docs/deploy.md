@@ -17,7 +17,6 @@ Set secrets in the host's own settings panel. Never commit them, and never put t
 | `TRADEGUARD_MODEL` | Model for the agents (default `claude-haiku-5-5`). |
 | `TRADEGUARD_DATA_DIR` | Where the SQLite journal and the refreshed NSE data live. Mount a volume here. |
 | `TRADEGUARD_ALLOWED_ORIGINS` | Comma-separated origins allowed to call the API from another site, e.g. the GitHub Pages URL. |
-| `TRADEGUARD_ALLOW_CLIENT_STATE` | `1` lets a request carry its own rules, trades and clock. For tests and demos only. |
 | `TRADEGUARD_RATE_PER_MINUTE` | Requests per minute per IP (default 60). |
 | `PORT`, `HOST` | Listen address (default `0.0.0.0:8080`). |
 

@@ -38,5 +38,5 @@ testpaths = ["tests"]
 
 [tool.ruff.lint.per-file-ignores]
 # long user-facing wording strings, and `I` for the instrument to mirror the demo's JS engine
-"tradeguard/{precheck,team,api,ledger,market}.py" = ["E501", "E741"]
+"tradeguard/{precheck,team,api,ledger,market,trade_check}.py" = ["E501", "E741"]
 "tests/*" = ["E501"]
