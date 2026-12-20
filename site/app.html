@@ -55,7 +55,7 @@ small.mu,.mu{color:var(--mu)}#banner{padding:10px 24px;background:#2a2412;color:
 const q=new URLSearchParams(location.search);
 // same origin when the backend serves this page; otherwise ?api=https://your-host
 const API_URL=''; // set to your hosted TradeGuard address (https://...) once it is deployed, so this page works from GitHub Pages
-const API=(q.get('api')||API_URL||(location.protocol==='file:'||location.hostname.endsWith('github.io')?'':location.origin)).replace(/\/$/,'');
+const API=(q.get('api')||API_URL||localStorage.getItem('tg_api')||(location.protocol==='file:'||location.hostname.endsWith('github.io')?'':location.origin)).replace(/\/$/,'');
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let TOKEN=localStorage.getItem('tg_token')||'';
 const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
@@ -76,7 +76,13 @@ async function boot(){
     const r=(await api('/api/rules')).rules;
     $('rules').innerHTML=RULES.map(([k,l])=>`<label>${l}</label><input data-r="${k}" type="number" value="${esc(r[k])}">`).join('');
     journal();
-  }catch(e){const b=$('banner');b.style.display='block';b.textContent=e.message}
+  }catch(e){const b=$('banner');b.style.display='block';b.textContent=e.message;
+    {const f=document.createElement('form');f.style.cssText='display:flex;gap:8px;margin-top:8px';
+      f.innerHTML='<input id="srv" placeholder="https://your-tradeguard-server" style="flex:1"><button style="width:auto;margin:0;padding:0 16px">Connect</button>';
+      f.onsubmit=async ev=>{ev.preventDefault();const u=$('srv').value.trim().replace(/\/$/,'');
+        if(!/^https:\/\/|^http:\/\/localhost(:\d+)?$/.test(u)){alert('Use an https:// address.');return}
+        try{const r=await fetch(u+'/api/health');if(!(await r.json()).status)throw 0;localStorage.setItem('tg_api',u);location.reload()}catch{alert('That address did not answer as a TradeGuard server.')}};
+      b.appendChild(f)}}
 }
 $('saveRules').onclick=async()=>{
   const body={};document.querySelectorAll('[data-r]').forEach(i=>body[i.dataset.r]=Number(i.value));
