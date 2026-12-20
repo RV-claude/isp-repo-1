@@ -54,7 +54,8 @@ small.mu,.mu{color:var(--mu)}#banner{padding:10px 24px;background:#2a2412;color:
 <script>
 const q=new URLSearchParams(location.search);
 // same origin when the backend serves this page; otherwise ?api=https://your-host
-const API=(q.get('api')||(location.protocol==='file:'||location.hostname.endsWith('github.io')?'':location.origin)).replace(/\/$/,'');
+const API_URL=''; // set to your hosted TradeGuard address (https://...) once it is deployed, so this page works from GitHub Pages
+const API=(q.get('api')||API_URL||(location.protocol==='file:'||location.hostname.endsWith('github.io')?'':location.origin)).replace(/\/$/,'');
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let TOKEN=localStorage.getItem('tg_token')||'';
 const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});

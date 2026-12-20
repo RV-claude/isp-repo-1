@@ -244,12 +244,11 @@ def make_handler(app: App):
 def main() -> None:
     cfg = Config.from_env()
     app = App(cfg)
-    app.refresh_market()
 
-    def loop() -> None:
+    def loop() -> None:  # first refresh runs in the background so the service answers straight away
         while True:
-            time.sleep(6 * 3600)
             app.refresh_market()
+            time.sleep(6 * 3600)
 
     threading.Thread(target=loop, daemon=True).start()
     host, port = os.environ.get("HOST", "0.0.0.0"), int(os.environ.get("PORT", "8080"))
