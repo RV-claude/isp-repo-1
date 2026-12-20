@@ -265,7 +265,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
 <header class="top"><div class="wrap bar">
   <a class="brand" href="#home" aria-label="TradeGuard home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 9v10c0 9-6.5 15.5-15 18C11.5 34.5 5 28 5 19V9z" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="m12 22 6 5 10-12" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>TradeGuard</a>
   <nav id="nav" aria-label="Main">
-    <a href="#home" data-p="home">Home</a><a href="#how" data-p="how">How it works</a><a href="#trust" data-p="trust">Trust</a><a href="#about" data-p="about">About</a><a href="#try" data-p="try" class="cta">Try it</a><a href="#login" data-p="login" id="loginLink">Log in</a>
+    <a href="#home" data-p="home">Home</a><a href="#how" data-p="how">How it works</a><a href="#trust" data-p="trust">Trust</a><a href="#about" data-p="about">About</a><a href="#try" data-p="try" class="cta">Try it</a><a href="app.html" id="loginLink">Sign in</a>
   </nav>
 </div></header>
 
@@ -621,7 +621,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 function authUI(){
   const f=$('authForm'),s=$('signedIn');
   if(session){f.hidden=true;s.hidden=false;$('who').textContent=session.user.email;$('loginLink').textContent='Log out';$('authState').textContent='';}
-  else{f.hidden=false;s.hidden=true;$('loginLink').textContent='Log in';
+  else{f.hidden=false;s.hidden=true;
     $('authState').textContent=CONFIGURED?'Log in to open the site.':'Login is not connected yet. Add the Supabase project URL and anon key in the CONFIG block of this page, then reload. Until then the site is open to browse.'}
 }
 function say(t,kind){const m=$('authMsg');m.textContent=t;m.className='msg '+(kind||'')}
