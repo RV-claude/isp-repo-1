@@ -59,8 +59,12 @@ class SupabaseJournal:
         status, out = self.http(method, url, headers, json.dumps(body).encode() if body is not None else None)
         if status >= 300:
             print(f"[tradeguard] supabase {method} {table}: {status} {out[:300]!r}")
+            try:
+                code = json.loads(out).get("code", "")
+            except (ValueError, AttributeError):
+                code = ""
             hint = " The owner must run docs/supabase.sql in Supabase first." if status in (401, 403, 404) else ""
-            raise StoreError("Could not use the data store." + hint)
+            raise StoreError(f"Could not use the data store (Supabase said {status} {code}).".replace("  ", " ") + hint)
         return json.loads(out) if out else []
 
     # --- rules ---------------------------------------------------------------------------------------
