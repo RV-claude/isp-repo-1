@@ -1,47 +1,49 @@
-# Deploying the live TradeGuard service
+# Deploying TradeGuard on Vercel
 
-One Python process serves the website (`site/`) and the JSON API (`/api/...`). Any host that runs a Docker image works (Render, Fly.io, Railway, a VPS).
+TradeGuard runs as one Flask WSGI application on Vercel. The same deployment serves the website in `site/` and the Python JSON API at `/api/...`. Supabase provides Google authentication and persistent, per-user journal storage.
 
-```bash
-docker build -t tradeguard .
-docker run -p 8080:8080 -v tradeguard-data:/data \
-  -e SUPABASE_URL=... -e SUPABASE_ANON_KEY=... -e ANTHROPIC_API_KEY=... tradeguard
-```
+## Vercel setup
 
-Set secrets in the host's own settings panel. Never commit them, and never put them in `site/`.
+The repository is connected to the Vercel project. Add these environment variables to **Production, Preview and Development**:
 
-| Variable | What it does |
+| Variable | Value |
 |---|---|
-| `SUPABASE_URL` and `SUPABASE_ANON_KEY` | Turns on login with your Supabase project (Project Settings > API: the Project URL and the `anon` public key). The console shows an email and password sign-in box, and the server asks Supabase who each token belongs to, so every token type works. The anon key is public by design. **With no login setting the service is single-user and open: do not share the link widely.** |
-| `SUPABASE_JWT_SECRET` | Optional: verifies older HS256 tokens locally. Not needed when the two settings above are set. |
-| `ANTHROPIC_API_KEY` | Lets the agents word their findings with AI. Optional. Without it they use the engine's wording. |
-| `TRADEGUARD_MODEL` | Model for the agents (default `claude-haiku-5-5`). |
-| `TRADEGUARD_STORE` | `sqlite` (default) keeps the journal in a local file. `supabase` keeps each trader's rules, trades and check log in your Supabase project, so nothing is lost when the server restarts. Run `docs/supabase.sql` in Supabase's SQL Editor **first**. Needs the two Supabase settings above; the server uses each trader's own login token, so no secret key is needed. |
-| `TRADEGUARD_DATA_DIR` | Where the SQLite journal and the refreshed NSE data live. Mount a volume here. |
-| `TRADEGUARD_ALLOWED_ORIGINS` | Comma-separated origins allowed to call the API from another site, e.g. the GitHub Pages URL. |
-| `TRADEGUARD_RATE_PER_MINUTE` | Requests per minute per IP (default 60). |
-| `PORT`, `HOST` | Listen address (default `0.0.0.0:8080`). |
+| `SUPABASE_URL` | Project URL from the dedicated TradeGuard Supabase project |
+| `SUPABASE_ANON_KEY` | Supabase legacy anon/public key (or compatible publishable key) |
+| `TRADEGUARD_STORE` | `supabase` |
+| `TRADEGUARD_DATA_DIR` | `/tmp/tradeguard` |
+| `ANTHROPIC_API_KEY` | Optional; enables AI wording only |
 
-If the site stays on GitHub Pages, open `app.html?api=https://your-host` and add the Pages origin to `TRADEGUARD_ALLOWED_ORIGINS`.
+Never put Supabase service-role keys or other secrets in browser code. The app uses each signed-in trader's access token with Supabase Row Level Security; it does not need a service-role key.
 
-## Host it on Render (about 5 minutes)
+The `tg_rules`, `tg_trades` and `tg_audit` tables must exist in the TradeGuard Supabase project with RLS enabled. The current project already has these three tables and RLS enabled.
 
-1. Sign in at render.com with GitHub and choose **New > Blueprint**. Pick this repo. It reads `render.yaml` and builds the Dockerfile.
-2. In the new service's **Environment** tab, add `SUPABASE_URL` and `SUPABASE_ANON_KEY` from your Supabase project (Project Settings > API), and `ANTHROPIC_API_KEY` if you want AI wording. In Supabase, make sure **Authentication > Providers > Email** is on (turn "Confirm email" off while testing). Without the two Supabase settings the service is open to anyone.
-3. When it is live, open `https://<your-service>.onrender.com/app.html`. To use the console from GitHub Pages instead, set `API_URL` near the top of `site/app.html` to that address.
+## Supabase Google OAuth
 
-The free plan has no persistent disk, so the journal resets whenever the service restarts or redeploys. For real traders, attach a paid disk mounted at `/data`.
+In Supabase **Authentication → URL Configuration**:
 
-## What is real and what is not
+- Set the Site URL to the production Vercel URL.
+- Add the production Vercel URL and any preview URLs you intend to test to Redirect URLs.
+- Keep Google's OAuth redirect/callback URI set to the Supabase callback shown in **Authentication → Providers → Google**. Google redirects to Supabase first; Supabase then redirects to the Vercel app.
 
-- **Real:** the rules engine, NSE lot sizes, price bands, F&O ban list, expiries and charges, the agent team, the journal, login.
-- **Data:** NSE end-of-day files, refreshed every 6 hours from `nsearchives.nseindia.com` (a bundled snapshot is the fallback). There is **no live quote feed**; the trader types the price. A live feed needs a broker or data-vendor licence.
-- **AI:** only rewrites wording. Every number and every verdict level is computed in Python, and AI text containing a number the engine did not produce, or sounding like advice, is dropped (ADR 0003).
-- **Read-only:** no route places, changes or cancels an order. "Log as placed" is a note the trader makes after using their own broker.
+The frontend starts Google OAuth through Supabase and returns to the same Vercel page. Password sign-in and refresh also call Supabase directly.
 
-## Before launch
+## Data and runtime notes
 
-- Add the NSE trading holidays for the year to `HOLIDAYS` in `tradeguard/market.py` (only 25 Dec is in).
-- Confirm the SENSEX lot size in `BSE_INDEX` against the BSE circular.
-- Decide the "Resize to N" wording with the compliance open question in `docs/compliance.md`.
-- Test the AI path once with a real key (it is only tested against a fake transport).
+- Rules, trades and audit records are stored in Supabase, protected by the user's JWT and RLS.
+- The bundled NSE snapshot is read-only fallback data. Vercel functions are stateless; `/tmp` is only scratch space and must not be used for durable records.
+- NSE refresh is not a persistent background process in a serverless function. The app can still use its bundled snapshot; a scheduled refresh can be added separately if needed.
+- The API is same-origin with the website, so no separate Render host or cross-origin allowlist is needed.
+- Set `ANTHROPIC_API_KEY` only if AI wording is wanted. The rules engine remains responsible for every calculation and verdict.
+
+## Deploy
+
+Push changes to `main`; the linked Vercel project automatically builds and deploys. Check the deployment's build logs, then test:
+
+1. Open the production Vercel URL.
+2. Confirm `/api/health` returns status `ok` and `login_required: true`.
+3. Sign in with Google.
+4. Save a rule, refresh the page, and confirm the value persists.
+5. Create a test journal entry and verify it remains after refresh.
+
+There is no Render service or Docker host in this deployment.

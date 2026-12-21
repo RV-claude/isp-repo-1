@@ -1,7 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "installCommand": "",
-  "buildCommand": "",
-  "outputDirectory": "site"
+  "framework": "flask",
+  "functions": {
+    "app.py": {
+      "includeFiles": "{site/**,tradeguard/data/**}",
+      "maxDuration": 60
+    }
+  }
 }
