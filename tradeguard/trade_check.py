@@ -83,15 +83,17 @@ class TradeCheck:
         return Order(inst, _text(spec, "side"), _text(spec, "product"), number(spec, "quantity"),
                      number(spec, "price"), number(spec, "stop_loss", False), _text(spec, "exchange", inst.exchange))
 
-    def check(self, user: str, spec: object, account: Account, with_team: bool = True) -> dict:
+    def check(self, user: str, spec: object, account: Account, with_team: bool = True, preview: bool = False) -> dict:
+        """preview=True is for live as-you-type checks: engine wording, and nothing is written to the check log."""
         report = check(self.planned_trade(spec, account.now), account.rules, account.trades, account.now, self.market)
         out = report_view(report)
         out["data_as_of"] = self.market.as_of
         if with_team:
-            out["team"] = team.run_team(report, account.rules, account.trades, self.market, self.llm).as_dict()
+            out["team"] = team.run_team(report, account.rules, account.trades, self.market, None if preview else self.llm).as_dict()
         out["disclaimer"] = DISCLAIMER
-        out["audit_id"] = self.journal.log_check(user, account.now, report.level, spec,
-                                                 {k: out[k] for k in ("level", "risk", "safe_qty", "checks")})
+        if not preview:
+            out["audit_id"] = self.journal.log_check(user, account.now, report.level, spec,
+                                                     {k: out[k] for k in ("level", "risk", "safe_qty", "checks")})
         return out
 
     def note_placed(self, user: str, spec: object, account: Account) -> dict:

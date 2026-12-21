@@ -180,6 +180,8 @@ class App:
             if not isinstance(body, dict):
                 raise ApiError(400, "The request body must be a JSON object.")
         if path == "/api/instruments" and method == "GET":
+            if query.get("symbols"):
+                return {"results": self.market.quotes(query["symbols"][0].split(","))}
             return {"results": self.market.search((query.get("q") or [""])[0])}
         if path == "/api/rules":
             if method == "GET":
@@ -188,7 +190,7 @@ class App:
                 return {"rules": asdict(self.journal.set_rules(user, body))}
         if path == "/api/check" and method == "POST":
             return self.checks.check(user, body.get("order"), self.checks.account(user, self.clock()),
-                                     body.get("agents", True))
+                                     body.get("agents", True), bool(body.get("preview")))
         if path == "/api/trades":
             if method == "GET":
                 since = (query.get("since") or [""])[0]
