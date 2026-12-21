@@ -65,6 +65,15 @@ class Market:
                 res.append({"symbol": sym, "name": r["name"], "fno": True})
         return res[:limit]
 
+    def quotes(self, symbols: list[str], limit: int = 20) -> list[dict]:
+        """Reference closes (end-of-day) for a watchlist. Unknown symbols are skipped."""
+        out = []
+        for sym in [x.strip().upper() for x in symbols if x.strip()][:limit]:
+            r, px = self.s["eq"].get(sym), self.s["close"].get(sym)
+            if r:
+                out.append({"symbol": sym, "name": r["name"], "last_close": px[1] if px else None, "fno": sym in self.s["fo"]})
+        return out
+
     def is_fno(self, symbol: str) -> bool:
         return symbol in self.s["fo"] or symbol in BSE_INDEX
 

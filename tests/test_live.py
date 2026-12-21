@@ -173,3 +173,15 @@ def test_hs256_tokens_still_work_when_supabase_is_also_set(tmp_path):
     assert call(app, "GET", "/api/rules", headers={"Authorization": "Bearer " + jwt()})[0] == 200
     forged = jwt(secret="other")  # wrong signature must not fall through to the remote check
     assert call(app, "GET", "/api/rules", headers={"Authorization": "Bearer " + forged})[0] == 401
+
+
+def test_watchlist_quotes_are_reference_closes_and_skip_unknown_symbols(app):
+    r = call(app, "GET", "/api/instruments?symbols=reliance,NOSUCH,TCS")[1]["results"]
+    assert [x["symbol"] for x in r] == ["RELIANCE", "TCS"] and all(x["last_close"] > 0 for x in r)
+
+
+def test_preview_checks_write_nothing_to_the_check_log(app):
+    s, r = call(app, "POST", "/api/check", {"order": EQ, "preview": True})
+    assert s == 200 and r["level"] == "ok" and "audit_id" not in r and r["team"]["action"] == "OK to place"
+    assert call(app, "GET", "/api/audit")[1]["checks"] == []
+    assert call(app, "POST", "/api/check", {"order": EQ})[1]["audit_id"]

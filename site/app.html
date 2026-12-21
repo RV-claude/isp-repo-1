@@ -23,10 +23,13 @@ button:disabled{opacity:.5;cursor:wait}
 .ag{border-left:3px solid var(--line);padding:4px 12px;margin:10px 0;white-space:pre-wrap}
 small.mu,.mu{color:var(--mu)}#banner{padding:10px 24px;background:#2a2412;color:var(--warn);display:none}
 #sug div{padding:6px 10px;cursor:pointer;border-bottom:1px solid var(--line)}#sug div:hover{background:#1b2638}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1b2638;border:1px solid var(--line);color:var(--tx);padding:10px 16px;border-radius:99px;z-index:9;max-width:90vw;box-shadow:0 8px 30px #0008}#toast.bad{border-color:var(--bad);color:var(--bad)}
+.chip{font-size:12px;color:var(--mu);border:1px solid var(--line);border-radius:99px;padding:2px 10px;white-space:nowrap}.chip i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px}
+.ex{margin-top:10px}.ex button{margin:0;width:auto;padding:9px 16px}.cl{display:inline-flex;gap:6px;align-items:center}.cl input{width:150px;padding:5px 8px;min-height:0}.cl button{margin:0;width:auto;padding:5px 12px;min-height:0}
 #sug{background:#0e1420;border-radius:8px;position:absolute;z-index:3;left:0;right:0}.sw{position:relative}
 </style></head><body>
-<div id="banner"></div>
-<header><b>TradeGuard</b><span class="mu">Live check · explains, never advises, never places orders</span><span class="hr"><span id="who" class="mu"></span><a href="#" id="signout" hidden>Sign out</a><a href="./">← Home</a></span></header>
+<div id="banner"></div><div id="toast" hidden></div>
+<header><b>TradeGuard</b><span class="mu">Live check · explains, never advises, never places orders</span><span class="hr"><span id="status" class="chip" hidden></span><span id="who" class="mu"></span><a href="#" id="signout" hidden>Sign out</a><a href="broker-prototype.html">Broker-app prototype</a><a href="./">← Home</a></span></header>
 <div id="gate" hidden><div class="card"><h2>Sign in</h2><p class="mu" style="margin-top:0">Your rules and journal are saved to your own account.</p>
  <form id="gf"><label>Email</label><input id="gem" type="email" autocomplete="username" required><label>Password</label><input id="gpw" type="password" autocomplete="current-password" minlength="6" required>
  <div class="row"><button id="gin" type="submit">Sign in</button><button id="gup" type="button" class="s">Create account</button></div></form><div class="m" id="gm"></div></div></div>
@@ -50,45 +53,17 @@ small.mu,.mu{color:var(--mu)}#banner{padding:10px 24px;background:#2a2412;color:
  <div class="card"><h2>Your risk rules</h2><div id="rules"></div><button class="s" id="saveRules">Save rules</button></div>
 </section>
 <section>
- <div class="card" id="out"><h2>Result</h2><p class="mu">Fill in the trade and press Check.</p></div>
+ <div class="card" id="out"><h2>Result</h2><p class="mu">Fill in the trade and press Check.</p><div class="ex"><button class="s" id="example">Try an example (made-up trade)</button></div></div>
  <div class="card"><h2>Journal</h2><div id="jr" class="mu">Nothing yet.</div><button class="s" id="rev">Weekly review</button><div id="revout"></div></div>
 </section>
 </main>
+<script src="tg.js"></script>
 <script>
-const q=new URLSearchParams(location.search);
-// same origin when the backend serves this page; otherwise ?api=https://your-host
-const API_URL='https://tradeguard-5qoy.onrender.com'; // the hosted TradeGuard server; change it here if the service moves
-const API=(q.get('api')||API_URL||localStorage.getItem('tg_api')||(location.protocol==='file:'||location.hostname.endsWith('github.io')?'':location.origin)).replace(/\/$/,'');
-const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let SIGN=null,SES=JSON.parse(localStorage.getItem('tg_session')||'null'); // SIGN: where to sign in (from the server); SES: the signed-in session
-const saveSes=v=>{SES=v;v?localStorage.setItem('tg_session',JSON.stringify(v)):localStorage.removeItem('tg_session')};
-async function sb(path,body){ // a call to Supabase's own sign-in service; the password goes there, never to our server
-  const r=await fetch(SIGN.url+'/auth/v1'+path,{method:'POST',headers:{'content-type':'application/json',apikey:SIGN.anon_key},body:JSON.stringify(body)});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok) throw new Error(j.error_description||j.msg||j.message||'Sign-in failed');
-  return j;
-}
-const toSes=(j,email)=>({access:j.access_token,refresh:j.refresh_token,exp:Date.now()/1000+(j.expires_in||3600),email:j.user?.email||email});
-async function token(){
-  if(!SES) return '';
-  if(SES.exp-30<Date.now()/1000&&SIGN){try{saveSes(toSes(await sb('/token?grant_type=refresh_token',{refresh_token:SES.refresh}),SES.email))}catch{saveSes(null)}}
-  return SES?SES.access:'';
-}
-const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
-async function api(path,opt={}){
-  if(!API) throw new Error('No TradeGuard server is set. Open this page from your server, or add ?api=https://your-server to the address.');
-  const t=await token();
-  const r=await fetch(API+path,{...opt,headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})}});
-  const j=await r.json().catch(()=>({error:'Bad reply from server'}));
-  if(r.status===401){saveSes(null);const e=new Error(j.error||'Log in first.');e.auth=true;throw e}
-  if(!r.ok) throw new Error(j.error||('Error '+r.status));
-  return j;
-}
 const say=(el,msg)=>el.innerHTML=`<p class="bad">${esc(msg)}</p>`;
 const RULES=[['capital','Capital (₹)'],['max_daily_loss','Max daily loss (₹)'],['max_risk','Max risk per trade (₹)'],['max_pos_pct','Max position % of capital'],['max_trades','Max trades a day'],['cooldown','Cool-down after a loss (min)']];
 async function boot(){
   try{
-    const h=await api('/api/health');SIGN=h.sign_in;
+    const h=await api('/api/health');SIGN=h.sign_in;{const c=$('status');c.hidden=false;c.innerHTML=`<i></i>Market ${esc(String(h.session).toLowerCase())} · data as of ${esc(h.data_as_of)}${h.ai?' · AI wording on':''}`}
     if(h.login_required&&!SES) return gate();
     $('gate').hidden=true;document.querySelector('main').hidden=false;$('banner').style.display='none';
     if(SES){$('who').textContent=SES.email||'';$('signout').hidden=false}
@@ -99,8 +74,8 @@ async function boot(){
     {const f=document.createElement('form');f.style.cssText='display:flex;gap:8px;margin-top:8px';
       f.innerHTML='<input id="srv" placeholder="https://your-tradeguard-server" style="flex:1"><button style="width:auto;margin:0;padding:0 16px">Connect</button>';
       f.onsubmit=async ev=>{ev.preventDefault();const u=$('srv').value.trim().replace(/\/$/,'');
-        if(!/^https:\/\/|^http:\/\/localhost(:\d+)?$/.test(u)){alert('Use an https:// address.');return}
-        try{const r=await fetch(u+'/api/health');if(!(await r.json()).status)throw 0;localStorage.setItem('tg_api',u);location.reload()}catch{alert('That address did not answer as a TradeGuard server.')}};
+        if(!/^https:\/\/|^http:\/\/localhost(:\d+)?$/.test(u)){toast('Use an https:// address.',1);return}
+        try{const r=await fetch(u+'/api/health');if(!(await r.json()).status)throw 0;localStorage.setItem('tg_api',u);location.reload()}catch{toast('That address did not answer as a TradeGuard server.',1)}};
       b.appendChild(f)}}
 }
 function gate(msg){
@@ -122,7 +97,7 @@ $('gf').onsubmit=e=>{e.preventDefault();enter('in')};$('gup').onclick=()=>{if($(
 $('signout').onclick=e=>{e.preventDefault();saveSes(null);location.reload()};
 $('saveRules').onclick=async()=>{
   const body={};document.querySelectorAll('[data-r]').forEach(i=>body[i.dataset.r]=Number(i.value));
-  try{await api('/api/rules',{method:'PUT',body:JSON.stringify(body)});$('saveRules').textContent='Saved ✓';setTimeout(()=>$('saveRules').textContent='Save rules',1500)}catch(e){alert(e.message)}
+  try{await api('/api/rules',{method:'PUT',body:JSON.stringify(body)});$('saveRules').textContent='Saved ✓';toast('Your rules are saved.');setTimeout(()=>$('saveRules').textContent='Save rules',1500)}catch(e){toast(e.message,1)}
 };
 $('segment').onchange=()=>{const s=$('segment').value;$('fo').hidden=s==='EQ';$('strike').parentElement.hidden=s!=='OPT';$('option_type').parentElement.hidden=s!=='OPT';
   $('product').value=s==='EQ'?'MIS':'NRML';$('qlabel').textContent=s==='EQ'?'Quantity (shares)':'Quantity (lots)'};
@@ -156,16 +131,23 @@ function show(r){
   ${r.checks.map(c=>`<div class="chk"><span class="${c.level}">${ICON[c.level]}</span><div><b>${esc(c.name)}</b> <span class="mu">${esc(c.text)}</span></div></div>`).join('')}
   <button class="s" id="placed">I placed this order in my broker app → note it in my journal</button>
   <small class="mu">${esc(r.disclaimer)}</small>`;
-  $('placed').onclick=async()=>{try{await api('/api/trades',{method:'POST',body:JSON.stringify({order:last})});journal()}catch(e){alert(e.message)}};
+  $('placed').onclick=async()=>{$('placed').disabled=true;try{await api('/api/trades',{method:'POST',body:JSON.stringify({order:last})});$('placed').textContent='Noted in your journal ✓';toast('Noted in your journal.');journal()}catch(e){$('placed').disabled=false;toast(e.message,1)}};
 }
 async function journal(){
   try{const ts=(await api('/api/trades')).trades;
   $('jr').innerHTML=ts.length?ts.map(t=>`<div class="chk"><span>•</span><div>${esc(t.opened_at.slice(0,16).replace('T',' '))} · <b>${esc(t.name)}</b> ${esc(t.side)} ${t.qty} · risk ${inr(t.risk)} ·
    ${t.open?`<a href="#" data-c="${t.id}" class="warn">close with P&amp;L…</a>`:'P&L '+inr(t.pnl)}${t.overridden?' <span class="warn">· placed despite a warning</span>':''}</div></div>`).join(''):'Nothing yet.'}catch{}
 }
-$('jr').onclick=async e=>{const a=e.target.closest('[data-c]');if(!a)return;e.preventDefault();
-  const p=prompt('Profit or loss on this trade in ₹ (negative for a loss)');if(p===null||isNaN(Number(p)))return;
-  try{await api(`/api/trades/${a.dataset.c}/close`,{method:'POST',body:JSON.stringify({pnl:Number(p)})});journal()}catch(x){alert(x.message)}};
+$('jr').onclick=async e=>{
+  const a=e.target.closest('[data-c]');
+  if(a){e.preventDefault();a.outerHTML=`<span class="cl"><input type="number" step="0.01" placeholder="P&L ₹ (− for a loss)" data-pl="${a.dataset.c}"><button data-save="${a.dataset.c}">Save</button></span>`;$('jr').querySelector('[data-pl]').focus();return}
+  const sv=e.target.closest('[data-save]');if(!sv)return;
+  const v=$('jr').querySelector(`[data-pl="${sv.dataset.save}"]`).value;if(v===''||isNaN(Number(v))){toast('Type the profit or loss in rupees.',1);return}
+  try{await api(`/api/trades/${sv.dataset.save}/close`,{method:'POST',body:JSON.stringify({pnl:Number(v)})});toast('Trade closed.');journal()}catch(x){toast(x.message,1)}};
 $('rev').onclick=async()=>{try{const r=await api('/api/review');$('revout').innerHTML=`<div class="ag" style="white-space:pre-wrap">${esc(r.text||r.summary||JSON.stringify(r))}</div>`}catch(e){say($('revout'),e.message)}};
+$('example').onclick=()=>{ // a made-up trade, so a first visit shows the whole flow in one click
+  $('segment').value='EQ';$('segment').onchange();$('symbol').value='RELIANCE';$('side').value='BUY';$('product').value='MIS';
+  $('quantity').value=50;$('price').value=1240;$('stop_loss').value=1225;$('go').click()};
+document.querySelectorAll('section .card input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!i.closest('#rules')){e.preventDefault();$('sug').innerHTML='';$('go').click()}}));
 $('segment').onchange();boot();
 </script></body></html>
