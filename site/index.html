@@ -561,7 +561,7 @@ const CONFIG={
 const $=id=>document.getElementById(id);
 const CONFIGURED=!!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY);
 const PAGES=['home','how','trust','about','try','login'];
-const LIVE=/github\.io$|vercel\.app$|^localhost$/.test(location.hostname); // hosts where sign-in works
+const LIVE=/github\.io$|^tradeguard-liard\.vercel\.app$|^localhost$/.test(location.hostname); // hosts where sign-in works
 let session=JSON.parse(localStorage.getItem('tg_session')||'null'); // same saved sign-in the live console uses
 
 /* ---------- text from config ---------- */
@@ -650,10 +650,10 @@ $('loginLink').addEventListener('click',e=>{if(session){e.preventDefault();signO
 if(!LIVE){const a=$('loginLink');a.href='https://rv-claude.github.io/isp-repo-1/#login';a.target='_blank';a.rel='noopener'} // a preview cannot call Supabase: sign in on the real site
 $('gSign').addEventListener('click',()=>{location.href=CONFIG.SUPABASE_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)});
 let gErr='';(function(){ // coming back from Google: Supabase puts the sign-in in the address fragment
-  const p=new URLSearchParams(location.hash.slice(1)),t=p.get('access_token');
+  const p=new URLSearchParams(location.hash.slice(1)),t=p.get('access_token'),qe=new URLSearchParams(location.search).get('error_description');
   if(t){let email='';try{email=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch{}
-    keep({access_token:t,refresh_token:p.get('refresh_token'),expires_in:+p.get('expires_in')||3600},email);location.hash='#login'}
-  else if(p.get('error_description')){gErr=p.get('error_description');location.hash='#login'}})();
+    keep({access_token:t,refresh_token:p.get('refresh_token'),expires_in:+p.get('expires_in')||3600},email);history.replaceState(null,'',location.pathname+'#login')}
+  else if(p.get('error_description')||qe){gErr=p.get('error_description')||qe;history.replaceState(null,'',location.pathname+'#login')}})();
 authUI();route();if(gErr)say(gErr,'err');
 
 /* ---------- card tilt ---------- */

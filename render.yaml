@@ -10,7 +10,7 @@ services:
       - key: TRADEGUARD_DATA_DIR
         value: /data
       - key: TRADEGUARD_ALLOWED_ORIGINS
-        value: https://rv-claude.github.io
+        value: https://rv-claude.github.io,https://tradeguard-liard.vercel.app
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_ANON_KEY
