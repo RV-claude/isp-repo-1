@@ -112,6 +112,9 @@ def test_static_files_range_and_traversal(tmp_path):
     (tmp_path / "secret.json").write_text("{}")
     app = App(Config(tmp_path / "d", site), llm=None, clock=lambda: NOW)
     assert app.handle("GET", "/", {}, b"")[0] == 200
+    (site / "sub").mkdir()
+    (site / "sub" / "index.html").write_text("<p>sub</p>")
+    assert app.handle("GET", "/sub/", {}, b"")[2] == b"<p>sub</p>" and app.handle("GET", "/sub", {}, b"")[0] == 404
     s, h, b = app.handle("GET", "/film.mp4", {"Range": "bytes=10-19"}, b"")
     assert s == 206 and b == bytes(range(10, 20)) and h["Content-Range"] == "bytes 10-19/100"
     assert app.handle("GET", "/../secret.json", {}, b"")[0] == 404
