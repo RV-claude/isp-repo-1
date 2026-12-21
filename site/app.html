@@ -140,7 +140,7 @@ $('gg').onclick=async()=>{
   try{
     const {error}=await authClient.auth.signInWithOAuth({
       provider:'google',
-      options:{redirectTo:window.location.origin+'/app.html'}
+      options:{redirectTo:'https://isp-repo-1-six.vercel.app/app.html'}
     });
     if(error)throw error;
   }catch(e){m.className='m bad';m.textContent=e.message||'Could not start Google sign-in.';b.disabled=false}
