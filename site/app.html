@@ -63,9 +63,46 @@ small.mu,.mu{color:var(--mu)}#banner{padding:10px 24px;background:#2a2412;color:
 <script>
 const say=(el,msg)=>el.innerHTML=`<p class="bad">${esc(msg)}</p>`;
 const RULES=[['capital','Capital (₹)'],['max_daily_loss','Max daily loss (₹)'],['max_risk','Max risk per trade (₹)'],['max_pos_pct','Max position % of capital'],['max_trades','Max trades a day'],['cooldown','Cool-down after a loss (min)']];
+let authClient=null,authListenerReady=false;
+function syncSupabaseSession(session){
+  if(session?.access_token){
+    saveSes({access:session.access_token,refresh:session.refresh_token,
+      exp:session.expires_at||Date.now()/1000+3600,email:session.user?.email||''});
+  }else saveSes(null);
+}
+function showOAuthError(){
+  const p=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
+  const code=p.get('error')||h.get('error');
+  const detail=p.get('error_description')||h.get('error_description');
+  if(!code&&!detail)return;
+  const message=(detail||code||'Google sign-in failed').replace(/\\+/g,' ').replace(/_/g,' ');
+  $('gm').textContent=message;$('gm').className='m bad';
+  history.replaceState(null,'',location.pathname+location.search.split('?')[0]);
+}
+async function initSupabaseAuth(){
+  if(!SIGN?.url||!SIGN?.anon_key||!window.supabase?.createClient)return null;
+  if(!authClient)authClient=window.supabase.createClient(SIGN.url,SIGN.anon_key,{
+    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+  });
+  const {data,error}=await authClient.auth.getSession();
+  if(error)throw error;
+  syncSupabaseSession(data.session);
+  if(!authListenerReady){
+    authClient.auth.onAuthStateChange((event,session)=>{
+      syncSupabaseSession(session);
+      if(event==='SIGNED_IN')boot();
+      if(event==='SIGNED_OUT')gate('You have been signed out.');
+    });
+    authListenerReady=true;
+  }
+  return authClient;
+}
 async function boot(){
   try{
-    const h=await api('/api/health');SIGN=h.sign_in;{const c=$('status');c.hidden=false;c.innerHTML=`<i></i>Market ${esc(String(h.session).toLowerCase())} · data as of ${esc(h.data_as_of)}${h.ai?' · AI wording on':''}`}
+    const h=await api('/api/health');SIGN=h.sign_in;
+    await initSupabaseAuth();
+    showOAuthError();
+    {const c=$('status');c.hidden=false;c.innerHTML=`<i></i>Market ${esc(String(h.session).toLowerCase())} · data as of ${esc(h.data_as_of)}${h.ai?' · AI wording on':''}`}
     if(h.login_required&&!SES) return gate();
     $('gate').hidden=true;document.querySelector('main').hidden=false;$('banner').style.display='none';
     if(SES){$('who').textContent=SES.email||'';$('signout').hidden=false}
@@ -98,18 +135,21 @@ async function enter(kind){
 $('gf').onsubmit=e=>{e.preventDefault();enter('in')};$('gup').onclick=()=>{if($('gf').reportValidity())enter('up')};
 $('gg').onclick=async()=>{
   const b=$('gg'),m=$('gm');
-  if(!SIGN?.url||!SIGN?.anon_key){m.className='m bad';m.textContent='Google sign-in is not configured on the TradeGuard server.';return}
-  if(!window.supabase?.createClient){m.className='m bad';m.textContent='The sign-in library did not load. Refresh and try again.';return}
+  if(!authClient){m.className='m bad';m.textContent='The sign-in service is unavailable. Refresh and try again.';return}
   b.disabled=true;m.className='m';m.textContent='Connecting to Google…';
   try{
-    const client=window.supabase.createClient(SIGN.url,SIGN.anon_key,{auth:{flowType:'implicit',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false}});
-    const {data,error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,skipBrowserRedirect:true}});
+    const {error}=await authClient.auth.signInWithOAuth({
+      provider:'google',
+      options:{redirectTo:window.location.origin+'/app.html'}
+    });
     if(error)throw error;
-    if(!data?.url)throw new Error('Supabase did not return a Google sign-in URL.');
-    location.assign(data.url);
   }catch(e){m.className='m bad';m.textContent=e.message||'Could not start Google sign-in.';b.disabled=false}
 };
-$('signout').onclick=e=>{e.preventDefault();saveSes(null);location.reload()};
+$('signout').onclick=async e=>{
+  e.preventDefault();
+  if(authClient){const {error}=await authClient.auth.signOut();if(error){$('gm').textContent=error.message;return}}
+  saveSes(null);location.reload();
+};
 $('saveRules').onclick=async()=>{
   const body={};document.querySelectorAll('[data-r]').forEach(i=>body[i.dataset.r]=Number(i.value));
   try{await api('/api/rules',{method:'PUT',body:JSON.stringify(body)});$('saveRules').textContent='Saved ✓';toast('Your rules are saved.');setTimeout(()=>$('saveRules').textContent='Save rules',1500)}catch(e){toast(e.message,1)}
