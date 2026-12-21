@@ -215,7 +215,7 @@ class App:
         root = self.cfg.site_dir
         if root is None:
             raise ApiError(404, "No website is served here; use the /api routes.")
-        rel = "index.html" if path in ("", "/") else path.lstrip("/")
+        rel = path.lstrip("/") + ("index.html" if path.endswith("/") or not path else "")  # a folder serves its index.html
         f = (root / rel).resolve()
         if root.resolve() not in f.parents or f.suffix.lower() not in STATIC_TYPES or not f.is_file():
             raise ApiError(404, "Not found.")
