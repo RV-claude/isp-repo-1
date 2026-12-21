@@ -657,7 +657,7 @@ $('gSign').addEventListener('click',async()=>{
     if(!googleAuthClient)throw new Error('The sign-in library did not load. Refresh and try again.');
     const {error}=await googleAuthClient.auth.signInWithOAuth({
       provider:'google',
-      options:{redirectTo:window.location.origin+'/app.html'}
+      options:{redirectTo:'https://isp-repo-1-six.vercel.app/app.html'}
     });
     if(error)throw error;
   }catch(e){say(e.message||'Could not start Google sign-in.','err');b.disabled=false}
