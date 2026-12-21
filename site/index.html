@@ -489,6 +489,8 @@ Daily loss limit: you are down ₹7,623. If this stop is hit, the day's loss bec
   <p class="eyebrow">Log in</p>
   <h2 style="font-size:34px">Welcome to TradeGuard</h2>
   <p class="mute" id="authState" style="margin-top:10px"></p>
+  <button class="btn pri" type="button" id="gSign" style="margin-top:22px;width:100%">Continue with Google</button>
+  <p class="mute" style="text-align:center;margin:14px 0 0">or use email</p>
   <form id="authForm" novalidate>
     <label>Email<input class="field" id="au-email" type="email" autocomplete="email" required></label>
     <label>Password<input class="field" id="au-pass" type="password" autocomplete="current-password" minlength="6" required></label>
@@ -559,6 +561,7 @@ const CONFIG={
 const $=id=>document.getElementById(id);
 const CONFIGURED=!!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY);
 const PAGES=['home','how','trust','about','try','login'];
+const LIVE=/github\.io$|^tradeguard-liard\.vercel\.app$|^localhost$/.test(location.hostname); // hosts where sign-in works
 let session=JSON.parse(localStorage.getItem('tg_session')||'null'); // same saved sign-in the live console uses
 
 /* ---------- text from config ---------- */
@@ -627,7 +630,7 @@ function authUI(){
 function say(t,kind){const m=$('authMsg');m.textContent=t;m.className='msg '+(kind||'')}
 async function sbCall(path,body){ // the password goes to Supabase's own sign-in service, never to TradeGuard's server
   let r;try{r=await fetch(CONFIG.SUPABASE_URL+'/auth/v1'+path,{method:'POST',headers:{'content-type':'application/json',apikey:CONFIG.SUPABASE_ANON_KEY},body:JSON.stringify(body)})}
-  catch(e){const ok=/github\.io$|^localhost$/.test(location.hostname);throw new Error(ok?'Could not reach the sign-in service. Check your connection and try again.':'Sign-in does not work in this preview. Open https://rv-claude.github.io/isp-repo-1/ in your browser.')}
+  catch(e){const ok=LIVE;throw new Error(ok?'Could not reach the sign-in service. Check your connection and try again.':'Sign-in does not work in this preview. Open https://rv-claude.github.io/isp-repo-1/ in your browser.')}
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'Sign-in failed.');
   return j;
@@ -644,8 +647,14 @@ $('signUp').addEventListener('click',async()=>{
 function signOut(){session=null;localStorage.removeItem('tg_session');authUI();route()}
 $('signOut').addEventListener('click',signOut);
 $('loginLink').addEventListener('click',e=>{if(session){e.preventDefault();signOut()}});
-if(!/github\.io$|^localhost$/.test(location.hostname)){const a=$('loginLink');a.href='https://rv-claude.github.io/isp-repo-1/#login';a.target='_blank';a.rel='noopener'} // a preview cannot call Supabase: sign in on the real site
-authUI();route();
+if(!LIVE){const a=$('loginLink');a.href='https://rv-claude.github.io/isp-repo-1/#login';a.target='_blank';a.rel='noopener'} // a preview cannot call Supabase: sign in on the real site
+$('gSign').addEventListener('click',()=>{location.href=CONFIG.SUPABASE_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)});
+let gErr='';(function(){ // coming back from Google: Supabase puts the sign-in in the address fragment
+  const p=new URLSearchParams(location.hash.slice(1)),t=p.get('access_token'),qe=new URLSearchParams(location.search).get('error_description');
+  if(t){let email='';try{email=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch{}
+    keep({access_token:t,refresh_token:p.get('refresh_token'),expires_in:+p.get('expires_in')||3600},email);history.replaceState(null,'',location.pathname+'#login')}
+  else if(p.get('error_description')||qe){gErr=p.get('error_description')||qe;history.replaceState(null,'',location.pathname+'#login')}})();
+authUI();route();if(gErr)say(gErr,'err');
 
 /* ---------- card tilt ---------- */
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
