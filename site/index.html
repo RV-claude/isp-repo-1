@@ -505,6 +505,7 @@ Daily loss limit: you are down ₹7,623. If this stop is hit, the day's loss bec
 <footer><div class="wrap">TradeGuard is a student project by team BigBulls. Not financial advice. It does not recommend securities or place trades. All figures in the demo are sample data or NSE end-of-day files.</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* Loss chart: synthetic day from the prototype's sample trader. 09:15 to 11:05, a ₹6,150 loss at 10:43 takes the day to ₹7,623. */
 (function(){const el=document.getElementById('lc');if(!el)return;
@@ -560,6 +561,7 @@ const CONFIG={
 };
 const $=id=>document.getElementById(id);
 const CONFIGURED=!!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY);
+const googleAuthClient=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
 const PAGES=['home','how','trust','about','try','login'];
 const LIVE=/^isp-repo-1-six\.vercel\.app$|^isp-repo-1-mupdyjkwp-ispclaude20-7113\.vercel\.app$|^localhost$/.test(location.hostname); // hosts where sign-in works
 let session=JSON.parse(localStorage.getItem('tg_session')||'null'); // same saved sign-in the live console uses
@@ -648,16 +650,18 @@ $('signUp').addEventListener('click',async()=>{
 function signOut(){session=null;localStorage.removeItem('tg_session');authUI();route()}
 $('signOut').addEventListener('click',signOut);
 $('loginLink').addEventListener('click',e=>{if(session){e.preventDefault();signOut()}});
-// Supabase sign-in is served by the live console on this same Vercel deployment.
-$('gSign').addEventListener('click',()=>{sessionStorage.setItem('tg_google_return',location.pathname+location.search+'#login');location.href=new URL('app.html',location.href).href});
-let gErr='';(function(){ // coming back from Google: capture the token on the app page before returning to this page
-  const qe=new URLSearchParams(location.search).get('error_description');
-  if(syncSessionFromHash())return;
-  if(qe){gErr=qe;history.replaceState(null,'',location.pathname+'#login')}
-  const back=sessionStorage.getItem('tg_google_return');
-  if(back){sessionStorage.removeItem('tg_google_return');location.replace(back)}
-})();
-authUI();route();if(gErr)say(gErr,'err');
+// Start Google OAuth directly from the landing-page sign-in screen.
+$('gSign').addEventListener('click',async()=>{
+  const b=$('gSign');b.disabled=true;say('Connecting to Google…');
+  try{
+    const {error}=await googleAuthClient.auth.signInWithOAuth({
+      provider:'google',
+      options:{redirectTo:window.location.origin+'/app.html'}
+    });
+    if(error)throw error;
+  }catch(e){say(e.message||'Could not start Google sign-in.','err');b.disabled=false}
+});
+authUI();route();
 
 /* ---------- card tilt ---------- */
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
