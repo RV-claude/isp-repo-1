@@ -3,13 +3,14 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "PROTOTYPE: TradeGuard inside a mock broker app (React + TypeScript). `npm run build` writes ../site/broker/.",
+  "description": "PROTOTYPE: TradeGuard inside a mock broker app (React + TypeScript). `npm run build` writes ../site/.",
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

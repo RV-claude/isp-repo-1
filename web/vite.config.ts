@@ -1,9 +1,13 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// base "./" so the built page works under /isp-repo-1/broker/ on GitHub Pages and inside an artifact.
+// base "./" so pages work under /isp-repo-1/ on GitHub Pages. Each *.html here is a tiny mount shell for one React page.
 export default defineConfig({
   plugins: [react()],
   base: "./",
-  build: { outDir: "../site/broker", emptyOutDir: true },
+  build: {
+    outDir: "../site",
+    emptyOutDir: false,
+    rollupOptions: { input: { app: "app.html", broker: "broker/index.html" } },
+  },
 });
