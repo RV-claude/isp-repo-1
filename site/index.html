@@ -561,7 +561,7 @@ const CONFIG={
 };
 const $=id=>document.getElementById(id);
 const CONFIGURED=!!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY);
-const googleAuthClient=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
+const googleAuthClient=window.supabase?.createClient?window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY):null;
 const PAGES=['home','how','trust','about','try','login'];
 const LIVE=/^isp-repo-1-six\.vercel\.app$|^isp-repo-1-mupdyjkwp-ispclaude20-7113\.vercel\.app$|^localhost$/.test(location.hostname); // hosts where sign-in works
 let session=JSON.parse(localStorage.getItem('tg_session')||'null'); // same saved sign-in the live console uses
@@ -654,6 +654,7 @@ $('loginLink').addEventListener('click',e=>{if(session){e.preventDefault();signO
 $('gSign').addEventListener('click',async()=>{
   const b=$('gSign');b.disabled=true;say('Connecting to Google…');
   try{
+    if(!googleAuthClient)throw new Error('The sign-in library did not load. Refresh and try again.');
     const {error}=await googleAuthClient.auth.signInWithOAuth({
       provider:'google',
       options:{redirectTo:window.location.origin+'/app.html'}
