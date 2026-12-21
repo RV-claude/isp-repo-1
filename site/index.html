@@ -489,20 +489,24 @@ Daily loss limit: you are down ₹7,623. If this stop is hit, the day's loss bec
   <p class="eyebrow">Log in</p>
   <h2 style="font-size:34px">Welcome to TradeGuard</h2>
   <p class="mute" id="authState" style="margin-top:10px"></p>
+  <button class="btn pri" type="button" id="gSign" style="margin-top:22px;width:100%">Continue with Google</button>
+  <p class="mute" style="text-align:center;margin:14px 0 0">or use email</p>
   <form id="authForm" novalidate>
     <label>Email<input class="field" id="au-email" type="email" autocomplete="email" required></label>
     <label>Password<input class="field" id="au-pass" type="password" autocomplete="current-password" minlength="6" required></label>
     <div class="cta-row" style="margin:0"><button class="btn pri" type="submit" id="signIn">Log in</button><button class="btn" type="button" id="signUp">Create account</button></div>
     <p class="msg" id="authMsg" role="status"></p>
   </form>
-  <div id="signedIn" hidden><p>Signed in as <b id="who"></b>.</p><div class="cta-row"><a class="btn pri" href="app.html">Open the live console</a><a class="btn" href="#home">Go to the site</a><button class="btn" type="button" id="signOut">Log out</button></div></div>
+  <div id="signedIn" hidden><p>Signed in as <b id="who"></b>.</p><div class="cta-row"><a class="btn pri" href="#dashboard">Open your dashboard</a><a class="btn" href="#home">Explore the website</a><button class="btn" type="button" id="signOut">Log out</button></div></div>
   <p class="cap" style="text-align:left;margin-top:18px">Sign-in uses Supabase Auth. Use a throwaway email and password for the expo. Never reuse a real bank or broker password.</p>
 </div></div></section>
+<section class="page" id="p-dashboard" hidden><div class="wrap"><p class="eyebrow">Your workspace</p><h2 style="font-size:clamp(30px,4vw,48px)">TradeGuard live dashboard</h2><p class="lead">Your original TradeGuard website stays here. Use the dashboard below to check trades, manage risk rules and review your journal.</p><div class="card" style="padding:0;overflow:hidden;margin-top:28px"><iframe id="accountDashboard" data-src="app.html" title="TradeGuard live dashboard" style="display:block;width:100%;height:1100px;border:0;background:#000" loading="lazy"></iframe></div><p class="cap" style="margin-top:14px"><a href="#home">← Back to the full website</a></p></div></section>
 </main>
 
 <footer><div class="wrap">TradeGuard is a student project by team BigBulls. Not financial advice. It does not recommend securities or place trades. All figures in the demo are sample data or NSE end-of-day files.</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* Loss chart: synthetic day from the prototype's sample trader. 09:15 to 11:05, a ₹6,150 loss at 10:43 takes the day to ₹7,623. */
 (function(){const el=document.getElementById('lc');if(!el)return;
@@ -546,19 +550,21 @@ let lw=0;new ResizeObserver(()=>{if(el.clientWidth&&el.clientWidth!==lw){lw=el.c
 <script>
 /* ===== CONFIG: fill these in before the expo. The Supabase anon key is a public client key; never put a service_role key here. ===== */
 const CONFIG={
-  SUPABASE_URL:'https://uxeksgzcfjgoqdvalqtl.supabase.co',
-  SUPABASE_ANON_KEY:'sb_publishable_iUTl5ajNrZExtFRfS0eLGA_e5JkjeEA', // publishable key: public by design, safe in a web page
+  SUPABASE_URL:'https://xyoovrvsimuppirqltex.supabase.co',
+  SUPABASE_ANON_KEY:'sb_publishable_JvHP8SL0FzXB-947BJulkg_HB9hrK5I', // publishable key: public by design, safe in a web page
   REQUIRE_LOGIN:false,    // true hides the whole site until sign-in; false keeps it open and sign-in unlocks the live console
   BOOTH:'',               // e.g. 'B12'
   TEAM_EMAIL:'',          // team contact email
-  SITE_URL:'https://claude.ai/artifact/UKb25X735iwnLyDbhMembs',            // the public address of this site, used for the QR code
-  REPO:'https://github.com/ispclaude25-ux/repo-3',
+  SITE_URL:'https://isp-repo-1-six.vercel.app/',            // the public address of this site, used for the QR code
+  REPO:'https://github.com/RV-claude/isp-repo-1',
   DEMO:'https://claude.ai/artifact/3LNe8V2TWNMrpj4sboSSnm',
   SLIDES:'https://claude.ai/artifact/EgTFXfRYTRyHkGprJTwjER'
 };
 const $=id=>document.getElementById(id);
 const CONFIGURED=!!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY);
-const PAGES=['home','how','trust','about','try','login'];
+const googleAuthClient=window.supabase?.createClient?window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY):null;
+const PAGES=['home','how','trust','about','try','login','dashboard'];
+const LIVE=/^isp-repo-1-six\.vercel\.app$|^isp-repo-1-mupdyjkwp-ispclaude20-7113\.vercel\.app$|^localhost$/.test(location.hostname); // hosts where sign-in works
 let session=JSON.parse(localStorage.getItem('tg_session')||'null'); // same saved sign-in the live console uses
 
 /* ---------- text from config ---------- */
@@ -606,12 +612,13 @@ function gated(){return CONFIGURED&&CONFIG.REQUIRE_LOGIN&&!session}
 let prev='';
 function route(){
   let h=location.hash.slice(1);if(!PAGES.includes(h))h='home';if(gated()&&h!=='login')h='login';
-  const wasHome=!$('p-home').hidden,pg=h==='login'?'login':'home';
-  ['home','login'].forEach(p=>{$('p-'+p).hidden=p!==pg});document.body.dataset.p=h;
+  const wasHome=!$('p-home').hidden,pg=h==='login'?'login':'home',dashboard=h==='dashboard';
+  $('p-home').hidden=pg!=='home';$('p-login').hidden=pg!=='login';$('p-dashboard').hidden=!dashboard;
+  document.body.dataset.p=h;
   if(pg==='home'){const f=$('demoFrame');if(!f.src)f.src=f.dataset.src}
   prev=h;
   document.querySelectorAll('#nav a').forEach(a=>{const on=a.dataset.p===(pg==='login'?'login':h);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.hidden=gated()&&a.dataset.p!=='login'});
-  if(pg==='home'&&window.reelCtl)reelCtl.go(h,wasHome);else window.scrollTo(0,0);
+  if(dashboard){const d=$('accountDashboard');if(!d.src)d.src=d.dataset.src;window.scrollTo(0,0)}else if(pg==='home'&&window.reelCtl)reelCtl.go(h,wasHome);else window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
@@ -627,12 +634,13 @@ function authUI(){
 function say(t,kind){const m=$('authMsg');m.textContent=t;m.className='msg '+(kind||'')}
 async function sbCall(path,body){ // the password goes to Supabase's own sign-in service, never to TradeGuard's server
   let r;try{r=await fetch(CONFIG.SUPABASE_URL+'/auth/v1'+path,{method:'POST',headers:{'content-type':'application/json',apikey:CONFIG.SUPABASE_ANON_KEY},body:JSON.stringify(body)})}
-  catch(e){const ok=/github\.io$|^localhost$/.test(location.hostname);throw new Error(ok?'Could not reach the sign-in service. Check your connection and try again.':'Sign-in does not work in this preview. Open https://rv-claude.github.io/isp-repo-1/ in your browser.')}
+  catch(e){const ok=LIVE;throw new Error(ok?'Could not reach the sign-in service. Check your connection and try again.':'Sign-in does not work in this preview. Open https://rv-claude.github.io/isp-repo-1/ in your browser.')}
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'Sign-in failed.');
   return j;
 }
 function keep(j,email){session={access:j.access_token,refresh:j.refresh_token,exp:Date.now()/1000+(j.expires_in||3600),email:j.user&&j.user.email||email};localStorage.setItem('tg_session',JSON.stringify(session))}
+function syncSessionFromHash(){const p=new URLSearchParams(location.hash.slice(1)),t=p.get('access_token');if(!t)return false;let email='';try{email=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch{}keep({access_token:t,refresh_token:p.get('refresh_token'),expires_in:+p.get('expires_in')||3600},email);history.replaceState(null,'',location.pathname+location.search+'#login');return true}
 function creds(){const email=$('au-email').value.trim(),password=$('au-pass').value;
   if(!email||password.length<6){say('Enter your email and a password of at least 6 characters.','err');return null}return{email,password}}
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();
@@ -644,8 +652,19 @@ $('signUp').addEventListener('click',async()=>{
 function signOut(){session=null;localStorage.removeItem('tg_session');authUI();route()}
 $('signOut').addEventListener('click',signOut);
 $('loginLink').addEventListener('click',e=>{if(session){e.preventDefault();signOut()}});
-if(!/github\.io$|^localhost$/.test(location.hostname)){const a=$('loginLink');a.href='https://rv-claude.github.io/isp-repo-1/#login';a.target='_blank';a.rel='noopener'} // a preview cannot call Supabase: sign in on the real site
-authUI();route();
+// Start Google OAuth directly from the landing-page sign-in screen.
+$('gSign').addEventListener('click',async()=>{
+  const b=$('gSign');b.disabled=true;say('Connecting to Google…');
+  try{
+    if(!googleAuthClient)throw new Error('The sign-in library did not load. Refresh and try again.');
+    const {error}=await googleAuthClient.auth.signInWithOAuth({
+      provider:'google',
+      options:{redirectTo:'https://isp-repo-1-six.vercel.app/'}
+    });
+    if(error)throw error;
+  }catch(e){say(e.message||'Could not start Google sign-in.','err');b.disabled=false}
+});
+syncSessionFromHash();authUI();route();
 
 /* ---------- card tilt ---------- */
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
