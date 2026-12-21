@@ -64,18 +64,18 @@ small.mu,.mu{color:var(--mu)}#banner{padding:10px 24px;background:#2a2412;color:
 const say=(el,msg)=>el.innerHTML=`<p class="bad">${esc(msg)}</p>`;
 const RULES=[['capital','Capital (₹)'],['max_daily_loss','Max daily loss (₹)'],['max_risk','Max risk per trade (₹)'],['max_pos_pct','Max position % of capital'],['max_trades','Max trades a day'],['cooldown','Cool-down after a loss (min)']];
 let authClient=null,authListenerReady=false;
-function syncSupabaseSession(session){
+function syncSupabaseSession(session,clearIfMissing=false){
   if(session?.access_token){
     saveSes({access:session.access_token,refresh:session.refresh_token,
       exp:session.expires_at||Date.now()/1000+3600,email:session.user?.email||''});
-  }else saveSes(null);
+  }else if(clearIfMissing)saveSes(null);
 }
 function showOAuthError(){
   const p=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
   const code=p.get('error')||h.get('error');
   const detail=p.get('error_description')||h.get('error_description');
   if(!code&&!detail)return;
-  const message=(detail||code||'Google sign-in failed').replace(/\\+/g,' ').replace(/_/g,' ');
+  const message=(detail||code||'Google sign-in failed').replace(/\+/g,' ').replace(/_/g,' ');
   $('gm').textContent=message;$('gm').className='m bad';
   history.replaceState(null,'',location.pathname+location.search.split('?')[0]);
 }
@@ -86,10 +86,10 @@ async function initSupabaseAuth(){
   });
   const {data,error}=await authClient.auth.getSession();
   if(error)throw error;
-  syncSupabaseSession(data.session);
+  syncSupabaseSession(data.session,false);
   if(!authListenerReady){
     authClient.auth.onAuthStateChange((event,session)=>{
-      syncSupabaseSession(session);
+       syncSupabaseSession(session,event==='SIGNED_OUT');
       if(event==='SIGNED_IN')boot();
       if(event==='SIGNED_OUT')gate('You have been signed out.');
     });
