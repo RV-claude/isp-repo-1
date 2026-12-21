@@ -88,7 +88,7 @@ def test_a_missing_token_or_missing_tables_is_a_clear_error_not_a_crash():
         j.rules(Caller("ann", "tok-ann"))
         raise AssertionError("expected StoreError")
     except StoreError as err:
-        assert "supabase.sql" in str(err)
+        assert "supabase.sql" in str(err) and "404" in str(err)
 
 
 def test_the_whole_api_keeps_its_data_in_supabase(tmp_path):
