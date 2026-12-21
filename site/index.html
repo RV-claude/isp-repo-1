@@ -666,7 +666,7 @@ addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;o.style.set
 const $=i=>document.getElementById(i),reel=$('reel'),rs=$('rs'),film=$('film'),cam=$('cam'),cam2=$('cam2'),f=$('demoFrame'),hero=$('hero'),scr=$('scr'),fin=$('fin'),cue=$('cue'),dcap=$('dcap'),last=$('lastimg'),hdr=document.querySelector('header.top'),glass=cam2.querySelector('.tvglass'),occ=cam2.querySelector('.occ');
 const W=1280,H=720,Q=[[526,244],[769,244],[769,370],[526,370]],P_VID=.7,P_ZOOM=.7,P_END=.95,SEC={home:0,how:.18,trust:.375,about:.57,try:.95},CH=[...document.querySelectorAll('.ch')].map(e=>({e,a:+e.dataset.a,b:+e.dataset.b}));
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=t=>{t=clamp(t);return t*t*(3-2*t)},eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-let curSec='',fx=false,tgt=0,cur=0,raf=0,lastT=-1,pt=0;
+let curSec='',fx=false,tgt=0,cur=0,raf=0,lastT=-1,pt=0,read=0;
 function mat(w,h,d){const s=[[0,0],[w,0],[w,h],[0,h]],A=[],b=[];
   for(let i=0;i<4;i++){const[x,y]=s[i],[u,v]=d[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
   for(let i=0;i<8;i++){let m=i;for(let r=i+1;r<8;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];
@@ -681,8 +681,14 @@ function setMode(){fx=mode();document.body.classList.toggle('nofx',!fx);
   if(narrow())document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px');else document.documentElement.style.removeProperty('--hh');
   const da=dcap.querySelector('a');da.textContent=narrow()?'Open the full demo':'Open in a new tab';da.target=narrow()?'_self':'_blank';
   cue.firstElementChild.textContent=matchMedia('(hover:none)').matches?'Swipe up':'Scroll';
-  if(!fx){[cam,cam2,hero,f,scr,fin,cue,dcap,...CH.map(c=>c.e)].forEach(e=>e.style.cssText='');f.style.width=f.style.height='';lastT=-1}else schedule(true)}
-const span=()=>Math.max(1,reel.offsetHeight-rs.offsetHeight);
+  if(!fx){[cam,cam2,hero,f,scr,fin,cue,dcap,...CH.map(c=>c.e)].forEach(e=>e.style.cssText='');f.style.width=f.style.height='';lastT=-1}else schedule(true);measure()}
+const span=()=>Math.max(1,reel.offsetHeight-read-rs.offsetHeight); // the camera move; the extra scroll after it is for reading the demo
+const idoc=()=>{try{return f.contentDocument&&f.contentDocument.documentElement}catch(e){return null}};
+/* The demo has no scrollbar of its own: whatever does not fit in the frame becomes extra page scroll, which scrolls the demo. */
+function measure(){const d=idoc();let r=0;
+  if(d){d.style.overflow=fx?'hidden':'';if(fx)r=Math.min(8000,Math.max(0,Math.ceil(d.scrollHeight-(parseFloat(f.style.height)||f.offsetHeight))))}
+  if(Math.abs(r-read)>2){read=r;reel.style.height=r&&fx?`calc(880vh + ${r}px)`:'';schedule(true)}}
+f.addEventListener('load',()=>{measure();try{new ResizeObserver(measure).observe(f.contentDocument.body)}catch(e){}});
 const prog=()=>clamp(-reel.getBoundingClientRect().top/span());
 function draw(p){
   const vw=innerWidth,sh=rs.clientHeight,sc=Math.max(vw/W,sh/H),ox=(vw-W*sc)/2,oy=(sh-H*sc)/2;
@@ -710,6 +716,7 @@ function draw(p){
     f.style.filter=m>=.999?'none':`brightness(${.72+.28*m}) contrast(${1.06-.06*m}) saturate(${1.15-.15*m})`;
     f.style.borderRadius=(14*m)+'px'}
   glass.style.opacity=occ.style.opacity=fi*(1-m);
+  if(read){const d=idoc();if(d)d.scrollTop=clamp((-reel.getBoundingClientRect().top-span())/read)*read}
   f.style.pointerEvents=u>=.999&&!narrow()?'auto':'none';
   dcap.style.opacity=sm((u-.92)/.08);
   for(const c of CH){const i=sm((p-c.a)/.03),o=1-sm((p-c.b+.03)/.03),v=i*o;
