@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TradeGuard · Live check</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0b0f17;--card:#131a26;--line:#243049;--tx:#e8edf6;--mu:#8c9ab3;--ok:#2fbf71;--info:#4aa3ff;--warn:#f0b429;--bad:#ef5350;--ac:#7c9cff}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif}
@@ -95,7 +96,19 @@ async function enter(kind){
   }catch(e){m.className='m bad';m.textContent=e.message}
 }
 $('gf').onsubmit=e=>{e.preventDefault();enter('in')};$('gup').onclick=()=>{if($('gf').reportValidity())enter('up')};
-$('gg').onclick=()=>{location.href=SIGN.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)};
+$('gg').onclick=async()=>{
+  const b=$('gg'),m=$('gm');
+  if(!SIGN?.url||!SIGN?.anon_key){m.className='m bad';m.textContent='Google sign-in is not configured on the TradeGuard server.';return}
+  if(!window.supabase?.createClient){m.className='m bad';m.textContent='The sign-in library did not load. Refresh and try again.';return}
+  b.disabled=true;m.className='m';m.textContent='Connecting to Google…';
+  try{
+    const client=window.supabase.createClient(SIGN.url,SIGN.anon_key,{auth:{flowType:'implicit',detectSessionInUrl:false,persistSession:false,autoRefreshToken:false}});
+    const {data,error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,skipBrowserRedirect:true}});
+    if(error)throw error;
+    if(!data?.url)throw new Error('Supabase did not return a Google sign-in URL.');
+    location.assign(data.url);
+  }catch(e){m.className='m bad';m.textContent=e.message||'Could not start Google sign-in.';b.disabled=false}
+};
 $('signout').onclick=e=>{e.preventDefault();saveSes(null);location.reload()};
 $('saveRules').onclick=async()=>{
   const body={};document.querySelectorAll('[data-r]').forEach(i=>body[i.dataset.r]=Number(i.value));
