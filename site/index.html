@@ -636,6 +636,7 @@ async function sbCall(path,body){ // the password goes to Supabase's own sign-in
   return j;
 }
 function keep(j,email){session={access:j.access_token,refresh:j.refresh_token,exp:Date.now()/1000+(j.expires_in||3600),email:j.user&&j.user.email||email};localStorage.setItem('tg_session',JSON.stringify(session))}
+function syncSessionFromHash(){const p=new URLSearchParams(location.hash.slice(1)),t=p.get('access_token');if(!t)return false;let email='';try{email=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch{}keep({access_token:t,refresh_token:p.get('refresh_token'),expires_in:+p.get('expires_in')||3600},email);history.replaceState(null,'',location.pathname+location.search+'#login');return true}
 function creds(){const email=$('au-email').value.trim(),password=$('au-pass').value;
   if(!email||password.length<6){say('Enter your email and a password of at least 6 characters.','err');return null}return{email,password}}
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();
@@ -648,12 +649,14 @@ function signOut(){session=null;localStorage.removeItem('tg_session');authUI();r
 $('signOut').addEventListener('click',signOut);
 $('loginLink').addEventListener('click',e=>{if(session){e.preventDefault();signOut()}});
 // Supabase sign-in is served by the live console on this same Vercel deployment.
-$('gSign').addEventListener('click',()=>{location.href=new URL('app.html',location.href).href});
-let gErr='';(function(){ // coming back from Google: Supabase puts the sign-in in the address fragment
-  const p=new URLSearchParams(location.hash.slice(1)),t=p.get('access_token'),qe=new URLSearchParams(location.search).get('error_description');
-  if(t){let email='';try{email=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch{}
-    keep({access_token:t,refresh_token:p.get('refresh_token'),expires_in:+p.get('expires_in')||3600},email);history.replaceState(null,'',location.pathname+'#login')}
-  else if(p.get('error_description')||qe){gErr=p.get('error_description')||qe;history.replaceState(null,'',location.pathname+'#login')}})();
+$('gSign').addEventListener('click',()=>{sessionStorage.setItem('tg_google_return',location.pathname+location.search+'#login');location.href=new URL('app.html',location.href).href});
+let gErr='';(function(){ // coming back from Google: capture the token on the app page before returning to this page
+  const qe=new URLSearchParams(location.search).get('error_description');
+  if(syncSessionFromHash())return;
+  if(qe){gErr=qe;history.replaceState(null,'',location.pathname+'#login')}
+  const back=sessionStorage.getItem('tg_google_return');
+  if(back){sessionStorage.removeItem('tg_google_return');location.replace(back)}
+})();
 authUI();route();if(gErr)say(gErr,'err');
 
 /* ---------- card tilt ---------- */
