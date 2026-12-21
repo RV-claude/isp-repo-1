@@ -32,7 +32,8 @@ small.mu,.mu{color:var(--mu)}#banner{padding:10px 24px;background:#2a2412;color:
 <header><b>TradeGuard</b><span class="mu">Live check · explains, never advises, never places orders</span><span class="hr"><span id="status" class="chip" hidden></span><span id="who" class="mu"></span><a href="#" id="signout" hidden>Sign out</a><a href="broker-prototype.html">Broker-app prototype</a><a href="./">← Home</a></span></header>
 <div id="gate" hidden><div class="card"><h2>Sign in</h2><p class="mu" style="margin-top:0">Your rules and journal are saved to your own account.</p>
  <form id="gf"><label>Email</label><input id="gem" type="email" autocomplete="username" required><label>Password</label><input id="gpw" type="password" autocomplete="current-password" minlength="6" required>
- <div class="row"><button id="gin" type="submit">Sign in</button><button id="gup" type="button" class="s">Create account</button></div></form><div class="m" id="gm"></div></div></div>
+ <div class="row"><button id="gin" type="submit">Sign in</button><button id="gup" type="button" class="s">Create account</button></div>
+ <div class="row"><button id="gg" type="button" class="s">Continue with Google</button></div></form><div class="m" id="gm"></div></div></div>
 <main>
 <section>
  <div class="card"><h2>Planned trade</h2>
@@ -94,6 +95,7 @@ async function enter(kind){
   }catch(e){m.className='m bad';m.textContent=e.message}
 }
 $('gf').onsubmit=e=>{e.preventDefault();enter('in')};$('gup').onclick=()=>{if($('gf').reportValidity())enter('up')};
+$('gg').onclick=()=>{location.href=SIGN.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)};
 $('signout').onclick=e=>{e.preventDefault();saveSes(null);location.reload()};
 $('saveRules').onclick=async()=>{
   const body={};document.querySelectorAll('[data-r]').forEach(i=>body[i.dataset.r]=Number(i.value));

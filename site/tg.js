@@ -6,6 +6,9 @@ const API=(q.get('api')||API_URL||localStorage.getItem('tg_api')||(location.prot
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let SIGN=null,SES=JSON.parse(localStorage.getItem('tg_session')||'null'); // SIGN: where to sign in (from the server); SES: the signed-in session
 const saveSes=v=>{SES=v;v?localStorage.setItem('tg_session',JSON.stringify(v)):localStorage.removeItem('tg_session')};
+{const p=new URLSearchParams(location.hash.slice(1)),t=p.get('access_token'); // coming back from Google sign-in
+  if(t){let email='';try{email=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch{}
+    saveSes({access:t,refresh:p.get('refresh_token'),exp:Date.now()/1000+(+p.get('expires_in')||3600),email});history.replaceState(null,'',location.pathname+location.search)}}
 async function sb(path,body){ // a call to Supabase's own sign-in service; the password goes there, never to our server
   const r=await fetch(SIGN.url+'/auth/v1'+path,{method:'POST',headers:{'content-type':'application/json',apikey:SIGN.anon_key},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
