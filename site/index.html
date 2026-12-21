@@ -548,20 +548,20 @@ let lw=0;new ResizeObserver(()=>{if(el.clientWidth&&el.clientWidth!==lw){lw=el.c
 <script>
 /* ===== CONFIG: fill these in before the expo. The Supabase anon key is a public client key; never put a service_role key here. ===== */
 const CONFIG={
-  SUPABASE_URL:'https://uxeksgzcfjgoqdvalqtl.supabase.co',
-  SUPABASE_ANON_KEY:'sb_publishable_iUTl5ajNrZExtFRfS0eLGA_e5JkjeEA', // publishable key: public by design, safe in a web page
+  SUPABASE_URL:'https://xyoovrvsimuppirqltex.supabase.co',
+  SUPABASE_ANON_KEY:'sb_publishable_JvHP8SL0FzXB-947BJulkg_HB9hrK5I', // publishable key: public by design, safe in a web page
   REQUIRE_LOGIN:false,    // true hides the whole site until sign-in; false keeps it open and sign-in unlocks the live console
   BOOTH:'',               // e.g. 'B12'
   TEAM_EMAIL:'',          // team contact email
-  SITE_URL:'https://claude.ai/artifact/UKb25X735iwnLyDbhMembs',            // the public address of this site, used for the QR code
-  REPO:'https://github.com/ispclaude25-ux/repo-3',
+  SITE_URL:'https://isp-repo-1-six.vercel.app/',            // the public address of this site, used for the QR code
+  REPO:'https://github.com/RV-claude/isp-repo-1',
   DEMO:'https://claude.ai/artifact/3LNe8V2TWNMrpj4sboSSnm',
   SLIDES:'https://claude.ai/artifact/EgTFXfRYTRyHkGprJTwjER'
 };
 const $=id=>document.getElementById(id);
 const CONFIGURED=!!(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY);
 const PAGES=['home','how','trust','about','try','login'];
-const LIVE=/github\.io$|^tradeguard-liard\.vercel\.app$|^localhost$/.test(location.hostname); // hosts where sign-in works
+const LIVE=/^isp-repo-1-six\.vercel\.app$|^isp-repo-1-mupdyjkwp-ispclaude20-7113\.vercel\.app$|^localhost$/.test(location.hostname); // hosts where sign-in works
 let session=JSON.parse(localStorage.getItem('tg_session')||'null'); // same saved sign-in the live console uses
 
 /* ---------- text from config ---------- */
@@ -647,8 +647,8 @@ $('signUp').addEventListener('click',async()=>{
 function signOut(){session=null;localStorage.removeItem('tg_session');authUI();route()}
 $('signOut').addEventListener('click',signOut);
 $('loginLink').addEventListener('click',e=>{if(session){e.preventDefault();signOut()}});
-if(!LIVE){const a=$('loginLink');a.href='https://rv-claude.github.io/isp-repo-1/#login';a.target='_blank';a.rel='noopener'} // a preview cannot call Supabase: sign in on the real site
-$('gSign').addEventListener('click',()=>{location.href=CONFIG.SUPABASE_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)});
+// Supabase sign-in is served by the live console on this same Vercel deployment.
+$('gSign').addEventListener('click',()=>{location.href=new URL('app.html',location.href).href});
 let gErr='';(function(){ // coming back from Google: Supabase puts the sign-in in the address fragment
   const p=new URLSearchParams(location.hash.slice(1)),t=p.get('access_token'),qe=new URLSearchParams(location.search).get('error_description');
   if(t){let email='';try{email=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch{}
