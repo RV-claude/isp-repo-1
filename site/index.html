@@ -627,7 +627,7 @@ function authUI(){
 function say(t,kind){const m=$('authMsg');m.textContent=t;m.className='msg '+(kind||'')}
 async function sbCall(path,body){ // the password goes to Supabase's own sign-in service, never to TradeGuard's server
   let r;try{r=await fetch(CONFIG.SUPABASE_URL+'/auth/v1'+path,{method:'POST',headers:{'content-type':'application/json',apikey:CONFIG.SUPABASE_ANON_KEY},body:JSON.stringify(body)})}
-  catch(e){throw new Error('Could not reach the sign-in service. Check your connection and try again.')}
+  catch(e){const ok=/github\.io$|^localhost$/.test(location.hostname);throw new Error(ok?'Could not reach the sign-in service. Check your connection and try again.':'Sign-in does not work in this preview. Open https://rv-claude.github.io/isp-repo-1/ in your browser.')}
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'Sign-in failed.');
   return j;
