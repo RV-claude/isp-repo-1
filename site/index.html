@@ -500,7 +500,7 @@ Daily loss limit: you are down ₹7,623. If this stop is hit, the day's loss bec
   <div id="signedIn" hidden><p>Signed in as <b id="who"></b>.</p><div class="cta-row"><a class="btn pri" href="#dashboard">Open your dashboard</a><a class="btn" href="#home">Explore the website</a><button class="btn" type="button" id="signOut">Log out</button></div></div>
   <p class="cap" style="text-align:left;margin-top:18px">Sign-in uses Supabase Auth. Use a throwaway email and password for the expo. Never reuse a real bank or broker password.</p>
 </div></div></section>
-<section class="page" id="p-dashboard" hidden><div class="wrap"><p class="eyebrow">Your workspace</p><h2 style="font-size:clamp(30px,4vw,48px)">TradeGuard live dashboard</h2><p class="lead">Your original TradeGuard website stays here. Use the dashboard below to check trades, manage risk rules and review your journal.</p><div class="card" style="padding:0;overflow:hidden;margin-top:28px"><iframe id="accountDashboard" src="app.html" title="TradeGuard live dashboard" style="display:block;width:100%;height:1100px;border:0;background:#000" loading="lazy"></iframe></div><p class="cap" style="margin-top:14px"><a href="#home">← Back to the full website</a></p></div></section>
+<section class="page" id="p-dashboard" hidden><div class="wrap"><p class="eyebrow">Your workspace</p><h2 style="font-size:clamp(30px,4vw,48px)">TradeGuard live dashboard</h2><p class="lead">Your original TradeGuard website stays here. Use the dashboard below to check trades, manage risk rules and review your journal.</p><div class="card" style="padding:0;overflow:hidden;margin-top:28px"><iframe id="accountDashboard" data-src="app.html" title="TradeGuard live dashboard" style="display:block;width:100%;height:1100px;border:0;background:#000" loading="lazy"></iframe></div><p class="cap" style="margin-top:14px"><a href="#home">← Back to the full website</a></p></div></section>
 </main>
 
 <footer><div class="wrap">TradeGuard is a student project by team BigBulls. Not financial advice. It does not recommend securities or place trades. All figures in the demo are sample data or NSE end-of-day files.</div></footer>
@@ -618,7 +618,7 @@ function route(){
   if(pg==='home'){const f=$('demoFrame');if(!f.src)f.src=f.dataset.src}
   prev=h;
   document.querySelectorAll('#nav a').forEach(a=>{const on=a.dataset.p===(pg==='login'?'login':h);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.hidden=gated()&&a.dataset.p!=='login'});
-  if(dashboard){window.scrollTo(0,0)}else if(pg==='home'&&window.reelCtl)reelCtl.go(h,wasHome);else window.scrollTo(0,0);
+  if(dashboard){const d=$('accountDashboard');if(!d.src)d.src=d.dataset.src;window.scrollTo(0,0)}else if(pg==='home'&&window.reelCtl)reelCtl.go(h,wasHome);else window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
@@ -664,7 +664,7 @@ $('gSign').addEventListener('click',async()=>{
     if(error)throw error;
   }catch(e){say(e.message||'Could not start Google sign-in.','err');b.disabled=false}
 });
-authUI();route();
+syncSessionFromHash();authUI();route();
 
 /* ---------- card tilt ---------- */
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
