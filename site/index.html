@@ -644,6 +644,7 @@ $('signUp').addEventListener('click',async()=>{
 function signOut(){session=null;localStorage.removeItem('tg_session');authUI();route()}
 $('signOut').addEventListener('click',signOut);
 $('loginLink').addEventListener('click',e=>{if(session){e.preventDefault();signOut()}});
+if(!/github\.io$|^localhost$/.test(location.hostname)){const a=$('loginLink');a.href='https://rv-claude.github.io/isp-repo-1/#login';a.target='_blank';a.rel='noopener'} // a preview cannot call Supabase: sign in on the real site
 authUI();route();
 
 /* ---------- card tilt ---------- */
