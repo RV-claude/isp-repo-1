@@ -16,6 +16,7 @@ Set secrets in the host's own settings panel. Never commit them, and never put t
 | `SUPABASE_JWT_SECRET` | Optional: verifies older HS256 tokens locally. Not needed when the two settings above are set. |
 | `ANTHROPIC_API_KEY` | Lets the agents word their findings with AI. Optional. Without it they use the engine's wording. |
 | `TRADEGUARD_MODEL` | Model for the agents (default `claude-haiku-5-5`). |
+| `TRADEGUARD_STORE` | `sqlite` (default) keeps the journal in a local file. `supabase` keeps each trader's rules, trades and check log in your Supabase project, so nothing is lost when the server restarts. Run `docs/supabase.sql` in Supabase's SQL Editor **first**. Needs the two Supabase settings above; the server uses each trader's own login token, so no secret key is needed. |
 | `TRADEGUARD_DATA_DIR` | Where the SQLite journal and the refreshed NSE data live. Mount a volume here. |
 | `TRADEGUARD_ALLOWED_ORIGINS` | Comma-separated origins allowed to call the API from another site, e.g. the GitHub Pages URL. |
 | `TRADEGUARD_RATE_PER_MINUTE` | Requests per minute per IP (default 60). |

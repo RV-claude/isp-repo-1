@@ -27,6 +27,7 @@ from .ledger import Journal
 from .llm import AnthropicClient
 from .market import Market, UnknownInstrument
 from .precheck import TradeRecord
+from .supabase_store import Caller, StoreError, SupabaseJournal
 from .trade_check import DISCLAIMER, TradeCheck, number
 
 MAX_BODY = 64 * 1024
@@ -46,6 +47,7 @@ class Config:
     jwt_secret: str = ""
     supabase_url: str = ""  # with the anon key: lets any Supabase token type log in, and tells the console where to sign in
     supabase_anon_key: str = ""  # public by design (it ships to every browser)
+    store: str = "sqlite"  # "supabase" keeps the journal in the trader's Supabase project (run docs/supabase.sql first)
     allowed_origins: tuple[str, ...] = ()
     rate_per_minute: int = 60
 
@@ -60,6 +62,7 @@ class Config:
             jwt_secret=env("SUPABASE_JWT_SECRET", ""),
             supabase_url=env("SUPABASE_URL", "").rstrip("/"),
             supabase_anon_key=env("SUPABASE_ANON_KEY", ""),
+            store=env("TRADEGUARD_STORE", "sqlite").lower(),
             allowed_origins=tuple(o.strip() for o in env("TRADEGUARD_ALLOWED_ORIGINS", "").split(",") if o.strip()),
             rate_per_minute=int(env("TRADEGUARD_RATE_PER_MINUTE", "60")),
         )
@@ -73,7 +76,12 @@ class App:
         self.snapshot_file = cfg.data_dir / "nse.json"
         self.market = market or Market(data.load(self.snapshot_file))
         self.llm = llm if llm is not None else AnthropicClient.from_env()
-        self.journal = Journal(cfg.data_dir / "tradeguard.db")
+        if cfg.store == "supabase":
+            if not (cfg.supabase_url and cfg.supabase_anon_key):
+                raise SystemExit("TRADEGUARD_STORE=supabase needs SUPABASE_URL and SUPABASE_ANON_KEY.")
+            self.journal = SupabaseJournal(cfg.supabase_url, cfg.supabase_anon_key)
+        else:
+            self.journal = Journal(cfg.data_dir / "tradeguard.db")
         self.checks = TradeCheck(self.market, self.journal, self.llm)
         self._hits: dict[str, deque] = defaultdict(deque)
         self._lock = threading.Lock()
@@ -111,8 +119,10 @@ class App:
             raise ApiError(401, "Log in first.")
         c = self.cfg
         try:
-            return auth.identify(h[7:].strip(), secret=c.jwt_secret, url=c.supabase_url, anon_key=c.supabase_anon_key,
+            token = h[7:].strip()
+            user = auth.identify(token, secret=c.jwt_secret, url=c.supabase_url, anon_key=c.supabase_anon_key,
                                  now=self.clock().timestamp(), fetch=self.fetch_user)
+            return Caller(user, token)  # the token lets the Supabase journal act as this trader
         except auth.AuthError as err:
             raise ApiError(401, f"Log in again: {err}") from err
 
@@ -145,6 +155,8 @@ class App:
                 json.dumps(result, ensure_ascii=False).encode()
         except ApiError as err:
             return err.status, {**base, "Content-Type": "application/json"}, json.dumps({"error": err.message}).encode()
+        except StoreError as err:
+            return 503, {**base, "Content-Type": "application/json"}, json.dumps({"error": str(err)}).encode()
         except (ValueError, UnknownInstrument) as err:
             return 400, {**base, "Content-Type": "application/json"}, json.dumps({"error": str(err)}).encode()
         except Exception as err:  # noqa: BLE001 (never show a stack trace to a caller)
