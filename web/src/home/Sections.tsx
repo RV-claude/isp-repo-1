@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Infographic } from "./Infographic";
 import { CONFIG } from "./config";
 import { boothTxt } from "./Reel";
 import { LossChart } from "./LossChart";
@@ -188,4 +189,4 @@ function About() {
   );
 }
 
-export const After = () => <div id="after"><Live /><More /><How /><Try /><Trust /><About /></div>;
+export const After = () => <div id="after"><Live /><More /><Infographic /><How /><Try /><Trust /><About /></div>;
