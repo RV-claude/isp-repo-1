@@ -3,9 +3,9 @@ import type { Health } from "./types";
 
 const API_URL = "https://tradeguard-5qoy.onrender.com"; // the hosted service; ?api=https://host overrides it
 export const params = new URLSearchParams(location.search);
-const API = (params.get("api") || API_URL).replace(/\/$/, "");
+export const API = (params.get("api") || localStorage.getItem("tg_api") || API_URL).replace(/\/$/, "");
 
-interface Session {
+export interface Session {
   access: string;
   refresh: string;
   exp: number;
@@ -25,7 +25,9 @@ export const setSignIn = (s: Health["sign_in"]) => {
   signIn = s;
 };
 
-const saveSession = (s: Session | null) => {
+export const getSession = () => session;
+export const getSignIn = () => signIn;
+export const saveSession = (s: Session | null) => {
   session = s;
   if (s) localStorage.setItem("tg_session", JSON.stringify(s));
   else localStorage.removeItem("tg_session");
@@ -44,7 +46,7 @@ async function refresh(): Promise<void> {
 }
 
 /** The free server sleeps when idle: wait for it to wake instead of failing at once. */
-async function netFetch(url: string, init: RequestInit): Promise<Response> {
+export async function netFetch(url: string, init: RequestInit): Promise<Response> {
   for (let i = 0; ; i++) {
     try {
       const r = await fetch(url, init);
@@ -61,11 +63,11 @@ async function netFetch(url: string, init: RequestInit): Promise<Response> {
   }
 }
 
-export async function api<T>(path: string, body?: unknown): Promise<T> {
+export async function api<T>(path: string, body?: unknown, method?: string): Promise<T> {
   if (session && signIn && session.exp - 30 < Date.now() / 1000) await refresh();
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (session) headers.authorization = "Bearer " + session.access;
-  const r = await netFetch(API + path, { method: body === undefined ? "GET" : "POST", headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const r = await netFetch(API + path, { method: method || (body === undefined ? "GET" : "POST"), headers, body: body === undefined ? undefined : JSON.stringify(body) });
   const j = await r.json().catch(() => ({ error: "Bad reply from server" }));
   if (r.status === 401) {
     saveSession(null);
