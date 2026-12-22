@@ -1,7 +1,9 @@
 /** Talks to the TradeGuard service. Same saved sign-in (`tg_session`) as the site and the live console. */
 import type { Health } from "./types";
 
-const API_URL = "https://tradeguard-5qoy.onrender.com"; // the hosted service; ?api=https://host overrides it
+// The service serves the site too, so same origin is right on Vercel and localhost. GitHub Pages has no backend: it calls the Vercel app.
+const VERCEL_URL = "https://isp-repo-1-six.vercel.app";
+const API_URL = location.hostname.endsWith("github.io") || location.protocol === "file:" ? VERCEL_URL : location.origin; // ?api=https://host overrides it
 export const params = new URLSearchParams(location.search);
 export const API = (params.get("api") || localStorage.getItem("tg_api") || API_URL).replace(/\/$/, "");
 
