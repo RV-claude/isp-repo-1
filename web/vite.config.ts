@@ -8,6 +8,6 @@ export default defineConfig({
   build: {
     outDir: "../site",
     emptyOutDir: false,
-    rollupOptions: { input: { app: "app.html", broker: "broker/index.html" } },
+    rollupOptions: { input: { index: "index.html", demo: "demo.html", app: "app.html", broker: "broker/index.html", hero: "tradeguard-hero.html", zapline: "zapline.html" } },
   },
 });

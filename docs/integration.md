@@ -2,7 +2,7 @@
 
 `web/` is a **prototype** (React + TypeScript, throwaway, clearly marked) that answers one question: where should TradeGuard sit in a broker app so it is there whenever a trader picks a stock to buy or sell? Open it at `/broker/`, or add `?variant=a|b|c`.
 
-Source is in `web/src`. `cd web && npm install && npm run build` type-checks it and writes the static page to `site/broker/` (committed, so GitHub Pages and the Render service serve it without a build step). `npm run dev` starts a dev server; add `?api=http://localhost:8080` to talk to a local `tradeguard-web`.
+Source is in `web/src`. `cd web && npm install && npm run build` type-checks it and writes every page (home, demo, console, broker prototype, hero pages) to `site/` (committed, so GitHub Pages and the Render service serve it without a build step). `npm run dev` starts a dev server; add `?api=http://localhost:8080` to talk to a local `tradeguard-web`.
 
 | Variant | Where TradeGuard sits | Fits |
 |---|---|---|
