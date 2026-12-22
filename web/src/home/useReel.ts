@@ -61,7 +61,7 @@ export function useReel(ctl: MutableRefObject<ReelCtl | null>) {
     function draw(p: number) {
       const vw = innerWidth, sh = rs.clientHeight, sc = Math.max(vw / W, sh / H), ox = (vw - W * sc) / 2, oy = (sh - H * sc) / 2;
       const Rw = Math.min(1120, vw - 32), Rh = sh - (vw < 700 ? 68 : 46), Rl = (vw - Rw) / 2, Rt = 10;
-      if (f.style.width !== Rw + "px") { f.style.width = Rw + "px"; f.style.height = Rh + "px"; }
+      if (f.style.width !== Rw + "px" || f.style.height !== Rh + "px") { f.style.width = Rw + "px"; f.style.height = Rh + "px"; } // height too: it is invalid (and dropped) while Home is hidden
       /* video time: slow and cinematic, scrubbed by scroll */
       const vp = clamp(p / P_VID), dur = (film.duration || 3.93) - .03, t = dur * vp;
       if (Math.abs(t - lastT) > .004) { film.currentTime = t; lastT = t; }
