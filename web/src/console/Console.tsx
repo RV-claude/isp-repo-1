@@ -16,6 +16,7 @@ interface ConsoleOrder {
   strike?: number;
   option_type?: string;
 }
+interface Quote { symbol: string; price: number; prev_close: number | null; as_of: string; source: string }
 interface Instrument { symbol: string; name: string; exchange: string; last_close: number | null; fno: boolean }
 interface CheckFull extends Omit<CheckResult, "level"> {
   level: Level;
@@ -176,6 +177,7 @@ function Main({ say }: { say: Say }) {
   const [rules, setRules] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
   const [sug, setSug] = useState<Instrument[]>([]);
+  const [quote, setQuote] = useState<Quote | null>(null);
   const [res, setRes] = useState<{ r?: CheckFull; error?: string; busy?: boolean } | null>(null);
   const [last, setLast] = useState<ConsoleOrder | null>(null);
   const [noted, setNoted] = useState(false);
@@ -203,6 +205,17 @@ function Main({ say }: { say: Say }) {
       try { setSug((await api<{ results: Instrument[] }>("/api/instruments?q=" + encodeURIComponent(v))).results.slice(0, 6)); } catch { /* ignore */ }
     }, 200);
     return () => clearTimeout(t);
+  }, [f.symbol]);
+
+  // Delayed price for the symbol, shown beside the price box. It is only shown; checks use the price the trader types.
+  useEffect(() => {
+    const v = f.symbol.trim().toUpperCase();
+    setQuote(null);
+    if (v.length < 2) return;
+    let live = true;
+    const load = async () => { try { const q = (await api<{ quote: Quote | null }>("/api/quote?symbol=" + encodeURIComponent(v))).quote; if (live) setQuote(q); } catch { /* no price: say nothing */ } };
+    const t = setTimeout(() => void load(), 400), iv = setInterval(() => void load(), 60000);
+    return () => { live = false; clearTimeout(t); clearInterval(iv); };
   }, [f.symbol]);
 
   const eq = f.segment === "EQ";
@@ -262,7 +275,8 @@ function Main({ say }: { say: Say }) {
           </div>
           <div className="row">
             <div><label>{eq ? "Quantity (shares)" : "Quantity (lots)"}</label><input type="number" min={1} value={f.quantity} onChange={(e) => set("quantity", e.target.value)} /></div>
-            <div><label>Price (₹, you type it)</label><input type="number" step="0.05" value={f.price} onChange={(e) => set("price", e.target.value)} /></div>
+            <div><label>Price (₹)</label><input type="number" step="0.05" value={f.price} onChange={(e) => set("price", e.target.value)} />
+              {quote && <small className="mu" style={{ display: "block", marginTop: 4 }}>Market price {inr(quote.price)}, delayed (as of {quote.as_of.slice(11, 16)} IST) <a href="#" onClick={(e) => { e.preventDefault(); set("price", String(quote.price)); }}>use it</a></small>}</div>
           </div>
           <label>Stop-loss (₹)</label>
           <input type="number" step="0.05" value={f.stop} onChange={(e) => set("stop", e.target.value)} />
@@ -276,7 +290,7 @@ function Main({ say }: { say: Say }) {
             </div>
           )}
           <button disabled={!!res?.busy} onClick={() => void check()}>Check this trade</button>
-          <small className="mu">Prices are yours: this tool has no live quote feed. Reference closes come from NSE end-of-day files.</small>
+          <small className="mu">The price you enter is the one checked. The market price shown comes from a free source, about 15 minutes late, and is for reference only. Reference closes come from NSE end-of-day files.</small>
         </div>
         <div className="card">
           <h2>Your risk rules</h2>
@@ -332,7 +346,7 @@ function Result({ r, noted, onPlace }: { r: CheckFull; noted: boolean; onPlace: 
         <div><small>Largest size within your rules</small>{r.safe_qty}</div>
       </div>
       {t?.agents.map((a) => (
-        <div className="ag" key={a.id}><b>{a.name}</b> <span className={a.level}>{a.level}</span> <small className="mu">{a.source === "ai" ? "AI wording" : "rules wording"}</small><br />{a.text}</div>
+        <div className="ag" key={a.id}><b>{a.name}</b> <span className={a.level}>{a.level}</span> <small className="mu">{a.id === "news" ? "news feed" : a.source === "ai" ? "AI wording" : "rules wording"}</small><br /><span style={{ whiteSpace: "pre-line" }}>{a.text}</span>{a.note && a.id === "news" && <small className="mu" style={{ display: "block" }}>{a.note}</small>}</div>
       ))}
       {t && <div className="ag" style={{ borderColor: "var(--ac)" }}><b>Supervisor</b><br />{t.supervisor.text}</div>}
       <h2 style={{ marginTop: 14 }}>Every check</h2>

@@ -26,7 +26,9 @@ from .engine import IST
 from .ledger import Journal
 from .llm import AnthropicClient
 from .market import Market, UnknownInstrument
+from .news import News
 from .precheck import TradeRecord
+from .quotes import Quotes
 from .supabase_store import Caller, StoreError, SupabaseJournal
 from .trade_check import DISCLAIMER, TradeCheck, number
 
@@ -70,7 +72,7 @@ class Config:
 
 class App:
     def __init__(self, cfg: Config, market: Market | None = None, llm: AnthropicClient | None = None,
-                 clock=lambda: datetime.now(IST), fetch_user=auth._fetch_user):
+                 clock=lambda: datetime.now(IST), fetch_user=auth._fetch_user, quotes: Quotes | None = None, news: News | None = None):
         self.cfg, self.clock, self.fetch_user = cfg, clock, fetch_user
         cfg.data_dir.mkdir(parents=True, exist_ok=True)
         self.snapshot_file = cfg.data_dir / "nse.json"
@@ -82,7 +84,8 @@ class App:
             self.journal = SupabaseJournal(cfg.supabase_url, cfg.supabase_anon_key)
         else:
             self.journal = Journal(cfg.data_dir / "tradeguard.db")
-        self.checks = TradeCheck(self.market, self.journal, self.llm)
+        self.checks = TradeCheck(self.market, self.journal, self.llm, news)
+        self.quotes = quotes or Quotes()
         self._hits: dict[str, deque] = defaultdict(deque)
         self._lock = threading.Lock()
 
@@ -183,6 +186,8 @@ class App:
             if query.get("symbols"):
                 return {"results": self.market.quotes(query["symbols"][0].split(","))}
             return {"results": self.market.search((query.get("q") or [""])[0])}
+        if path == "/api/quote" and method == "GET":
+            return {"quote": self.quotes.get((query.get("symbol") or [""])[0])}
         if path == "/api/rules":
             if method == "GET":
                 return {"rules": asdict(self.journal.rules(user))}
@@ -270,7 +275,7 @@ def make_handler(app: App):
 
 def main() -> None:
     cfg = Config.from_env()
-    app = App(cfg)
+    app = App(cfg, news=News())
 
     def loop() -> None:  # first refresh runs in the background so the service answers straight away
         while True:

@@ -188,3 +188,61 @@ def test_preview_checks_write_nothing_to_the_check_log(app):
     assert s == 200 and r["level"] == "ok" and "audit_id" not in r and r["team"]["action"] == "OK to place"
     assert call(app, "GET", "/api/audit")[1]["checks"] == []
     assert call(app, "POST", "/api/check", {"order": EQ})[1]["audit_id"]
+
+
+def test_delayed_quote_is_shaped_cached_and_fails_quietly():
+    from tradeguard.quotes import Quotes
+    calls = []
+    meta = {"chart": {"result": [{"meta": {"regularMarketPrice": 1225.7, "chartPreviousClose": 1235.0, "regularMarketTime": 1798017885}}]}}
+    q = Quotes(fetch=lambda url: calls.append(url) or meta, clock=lambda: 100.0)
+    got = q.get("reliance")
+    assert got["price"] == 1225.7 and got["delayed"] and got["prev_close"] == 1235.0 and "15 minutes" in got["source"]
+    assert q.get("RELIANCE") == got and len(calls) == 1 and calls[0].endswith("RELIANCE.NS?range=1d&interval=1d")
+    q.get("nifty")
+    assert "%5ENSEI" in calls[1] or "^NSEI" in calls[1]
+    assert q.get("../../etc") is None and q.get("") is None
+    def boom(url):
+        raise OSError("down")
+    assert Quotes(fetch=boom).get("TCS") is None
+
+
+def test_quote_route_returns_null_when_the_source_is_down(tmp_path):
+    from tradeguard.quotes import Quotes
+    app = App(Config(data_dir=tmp_path), quotes=Quotes(fetch=lambda u: (_ for _ in ()).throw(OSError("down"))), llm=None)
+    assert app._route("GET", "/api/quote", {"symbol": ["TCS"]}, {}, b"") == {"quote": None}
+
+
+FEED = """<?xml version="1.0"?><rss><channel>
+<item><title>Reliance Q3 results on Friday, profit seen flat - Mint</title><pubDate>Tue, 22 Dec 2026 09:00:00 GMT</pubDate></item>
+<item><title>Brokerage upgrades Reliance, sets target of 1500 - ET</title><pubDate>Tue, 22 Dec 2026 08:00:00 GMT</pubDate></item>
+<item><title>Reliance opens new store - Hindu</title><pubDate>Tue, 22 Dec 2026 07:00:00 GMT</pubDate></item>
+<item><title>Old story from last month - Mint</title><pubDate>Mon, 23 Nov 2026 09:00:00 GMT</pubDate></item>
+</channel></rss>"""
+NOW_TS = datetime(2026, 12, 23, 12, 0, tzinfo=IST).timestamp()
+
+
+def test_news_keeps_recent_headlines_drops_advice_and_flags_events():
+    from tradeguard.news import News, parse
+    got = parse(FEED, NOW_TS)
+    assert [g["headline"] for g in got] == ["Reliance Q3 results on Friday, profit seen flat", "Reliance opens new store"]
+    assert got[0]["event"] and got[0]["source"] == "Mint" and not got[1]["event"]
+    assert parse("<!DOCTYPE x [<!ENTITY a 'b'>]><rss/>", NOW_TS) == []
+    n = News(fetch=lambda u: FEED, clock=lambda: NOW_TS)
+    assert len(n.get("RELIANCE")) == 2 and n.get("../x") is None
+    def boom(u):
+        raise OSError("down")
+    assert News(fetch=boom).get("TCS") is None
+
+
+def test_news_agent_is_a_heads_up_that_never_changes_the_verdict(tmp_path):
+    from tradeguard.news import News
+    base = App(Config(data_dir=tmp_path / "a"), llm=None, clock=lambda: NOW)
+    withnews = App(Config(data_dir=tmp_path / "b"), llm=None, clock=lambda: NOW, news=News(fetch=lambda u: FEED, clock=lambda: NOW_TS))
+    a = base.checks.check("u", EQ, base.checks.account("u", NOW))
+    b = withnews.checks.check("u", EQ, withnews.checks.account("u", NOW))
+    assert not any(x["id"] == "news" for x in a["team"]["agents"])
+    n = [x for x in b["team"]["agents"] if x["id"] == "news"][0]
+    assert n["level"] == "warn" and "results" in n["text"] and "target" not in n["text"]
+    assert (a["level"], a["team"]["action"], a["team"]["supervisor"]["level"]) == (b["level"], b["team"]["action"], b["team"]["supervisor"]["level"])
+    p = withnews.checks.check("u", EQ, withnews.checks.account("u", NOW), True, True)  # preview: no feed call
+    assert not any(x["id"] == "news" for x in p["team"]["agents"])

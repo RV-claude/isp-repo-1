@@ -6,10 +6,11 @@ from flask import Flask, Response, request
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from tradeguard.api import App, Config  # noqa: E402
+from tradeguard.news import News  # noqa: E402
 config = Config.from_env()
 config.site_dir = ROOT / "site"
 config.store = "supabase"
-tradeguard = App(config)
+tradeguard = App(config, news=News())
 app = Flask(__name__)
 @app.route("/", defaults={"path": ""}, methods=["GET", "HEAD", "POST", "PUT", "OPTIONS"])
 @app.route("/<path:path>", methods=["GET", "HEAD", "POST", "PUT", "OPTIONS"])

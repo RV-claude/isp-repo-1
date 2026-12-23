@@ -67,6 +67,23 @@ class Team:
                 "action": self.action, "guardrail": self.guardrail}
 
 
+def news_report(items: list[dict] | None) -> AgentReport:
+    """The News and events agent. Plain code: headlines as published, never advice. A heads-up, not a verdict."""
+    job = "Does the job of: a market-desk analyst who reads today's headlines on the stock before you place the trade."
+    if items is None:
+        return AgentReport("news", "News and Events Agent", job, "ok", "Could not read the news feed just now. Check the news yourself before you place this.")
+    if not items:
+        return AgentReport("news", "News and Events Agent", job, "ok", "No headlines on this stock in the last 3 days.")
+    events = [i for i in items if i["event"]]
+    lines = [f"• {i['headline']} ({i['source'] or 'source n/a'}, {i['when']})" for i in items]
+    head = ("Event headlines found: these can move the price against your stop. Read them before you place this.\n"
+            if events else "Recent headlines, newest first. Nothing here says what to do; read and decide.\n")
+    return AgentReport("news", "News and Events Agent", job, "warn" if events else "ok", head + "\n".join(lines), note=SOURCE_NOTE)
+
+
+SOURCE_NOTE = "Headlines from a free news feed. A heads-up only: it does not change the verdict."
+
+
 def _level(checks: list[Check]) -> str:
     return LV[max((SEV[c.level] for c in checks), default=0)]
 
@@ -149,7 +166,7 @@ def _narrate(llm: AnthropicClient | None, instructions: str, task: str, tools: l
 
 
 def run_team(report: Report, rules: Rules, trades: list[TradeRecord], market: Market,
-             llm: AnthropicClient | None = None) -> Team:
+             llm: AnthropicClient | None = None, news: list[dict] | None | bool = False) -> Team:
     hard = any(c.group == "m" and c.level == "bad" for c in report.checks)
     out: list[AgentReport] = []
     fmt = ("\n\nReply with at most 3 short bullets, each under 25 words, with the rupee figures from your tools. "
@@ -162,6 +179,9 @@ def run_team(report: Report, rules: Rules, trades: list[TradeRecord], market: Ma
         text, src, used, note = _narrate(llm, a["brief"], "Check this order and report your findings." + fmt, tools,
                                          facts + [t.run() for t in tools], fallback, a["name"])
         out.append(AgentReport(a["id"], a["name"], a["job"], _level(mine), text, src, used, note))
+
+    if news is not False:  # False: not asked (offline, demo, live typing). None: asked, feed unreadable.
+        out.append(news_report(news))
 
     # Exchange and market rules belong to the rules engine itself, so they are always in the Supervisor's reading.
     market_checks = [c for c in report.checks if c.group == "m"]

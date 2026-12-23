@@ -28,6 +28,7 @@ export interface AgentReport {
   level: Level;
   text: string;
   source: string;
+  note?: string;
 }
 
 export interface Team {
