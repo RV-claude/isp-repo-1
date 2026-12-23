@@ -34,15 +34,7 @@ const RULES: [string, string][] = [
 const ICON: Record<string, string> = { ok: "✓", info: "i", warn: "!", bad: "✕" };
 const REDIRECT = "https://isp-repo-1-six.vercel.app/app.html";
 
-type Tab = "check" | "demo" | "broker";
-const TABS: [Tab, string][] = [["check", "Check a trade"], ["demo", "Demo"], ["broker", "In a broker app"]];
-const SRC: Record<Exclude<Tab, "check">, string> = { demo: "demo.html", broker: "broker/" };
-const tabFromHash = (): Tab => (location.hash === "#demo" ? "demo" : location.hash === "#broker" ? "broker" : "check");
-
 export function Console() {
-  const [tab, setTab] = useState<Tab>(tabFromHash);
-  useEffect(() => { const h = () => setTab(tabFromHash()); addEventListener("hashchange", h); return () => removeEventListener("hashchange", h); }, []);
-  const go = (t: Tab) => { setTab(t); history.replaceState(null, "", t === "check" ? location.pathname + location.search : "#" + t); };
   const [health, setHealth] = useState<(Health & { ai?: boolean }) | null>(null);
   const [banner, setBanner] = useState("");
   const [gate, setGate] = useState<string | null>(null); // message while the sign-in gate shows
@@ -81,7 +73,7 @@ export function Console() {
   };
 
   return (
-    <div className={"con" + (tab === "check" ? "" : " framed")}>
+    <div className="con">
       {(waking || banner) && (
         <div id="banner">{waking ? "Waking up the TradeGuard server… (the free server sleeps when idle, this takes up to a minute)" : <Connect message={banner} say={say} />}</div>
       )}
@@ -92,15 +84,12 @@ export function Console() {
         <span className="hr">
           {health && <span className="chip"><i />Market {health.session.toLowerCase()} · data as of {health.data_as_of}{health.ai ? " · AI wording on" : ""}</span>}
           {ready && getSession() && <><span className="mu">{getSession()?.email}</span><a href="#" onClick={(e) => { e.preventDefault(); void signOut(); }}>Sign out</a></>}
-          <a href="about.html">About</a>
+          <a href="broker/">Broker-app prototype</a>
+          <a href="./">← Home</a>
         </span>
-        <nav className="tabs" aria-label="Sections">
-          {TABS.map(([k, l]) => <button key={k} className={k === tab ? "on" : ""} onClick={() => go(k)}>{l}</button>)}
-        </nav>
       </header>
-      {tab !== "check" && <iframe className="pane" key={tab} src={SRC[tab]} title={tab === "demo" ? "TradeGuard demo" : "TradeGuard inside a broker app"} />}
-      {tab === "check" && gate !== null && <Gate message={gate} canSignIn={!!health?.sign_in} onDone={boot} />}
-      {tab === "check" && ready && <Main say={say} />}
+      {gate !== null && <Gate message={gate} canSignIn={!!health?.sign_in} onDone={boot} />}
+      {ready && <Main say={say} />}
     </div>
   );
 }
