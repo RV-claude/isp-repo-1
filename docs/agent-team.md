@@ -13,6 +13,13 @@ the agents only explain. A guardrail checks everything an agent says before the 
 | Supervisor | [`supervisor.md`](../tradeguard/agents/prompts/supervisor.md) | none: reads the four reports | Clear / Warning / Blocked, one action (Cancel, Resize, OK), the reason in rupees |
 | Review | [`review.md`](../tradeguard/agents/prompts/review.md) | `week_summary` | The week's biggest pattern and what it cost |
 
+| News and Events | none (plain code, [`news.py`](../tradeguard/news.py)) | headline lookup | Recent headlines on the stock, with source and date, and a heads-up when a headline is an event (results, probe, merger) |
+
+The News and Events agent only runs on a real check on the live service, never on live typing and never offline. It
+shows headlines as published; headlines that give advice (ratings, targets, "stocks to buy") and price-page listings
+are dropped. Its heads-up **never changes the verdict**, which comes from the trader's own rules. The feed is free
+and can be throttled; if it cannot be read the agent says so.
+
 Each specialist returns a structured report: agent, area, level, its checks (name, level, message, numbers), a
 summary, and whether the summary came from the code or from Claude.
 
