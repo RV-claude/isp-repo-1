@@ -55,8 +55,8 @@ def _text(body: dict, key: str, default: str | None = None) -> str:
 
 
 class TradeCheck:
-    def __init__(self, market: Market, journal: Journal, llm: AnthropicClient | None):
-        self.market, self.journal, self.llm = market, journal, llm
+    def __init__(self, market: Market, journal: Journal, llm: AnthropicClient | None, news=None):
+        self.market, self.journal, self.llm, self.news = market, journal, llm, news
 
     def account(self, user: str, now: datetime) -> Account:
         return Account(self.journal.rules(user), self.journal.trades(user), now)
@@ -89,7 +89,10 @@ class TradeCheck:
         out = report_view(report)
         out["data_as_of"] = self.market.as_of
         if with_team:
-            out["team"] = team.run_team(report, account.rules, account.trades, self.market, None if preview else self.llm).as_dict()
+            inst = report.order.instrument
+            # Headlines only on a real check (not on every keystroke), and only when a news source is set up.
+            news = self.news.get(inst.underlying or inst.id, inst.name if inst.segment == "EQ" else "") if self.news and not preview else False
+            out["team"] = team.run_team(report, account.rules, account.trades, self.market, None if preview else self.llm, news).as_dict()
         out["disclaimer"] = DISCLAIMER
         if not preview:
             out["audit_id"] = self.journal.log_check(user, account.now, report.level, spec,

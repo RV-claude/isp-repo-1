@@ -346,7 +346,7 @@ function Result({ r, noted, onPlace }: { r: CheckFull; noted: boolean; onPlace: 
         <div><small>Largest size within your rules</small>{r.safe_qty}</div>
       </div>
       {t?.agents.map((a) => (
-        <div className="ag" key={a.id}><b>{a.name}</b> <span className={a.level}>{a.level}</span> <small className="mu">{a.source === "ai" ? "AI wording" : "rules wording"}</small><br />{a.text}</div>
+        <div className="ag" key={a.id}><b>{a.name}</b> <span className={a.level}>{a.level}</span> <small className="mu">{a.id === "news" ? "news feed" : a.source === "ai" ? "AI wording" : "rules wording"}</small><br /><span style={{ whiteSpace: "pre-line" }}>{a.text}</span>{a.note && a.id === "news" && <small className="mu" style={{ display: "block" }}>{a.note}</small>}</div>
       ))}
       {t && <div className="ag" style={{ borderColor: "var(--ac)" }}><b>Supervisor</b><br />{t.supervisor.text}</div>}
       <h2 style={{ marginTop: 14 }}>Every check</h2>
