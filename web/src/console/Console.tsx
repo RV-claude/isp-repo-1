@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, AuthError, getSession, inr, netFetch, saveSession, setSignIn, setWakingListener } from "../api";
+import { ON_SERVICE, api, AuthError, getSession, inr, netFetch, saveSession, setSignIn, setWakingListener } from "../api";
 import { authClient, startAuth, takeOAuthError, toSession } from "./auth";
 import type { CheckResult, Health, Level } from "../types";
 
@@ -84,8 +84,7 @@ export function Console() {
         <span className="hr">
           {health && <span className="chip"><i />Market {health.session.toLowerCase()} · data as of {health.data_as_of}{health.ai ? " · AI wording on" : ""}</span>}
           {ready && getSession() && <><span className="mu">{getSession()?.email}</span><a href="#" onClick={(e) => { e.preventDefault(); void signOut(); }}>Sign out</a></>}
-          <a href="broker/">Broker-app prototype</a>
-          <a href="./">← Home</a>
+          {!EMBEDDED && <><a href="broker/">Broker-app prototype</a><a href="./">← Home</a></>}
         </span>
       </header>
       {gate !== null && <Gate message={gate} canSignIn={!!health?.sign_in} onDone={boot} />}
@@ -93,6 +92,8 @@ export function Console() {
     </div>
   );
 }
+
+const EMBEDDED = window.self !== window.top;
 
 function Connect({ message, say }: { message: string; say: Say }) {
   const [url, setUrl] = useState("");
@@ -108,7 +109,7 @@ function Connect({ message, say }: { message: string; say: Say }) {
   };
   return (
     <>
-      {message}
+      {!ON_SERVICE ? <>The live check runs on the TradeGuard server and cannot be reached from this copy of the site. <a href="https://isp-repo-1-six.vercel.app/app.html" target="_blank" rel="noopener">Open the live check ↗</a></> : message}
       <form onSubmit={go} style={{ display: "flex", gap: 8, marginTop: 8 }}>
         <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://your-tradeguard-server" style={{ flex: 1 }} />
         <button style={{ width: "auto", margin: 0, padding: "0 16px" }}>Connect</button>

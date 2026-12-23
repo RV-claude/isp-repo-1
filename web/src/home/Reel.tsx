@@ -49,7 +49,7 @@ export function Reel() {
         <a className="chl" href="#s-about" data-sec="s-about">Find us ↓</a>
       </div>
       <div id="cue" aria-hidden="true"><span>Scroll</span><i></i></div>
-      <p id="dcap">Synthetic data only · sample account · <a href="demo.html" target="_blank" rel="noopener">Open in a new tab</a> · <a href="app.html">Try it live with your own rules</a></p>
+      <p id="dcap">Synthetic data only · sample account · <a href="demo.html" target="_blank" rel="noopener">Open in a new tab</a> · <a href="#dashboard">Try it live with your own rules</a></p>
     </div></div>
   );
 }

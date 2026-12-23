@@ -66,12 +66,12 @@ export function Home() {
       </div></header>
 
       <main>
-        <section className="page" id="p-home" hidden={pg !== "home"}>
+        <section className="page" id="p-home" hidden={pg !== "home" || h === "dashboard"}>
           <Reel />
           <After />
         </section>
         <Login session={session} setSession={setSession} onSignOut={signOut} hidden={pg !== "login"} />
-        <section className="page" id="p-dashboard" hidden={h !== "dashboard"}><div className="wrap"><p className="eyebrow">Your workspace</p><h2 style={{ fontSize: "clamp(30px,4vw,48px)" }}>TradeGuard live dashboard</h2><p className="lead">Your original TradeGuard website stays here. Use the dashboard below to check trades, manage risk rules and review your journal.</p><div className="card" style={{ padding: 0, overflow: "hidden", marginTop: 28 }}><iframe id="accountDashboard" data-src="app.html" title="TradeGuard live dashboard" style={{ display: "block", width: "100%", height: 1100, border: 0, background: "#000" }} loading="lazy"></iframe></div><p className="cap" style={{ marginTop: 14 }}><a href="#home">← Back to the full website</a></p></div></section>
+        <section className="page" id="p-dashboard" hidden={h !== "dashboard"}><div className="wrap"><p className="eyebrow">Your workspace</p><h2 style={{ fontSize: "clamp(30px,4vw,48px)" }}>TradeGuard live dashboard</h2><p className="lead">Your original TradeGuard website stays here. Use the dashboard below to check trades, manage risk rules and review your journal.</p><div className="card" style={{ padding: 0, overflow: "hidden", marginTop: 28 }}><iframe id="accountDashboard" data-src="app.html" title="TradeGuard live dashboard" style={{ display: "block", width: "100%", height: 1100, border: 0, background: "#000" }} ></iframe></div><p className="cap" style={{ marginTop: 14 }}><a href="#home">← Back to the full website</a></p></div></section>
       </main>
 
       <footer><div className="wrap">TradeGuard is a student project by team BigBulls. Not financial advice. It does not recommend securities or place trades. All figures in the demo are sample data or NSE end-of-day files.</div></footer>
