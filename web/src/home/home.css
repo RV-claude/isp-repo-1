@@ -271,3 +271,4 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);fo
 .ig-never{list-style:none;margin:26px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--mute)}
 .ig-never li::before{content:"✕ ";color:var(--bad)}.ig-never li:last-child::before{content:"i ";color:var(--v)}
 @media(max-width:900px){.ig{padding:18px}.ig-row{flex-direction:column}.ig-arrow,.ig-down{transform:rotate(90deg);margin:2px 0;align-self:center}.ig-down{transform:none}}
+.igimg{margin:14px 0 0}.igimg img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:16px}
