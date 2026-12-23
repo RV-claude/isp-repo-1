@@ -89,7 +89,7 @@ export function TeamCard({ team, onRun, runId }: { team: TeamRun; onRun: () => v
       <div className="ag" style={{ marginTop: 12 }}>
         <header><h3>News and Events Agent</h3><span className="st">Sample</span></header>
         <div className="job">Does the job of: a market-desk analyst who reads today's headlines on the stock before you place the trade.</div>
-        <div className="out">{"• Reliance Q3 results due on Friday (sample headline, made up)\n• Company announces a new retail store (sample headline, made up)\nThese headlines are made up for the demo. The live check reads real headlines, shows them with source and date, and gives a heads-up for events. It never changes the verdict."}</div>
+        <div className="out">{"• Reliance Q3 results due on Friday (sample headline, made up)\n• Company announces a new retail store (sample headline, made up)\nThese headlines are made up for the demo. The live check reads real headlines from trusted outlets only, shows them with source and date, and gives a heads-up for events. It never changes the verdict."}</div>
       </div>
       <h3 style={{ marginTop: 16 }}>Agent activity log</h3>
       <div className="log" id="log" ref={logRef}>

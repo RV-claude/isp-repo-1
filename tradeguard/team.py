@@ -73,15 +73,16 @@ def news_report(items: list[dict] | None) -> AgentReport:
     if items is None:
         return AgentReport("news", "News and Events Agent", job, "ok", "Could not read the news feed just now. Check the news yourself before you place this.")
     if not items:
-        return AgentReport("news", "News and Events Agent", job, "ok", "No headlines on this stock in the last 3 days.")
+        return AgentReport("news", "News and Events Agent", job, "ok", "No headlines from trusted outlets on this stock in the last 3 days.")
     events = [i for i in items if i["event"]]
-    lines = [f"• {i['headline']} ({i['source'] or 'source n/a'}, {i['when']})" for i in items]
+    lines = [f"• {i['headline']} ({i['source']}, {i['when']}" + (f"; also {', '.join(i['also'][:3])}" if i["also"] else "") + ")"
+             for i in items]
     head = ("Event headlines found: these can move the price against your stop. Read them before you place this.\n"
-            if events else "Recent headlines, newest first. Nothing here says what to do; read and decide.\n")
+            if events else "Headlines from trusted outlets only, newest first. Nothing here says what to do; read and decide.\n")
     return AgentReport("news", "News and Events Agent", job, "warn" if events else "ok", head + "\n".join(lines), note=SOURCE_NOTE)
 
 
-SOURCE_NOTE = "Headlines from a free news feed. A heads-up only: it does not change the verdict."
+SOURCE_NOTE = "Trusted outlets only (business press, wire services, official bodies). A heads-up only: it does not change the verdict."
 
 
 def _level(checks: list[Check]) -> str:

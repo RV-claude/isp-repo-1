@@ -93,7 +93,7 @@ const How = () => (
       <div className="card"><h3>Cost Analyst</h3><p>Brokerage, taxes, fees and break-even.</p></div>
       <div className="card"><h3>Risk Manager</h3><p>Stop-loss, daily loss, position size.</p></div>
       <div className="card"><h3>Behaviour Coach</h3><p>Revenge trading and cool-down.</p></div>
-      <div className="card"><h3>News and Events</h3><p>Recent headlines on the stock and a heads-up for events. No advice.</p></div>
+      <div className="card"><h3>News and Events</h3><p>Headlines from trusted outlets only, cross-checked, with a heads-up for events. No advice.</p></div>
       <div className="card"><h3>Supervisor</h3><p>Combines reports. Can only make a verdict stricter.</p></div>
       <div className="card"><h3>Review Agent</h3><p>Weekly review of the last five sessions.</p></div>
       <div className="card"><h3>Rules engine (code)</h3><p>Exchange and market rules and every number. Not an AI agent.</p></div>
@@ -105,7 +105,7 @@ const How = () => (
       <tr><td>Cost Analyst</td><td>Brokerage, STT, exchange fees, stamp duty, GST, break-even move</td><td>Charge calculator at 2026 rates</td></tr>
       <tr><td>Risk Manager</td><td>Stop-loss, risk per trade, daily loss, position size, largest safe size</td><td>The trader's rules and today's account state</td></tr>
       <tr><td>Behaviour Coach</td><td>Revenge trading, trading inside the cool-down, overtrading</td><td>Today's trades and their timing</td></tr>
-      <tr><td>News and Events</td><td>Recent headlines on the stock, with source and date, and a heads-up for events such as results, a probe or a merger. Headlines that give advice are dropped. It never changes the verdict</td><td>A free news feed (headlines only), read when you check a trade in the live check</td></tr>
+      <tr><td>News and Events</td><td>Headlines on the stock from trusted outlets only (business press, wire services, official bodies), with source and date; the same story from several outlets is shown once with the others listed. A heads-up for events such as results, a probe or a merger. Headlines that give advice are dropped. It never changes the verdict</td><td>The outlets' own news feeds (headlines only), read when you check a trade in the live check</td></tr>
       <tr><td>Supervisor and Review Agent</td><td>Final verdict and a weekly review</td><td>The reports above; the last five sessions</td></tr>
     </tbody></table></div>
     <p className="cap" style={{ textAlign: "left" }}>Option chains in the demo are simulated, and prices are end-of-day closes, not live.</p>

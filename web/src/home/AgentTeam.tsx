@@ -4,7 +4,7 @@ const SPECIALISTS: [string, string, string][] = [
   ["Cost Analyst", "charges", "Round-trip charges, break-even move, and charges compared with the risk taken."],
   ["Risk Manager", "risk_checks", "Money at risk, stop-loss, the day's worst case, position size and the largest size your rules allow."],
   ["Behaviour Coach", "behaviour_checks", "Revenge trading, trading inside your cool-down, and overtrading."],
-  ["News and Events", "headline_lookup", "Recent headlines on the stock, and a heads-up for results, probes or mergers. Never advice; never changes the verdict."],
+  ["News and Events", "trusted_news", "Headlines from trusted outlets only, cross-checked across outlets, with a heads-up for results, probes or mergers. Never advice."],
 ];
 const GUARDRAIL = [
   "Verdicts only get stricter, never looser",

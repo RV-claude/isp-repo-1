@@ -212,22 +212,31 @@ def test_quote_route_returns_null_when_the_source_is_down(tmp_path):
     assert app._route("GET", "/api/quote", {"symbol": ["TCS"]}, {}, b"") == {"quote": None}
 
 
-FEED = """<?xml version="1.0"?><rss><channel>
-<item><title>Reliance Q3 results on Friday, profit seen flat - Mint</title><pubDate>Tue, 22 Dec 2026 09:00:00 GMT</pubDate></item>
-<item><title>Brokerage upgrades Reliance, sets target of 1500 - ET</title><pubDate>Tue, 22 Dec 2026 08:00:00 GMT</pubDate></item>
-<item><title>Reliance opens new store - Hindu</title><pubDate>Tue, 22 Dec 2026 07:00:00 GMT</pubDate></item>
-<item><title>Old story from last month - Mint</title><pubDate>Mon, 23 Nov 2026 09:00:00 GMT</pubDate></item>
-</channel></rss>"""
+def _item(title, pub, url, when="Tue, 22 Dec 2026 09:00:00 GMT"):
+    return f'<item><title>{title}</title><pubDate>{when}</pubDate><source url="{url}">{pub}</source></item>'
+
+
+FEED = """<?xml version="1.0"?><rss><channel>""" + "".join([
+    _item("Reliance Q3 results on Friday, profit seen flat - Mint", "Mint", "https://www.livemint.com"),
+    _item("Reliance Q3 results on Friday as profit seen flat - Moneycontrol", "Moneycontrol", "https://www.moneycontrol.com"),
+    _item("Brokerage upgrades Reliance, sets target of 1500 - ET", "ET", "https://economictimes.indiatimes.com"),
+    _item("Reliance opens new store - Hindu", "The Hindu", "https://www.thehindu.com", "Tue, 22 Dec 2026 07:00:00 GMT"),
+    _item("Reliance shares are a hot pick says blogger - Blog", "Some Blog", "https://reliance-tips.example.com"),
+    _item("Reliance Industries Ltd market cap on NSE - TradingView", "TradingView", "https://www.tradingview.com"),
+    _item("Old Reliance story - Mint", "Mint", "https://www.livemint.com", "Mon, 23 Nov 2026 09:00:00 GMT"),
+]) + "</channel></rss>"
 NOW_TS = datetime(2026, 12, 23, 12, 0, tzinfo=IST).timestamp()
 
 
-def test_news_keeps_recent_headlines_drops_advice_and_flags_events():
-    from tradeguard.news import News, parse
+def test_news_keeps_only_trusted_outlets_merges_repeats_and_drops_advice():
+    from tradeguard.news import News, parse, trusted
     got = parse(FEED, NOW_TS)
     assert [g["headline"] for g in got] == ["Reliance Q3 results on Friday, profit seen flat", "Reliance opens new store"]
-    assert got[0]["event"] and got[0]["source"] == "Mint" and not got[1]["event"]
+    assert got[0]["event"] and got[0]["source"] == "Mint" and got[0]["also"] == ["Moneycontrol"] and not got[1]["event"]
+    assert trusted("https://www.livemint.com/x") and trusted("https://economictimes.indiatimes.com")
+    assert not trusted("https://www.tradingview.com") and not trusted("https://livemint.com.evil.example") and not trusted("")
     assert parse("<!DOCTYPE x [<!ENTITY a 'b'>]><rss/>", NOW_TS) == []
-    n = News(fetch=lambda u: FEED, clock=lambda: NOW_TS)
+    n = News(fetch=lambda u: FEED, clock=lambda: NOW_TS, outlets=())
     assert len(n.get("RELIANCE")) == 2 and n.get("../x") is None
     def boom(u):
         raise OSError("down")
@@ -237,12 +246,41 @@ def test_news_keeps_recent_headlines_drops_advice_and_flags_events():
 def test_news_agent_is_a_heads_up_that_never_changes_the_verdict(tmp_path):
     from tradeguard.news import News
     base = App(Config(data_dir=tmp_path / "a"), llm=None, clock=lambda: NOW)
-    withnews = App(Config(data_dir=tmp_path / "b"), llm=None, clock=lambda: NOW, news=News(fetch=lambda u: FEED, clock=lambda: NOW_TS))
+    withnews = App(Config(data_dir=tmp_path / "b"), llm=None, clock=lambda: NOW, news=News(fetch=lambda u: FEED, clock=lambda: NOW_TS, outlets=()))
     a = base.checks.check("u", EQ, base.checks.account("u", NOW))
     b = withnews.checks.check("u", EQ, withnews.checks.account("u", NOW))
     assert not any(x["id"] == "news" for x in a["team"]["agents"])
     n = [x for x in b["team"]["agents"] if x["id"] == "news"][0]
-    assert n["level"] == "warn" and "results" in n["text"] and "target" not in n["text"]
+    assert n["level"] == "warn" and "results" in n["text"] and "also Moneycontrol" in n["text"] and "target" not in n["text"]
+    assert "TradingView" not in n["text"] and "Blog" not in n["text"]
     assert (a["level"], a["team"]["action"], a["team"]["supervisor"]["level"]) == (b["level"], b["team"]["action"], b["team"]["supervisor"]["level"])
     p = withnews.checks.check("u", EQ, withnews.checks.account("u", NOW), True, True)  # preview: no feed call
     assert not any(x["id"] == "news" for x in p["team"]["agents"])
+
+
+OUTLET = """<?xml version="1.0"?><rss><channel>
+<item><title>Reliance Industries shares rise after retail arm raises funds</title><pubDate>Tue, 22 Dec 2026 09:00:00 GMT</pubDate></item>
+<item><title>HDFC Bank faces GST demand</title><pubDate>Tue, 22 Dec 2026 08:00:00 GMT</pubDate></item>
+<item><title>Brokerages pick Reliance as top bet for 2027</title><pubDate>Tue, 22 Dec 2026 07:00:00 GMT</pubDate></item>
+</channel></rss>"""
+
+
+def test_outlet_feeds_are_read_once_shared_across_stocks_and_survive_one_feed_failing():
+    from tradeguard.news import News
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        if "bad" in url:
+            raise OSError("down")
+        return OUTLET if "good" in url else FEED
+
+    n = News(fetch=fetch, clock=lambda: NOW_TS, outlets=(("Outlet", "https://good.example/rss"), ("Other", "https://bad.example/rss")))
+    got = n.get("RELIANCE", "Reliance Industries Ltd")
+    heads = [g["headline"] for g in got]
+    assert "Reliance Industries shares rise after retail arm raises funds" in heads and not any("pick" in h.lower() for h in heads)
+    assert got[0]["source"] in ("Outlet", "Mint", "Moneycontrol")
+    n.get("HDFCBANK", "HDFC Bank Ltd")
+    assert sum("good.example" in c for c in calls) == 1  # the outlet feed is shared by every stock
+    dead = News(fetch=lambda u: (_ for _ in ()).throw(OSError("down")), outlets=(("Outlet", "https://good.example/rss"),))
+    assert dead.get("TCS") is None

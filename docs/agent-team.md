@@ -13,12 +13,16 @@ the agents only explain. A guardrail checks everything an agent says before the 
 | Supervisor | [`supervisor.md`](../tradeguard/agents/prompts/supervisor.md) | none: reads the four reports | Clear / Warning / Blocked, one action (Cancel, Resize, OK), the reason in rupees |
 | Review | [`review.md`](../tradeguard/agents/prompts/review.md) | `week_summary` | The week's biggest pattern and what it cost |
 
-| News and Events | none (plain code, [`news.py`](../tradeguard/news.py)) | headline lookup | Recent headlines on the stock, with source and date, and a heads-up when a headline is an event (results, probe, merger) |
+| News and Events | none (plain code, [`news.py`](../tradeguard/news.py)) | trusted-outlet headlines | Headlines on the stock from trusted outlets only, with source and date, and a heads-up when a headline is an event (results, probe, merger) |
 
 The News and Events agent only runs on a real check on the live service, never on live typing and never offline. It
-shows headlines as published; headlines that give advice (ratings, targets, "stocks to buy") and price-page listings
-are dropped. Its heads-up **never changes the verdict**, which comes from the trader's own rules. The feed is free
-and can be throttled; if it cannot be read the agent says so.
+shows headlines as published, and only from the publishers on the `TRUSTED` list in `news.py` (business press, wire
+services, official bodies). It reads the outlets' own news feeds (`OUTLET_FEEDS`, once every ten minutes for all
+stocks) plus a search feed filtered to the same trusted publishers; the same story from several outlets is shown once
+with the others listed. Headlines that give advice (ratings, targets, "stocks to buy") and price-page listings
+are dropped. Its heads-up **never changes the verdict**, which comes from the trader's own rules. The feeds are free
+and can fail or be throttled; if no source can be read the agent says so, and one feed failing never hides the others.
+To add an outlet, add its feed to `OUTLET_FEEDS` only after opening it and seeing fresh, readable headlines.
 
 Each specialist returns a structured report: agent, area, level, its checks (name, level, message, numbers), a
 summary, and whether the summary came from the code or from Claude.
