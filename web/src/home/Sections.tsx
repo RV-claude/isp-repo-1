@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Infographic } from "./Infographic";
+import { AgentTeam } from "./AgentTeam";
 import { CONFIG } from "./config";
 import { boothTxt } from "./Reel";
 import { LossChart } from "./LossChart";
@@ -86,7 +87,8 @@ const How = () => (
       <div className="card"><h3>In plain words</h3><ul className="clean"><li><b>F&amp;O:</b> futures and options, the riskiest products retail traders use.</li><li><b>Stop-loss:</b> a price at which you exit to cap the loss.</li><li><b>Margin:</b> the money the broker holds to allow the trade.</li><li><b>Revenge trade:</b> a bigger bet made soon after a loss.</li></ul></div>
     </div>
     <h3 style={mt(40)}>The agent team</h3>
-    <figure className="igimg" style={mt(14)}><img src="infographic-agents.png" width={3200} height={1760} loading="lazy" alt="The agent team: Market Rules, Cost Analyst, Risk Manager and Behaviour Coach report in parallel to a Supervisor, who sets how strict the verdict is. The trader decides. A Review Agent writes a weekly review, and a guardrail checks every word an agent says." /><figcaption className="cap" style={{ textAlign: "left" }}><a href="infographic-agents.png" download="tradeguard-agent-team.png">Download this infographic as an image</a></figcaption></figure>
+    <AgentTeam />
+    <p className="cap" style={{ textAlign: "left" }}><a href="infographic-agents.png" download="tradeguard-agent-team.png">Download this infographic as an image</a></p>
     <div className="grid g3" style={mt(14)}>
       <div className="card"><h3>Cost Analyst</h3><p>Brokerage, taxes, fees and break-even.</p></div>
       <div className="card"><h3>Risk Manager</h3><p>Stop-loss, daily loss, position size.</p></div>
