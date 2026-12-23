@@ -18,8 +18,10 @@ const FONTS = [
 ];
 
 export const PAGES: Page[] = [
+  { file: "index.html", title: "TradeGuard", entry: "/src/console/main.tsx", viewportFit: true,
+    head: ['<meta name="theme-color" content="#0b0f17" />'] },
   {
-    file: "index.html",
+    file: "about.html",
     title: "TradeGuard expo site",
     entry: "/src/home/main.tsx",
     viewportFit: true,
@@ -31,7 +33,7 @@ export const PAGES: Page[] = [
     ],
   },
   { file: "demo.html", title: "TradeGuard demo", entry: "/src/demo/main.tsx" },
-  { file: "app.html", title: "TradeGuard · Live check", entry: "/src/console/main.tsx" },
+  { file: "app.html", title: "TradeGuard", entry: "/src/console/main.tsx" }, // same interface as index.html; kept so old links and the Google sign-in return address still work
   { file: "broker/index.html", title: "PROTOTYPE · TradeGuard inside a broker app", entry: "/src/main.tsx" },
   { file: "tradeguard-hero.html", title: "TradeGuard: stops the bad trade before you place it", entry: "/src/heroes/tradeguard-hero.tsx", noIcon: true },
   { file: "zapline.html", title: "Zapline: Trade Smarter, Faster, Safer", entry: "/src/heroes/zapline.tsx", noIcon: true },

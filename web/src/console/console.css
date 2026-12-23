@@ -26,3 +26,8 @@ small.mu,.mu{color:var(--mu)}#banner{padding:10px 24px;background:#2a2412;color:
 #sug{background:#0e1420;border-radius:8px;position:absolute;z-index:3;left:0;right:0}.sw{position:relative}
 
 #gate .m.bad{color:var(--bad)}
+
+/* tabs and framed panes: the demo and the broker prototype live inside this one interface */
+.tabs{display:flex;gap:6px;flex-basis:100%;order:4}.tabs button{width:auto;padding:7px 14px;background:transparent;color:var(--mu);border:1px solid transparent;border-radius:99px;cursor:pointer}
+.tabs button.on{color:var(--tx);border-color:var(--line);background:#0e1420}
+.con.framed{display:flex;flex-direction:column;height:100vh;height:100dvh}.pane{flex:1;min-height:0;width:100%;border:0;background:#fff}
