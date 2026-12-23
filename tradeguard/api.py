@@ -51,7 +51,7 @@ class Config:
     supabase_anon_key: str = ""  # public by design (it ships to every browser)
     store: str = "sqlite"  # "supabase" keeps the journal in the trader's Supabase project (run docs/supabase.sql first)
     allowed_origins: tuple[str, ...] = ()
-    rate_per_minute: int = 60
+    rate_per_minute: int = 300  # per client address; an expo shares one Wi-Fi address
 
     @classmethod
     def from_env(cls) -> Config:
@@ -66,7 +66,7 @@ class Config:
             supabase_anon_key=env("SUPABASE_ANON_KEY", ""),
             store=env("TRADEGUARD_STORE", "sqlite").lower(),
             allowed_origins=tuple(o.strip() for o in env("TRADEGUARD_ALLOWED_ORIGINS", "").split(",") if o.strip()),
-            rate_per_minute=int(env("TRADEGUARD_RATE_PER_MINUTE", "60")),
+            rate_per_minute=int(env("TRADEGUARD_RATE_PER_MINUTE", "300")),
         )
 
 
@@ -227,7 +227,8 @@ class App:
         blob = f.read_bytes()
         ctype = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
         hdr = {**base, "Content-Type": ctype, "Accept-Ranges": "bytes",
-               "Cache-Control": "public, max-age=300" if f.suffix != ".html" else "no-cache"}
+               "Cache-Control": ("no-cache" if f.suffix == ".html" else "public, max-age=31536000, immutable"
+                             if "assets" in f.parts else "public, max-age=300")}
         rng = re.fullmatch(r"bytes=(\d*)-(\d*)", headers.get("range", ""))
         if rng and (rng[1] or rng[2]):  # the scroll film needs byte ranges to seek
             size = len(blob)

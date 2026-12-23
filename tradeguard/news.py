@@ -39,7 +39,7 @@ MAX_AGE_DAYS = 3
 
 def _http(url: str) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=6) as r:  # noqa: S310 (fixed https host)
+    with urllib.request.urlopen(req, timeout=4) as r:  # noqa: S310 (fixed https host)
         return r.read(400_000).decode("utf-8", "replace")
 
 

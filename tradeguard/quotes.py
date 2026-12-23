@@ -23,7 +23,7 @@ _OK = re.compile(r"[A-Z0-9&-]{1,20}")
 
 def _http(url: str) -> dict:
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=6) as r:  # noqa: S310 (fixed https host)
+    with urllib.request.urlopen(req, timeout=4) as r:  # noqa: S310 (fixed https host)
         return json.load(r)
 
 

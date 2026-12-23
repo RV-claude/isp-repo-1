@@ -75,7 +75,7 @@ export function Console() {
   return (
     <div className="con">
       {(waking || banner) && (
-        <div id="banner">{waking ? "Waking up the TradeGuard server… (the free server sleeps when idle, this takes up to a minute)" : <Connect message={banner} say={say} />}</div>
+        <div id="banner">{waking ? "Reconnecting to the TradeGuard server… (this can take a few seconds)" : <Connect message={banner} say={say} />}</div>
       )}
       {toast && <div id="toast" className={toast.bad ? "bad" : ""}>{toast.text}</div>}
       <header>

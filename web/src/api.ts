@@ -50,20 +50,25 @@ async function refresh(): Promise<void> {
   saveSession({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() / 1000 + (j.expires_in || 3600), email: j.user?.email || session.email });
 }
 
-/** The free server sleeps when idle: wait for it to wake instead of failing at once. */
+/** One call with a time limit. Only reads (GET) are retried; a write is tried once, so a trade is never recorded twice. */
 export async function netFetch(url: string, init: RequestInit): Promise<Response> {
+  const read = (init.method || "GET") === "GET";
+  const tries = read ? 3 : 1, limit = read ? 20000 : 45000;
   for (let i = 0; ; i++) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), limit);
     try {
-      const r = await fetch(url, init);
+      const r = await fetch(url, { ...init, signal: ctl.signal });
       if (i) onWaking(false);
       return r;
     } catch {
-      if (i >= 4) {
+      if (i + 1 >= tries) {
         onWaking(false);
-        throw new Error("Could not reach the TradeGuard server. Check your connection and try again in a minute.");
+        throw new Error(read ? "Could not reach the TradeGuard server. Check your connection and try again." : "The server did not answer in time. Check your journal before you retry, in case it went through.");
       }
       onWaking(true);
-      await new Promise((r) => setTimeout(r, [3000, 6000, 10000, 15000][i]));
+      await new Promise((r) => setTimeout(r, [1500, 3000][i]));
+    } finally {
+      clearTimeout(timer);
     }
   }
 }
