@@ -26,8 +26,8 @@ from .engine import IST
 from .ledger import Journal
 from .llm import AnthropicClient
 from .market import Market, UnknownInstrument
-from .precheck import TradeRecord
 from .news import News
+from .precheck import TradeRecord
 from .quotes import Quotes
 from .supabase_store import Caller, StoreError, SupabaseJournal
 from .trade_check import DISCLAIMER, TradeCheck, number

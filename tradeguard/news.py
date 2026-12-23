@@ -21,15 +21,19 @@ SOURCE = "Google News (free feed, headlines only)"
 _URL = "https://news.google.com/rss/search?q={}&hl=en-IN&gl=IN&ceid=IN:en"
 _OK = re.compile(r"[A-Z0-9&-]{1,20}")
 # Third-party advice is not ours to show.
-ADVICE = re.compile(r"\b(buy|sell|hold|accumulate|target|ratings?|upgrade[sd]?|downgrade[sd]?|recommend\w*|outperform|"
-                    r"underperform|stocks? to (buy|watch)|picks?|multibagger|bullish|bearish|undervalued|overvalued|analysts?|brokerages?)\b", re.I)
+ADVICE = re.compile(
+    r"\b(buy|sell|hold|accumulate|target|ratings?|upgrade[sd]?|downgrade[sd]?|recommend\w*|outperform|underperform|"
+    r"stocks? to (buy|watch)|picks?|multibagger|bullish|bearish|undervalued|overvalued|analysts?|brokerages?)\b",
+    re.I,
+)
 # Events that can move a price against a stop. This only decides whether to show a heads-up.
 EVENT = re.compile(r"\b(results?|earnings|quarterly|q[1-4]|sebi|probe|fraud|raid|default|insolvency|resign\w*|merger|"
                    r"acquisition|demerger|block deal|penalty|fine[sd]?|lawsuit|ban(ned)?|suspend\w*|halt\w*|"
                    r"dividend|bonus|split|rights issue|ed |cbi)\b", re.I)
 # Price-page listings are not news.
 LISTING = re.compile(r"\b(share price|stock price|price today|market cap|quote|live updates?)\b", re.I)
-GROUPS = {"tata", "adani", "bajaj", "mahindra", "hdfc", "icici", "bharat", "state", "larsen", "aditya", "birla", "jsw", "power", "oil", "punjab"}
+GROUPS = {"tata", "adani", "bajaj", "mahindra", "hdfc", "icici", "bharat", "state", "larsen", "aditya", "birla", "jsw",
+          "power", "oil", "punjab"}
 MAX_AGE_DAYS = 3
 
 
@@ -83,12 +87,14 @@ class News:
             who = re.sub(r"\s+(ltd|limited|inc)\.?$", "", (name or sym).strip(), flags=re.I)
             q = urllib.parse.quote_plus(f"{who} share NSE when:3d")
             first = who.split()[0]
-            names = tuple({sym, who} | (set() if first.lower() in GROUPS else {first}))  # 'Tata' alone would match Tata Power
+            # a group name alone ('Tata') would match other companies, so those need the full name
+            names = tuple({sym, who} | (set() if first.lower() in GROUPS else {first}))
             items: list[dict] | None = parse(self._fetch(_URL.format(q)), now, names=names)
         except Exception:  # noqa: BLE001 (any failure means "no news", never an error page)
             items = None
         with self._lock:
-            self._cache[sym] = (now if items is not None else now - self._ttl + 60, items)  # retry a failed read after a minute
+            stamp = now if items is not None else now - self._ttl + 60  # retry a failed read after a minute
+            self._cache[sym] = (stamp, items)
             if len(self._cache) > 300:
                 self._cache.clear()
         return items

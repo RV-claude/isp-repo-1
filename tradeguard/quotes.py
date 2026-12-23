@@ -57,4 +57,5 @@ class Quotes:
             return None
         prev = m.get("chartPreviousClose") or m.get("previousClose")
         return {"symbol": sym, "price": round(price, 2), "prev_close": round(float(prev), 2) if prev else None,
-                "as_of": datetime.fromtimestamp(when, IST).isoformat(timespec="seconds"), "delayed": True, "source": SOURCE}
+                "as_of": datetime.fromtimestamp(when, IST).isoformat(timespec="seconds"),
+                "delayed": True, "source": SOURCE}
