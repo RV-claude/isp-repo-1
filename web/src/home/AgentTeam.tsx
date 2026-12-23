@@ -4,6 +4,7 @@ const SPECIALISTS: [string, string, string][] = [
   ["Cost Analyst", "charges", "Round-trip charges, break-even move, and charges compared with the risk taken."],
   ["Risk Manager", "risk_checks", "Money at risk, stop-loss, the day's worst case, position size and the largest size your rules allow."],
   ["Behaviour Coach", "behaviour_checks", "Revenge trading, trading inside your cool-down, and overtrading."],
+  ["News and Events", "headline_lookup", "Recent headlines on the stock, and a heads-up for results, probes or mergers. Never advice; never changes the verdict."],
 ];
 const GUARDRAIL = [
   "Verdicts only get stricter, never looser",
@@ -15,15 +16,15 @@ const GUARDRAIL = [
 export const AgentTeam = () => (
   <figure className="at" id="agentTeam" aria-label="Infographic: the agent team">
     <p className="at-eb">TradeGuard · the agent team</p>
-    <h3 className="at-h">Four specialists report. A supervisor sets <em>how strict</em>. <em>You</em> decide.</h3>
+    <h3 className="at-h">Five specialists report. A supervisor sets <em>how strict</em>. <em>You</em> decide.</h3>
     <p className="at-sub">Every number comes from a calculator in plain code. The agents only explain it in words.</p>
-    <p className="at-lab">Four specialists, reporting in parallel</p>
+    <p className="at-lab">Five specialists, reporting in parallel</p>
     <div className="at-row">
       {SPECIALISTS.map(([n, tool, t]) => <div className="at-c" key={n}><b>{n}</b><span className="at-t">{tool}</span><p>{t}</p></div>)}
     </div>
-    <p className="at-flow"><span aria-hidden="true">↓</span> All four reports go to the Supervisor <i>· then the verdict goes to you</i></p>
+    <p className="at-flow"><span aria-hidden="true">↓</span> All five reports go to the Supervisor <i>· then the verdict goes to you</i></p>
     <div className="at-mid">
-      <div className="at-sup"><b>Supervisor</b><p>Reads the four reports and picks one verdict and one action, with the reason in rupees. It can only make things stricter.</p>
+      <div className="at-sup"><b>Supervisor</b><p>Reads the five reports and picks one verdict and one action, with the reason in rupees. It can only make things stricter.</p>
         <div className="at-v"><span className="k">Clear</span><span className="w">Warning</span><span className="b">Blocked</span><span>→ Cancel · Resize · OK</span></div></div>
       <div className="at-you"><b>You decide</b><p>A verdict only warns. You place the order yourself in your own broker app. TradeGuard places nothing.</p></div>
       <div className="at-rev"><b>Review Agent</b><p>Once a week: reads your last five sessions and names the biggest pattern and what it cost.</p></div>

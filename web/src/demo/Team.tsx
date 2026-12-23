@@ -70,7 +70,7 @@ export function TeamCard({ team, onRun, runId }: { team: TeamRun; onRun: () => v
   return (
     <section className="card team" aria-labelledby="tH" aria-live="polite">
       <div className="thead">
-        <div><h2 id="tH">AI agent team</h2><p className="small mute" style={{ margin: "4px 0 0" }}>Four agents, each doing a job a person does today. They work on the order shown in Agent check. Exchange and market rules are checked by the rules engine, not by an agent. The trader still makes the final call.</p></div>
+        <div><h2 id="tH">AI agent team</h2><p className="small mute" style={{ margin: "4px 0 0" }}>Four agents, each doing a job a person does today, plus a News and Events agent in the live check. They work on the order shown in Agent check. Exchange and market rules are checked by the rules engine, not by an agent. The trader still makes the final call.</p></div>
         <button className="pri" id={runId} onClick={onRun} disabled={team.busy}>Run agent team on this order</button>
       </div>
       <div className="mode" id="mode">{team.mode}</div>
@@ -85,6 +85,11 @@ export function TeamCard({ team, onRun, runId }: { team: TeamRun; onRun: () => v
             </div>
           );
         })}
+      </div>
+      <div className="ag" style={{ marginTop: 12 }}>
+        <header><h3>News and Events Agent</h3><span className="st">Sample</span></header>
+        <div className="job">Does the job of: a market-desk analyst who reads today's headlines on the stock before you place the trade.</div>
+        <div className="out">{"• Reliance Q3 results due on Friday (sample headline, made up)\n• Company announces a new retail store (sample headline, made up)\nThese headlines are made up for the demo. The live check reads real headlines, shows them with source and date, and gives a heads-up for events. It never changes the verdict."}</div>
       </div>
       <h3 style={{ marginTop: 16 }}>Agent activity log</h3>
       <div className="log" id="log" ref={logRef}>
