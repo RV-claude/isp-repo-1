@@ -30,6 +30,7 @@ export const PAGES: Page[] = [
       ...FONTS,
     ],
   },
+  { file: "poster.html", title: "TradeGuard expo poster (A1)", entry: "/src/poster/main.tsx", noIcon: true, head: FONTS },
   { file: "demo.html", title: "TradeGuard demo", entry: "/src/demo/main.tsx" },
   { file: "app.html", title: "TradeGuard · Live check", entry: "/src/console/main.tsx" },
   { file: "broker/index.html", title: "PROTOTYPE · TradeGuard inside a broker app", entry: "/src/main.tsx" },
